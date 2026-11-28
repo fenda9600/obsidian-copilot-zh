@@ -10,6 +10,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import { ItemView, Platform, WorkspaceLeaf } from "obsidian";
 import * as React from "react";
 import type { ChatManagerChatUIState } from "@/state/ChatUIState";
+import { t } from "@/lib/i18n";
 
 export interface QuickChatViewServices extends QuickChatServices {
   readonly chainOwner: Pick<ChainOwner, "getCurrentChainManager">;
@@ -46,11 +47,11 @@ export default class CopilotView extends ItemView {
   }
 
   getTitle(): string {
-    return "Copilot Chat";
+    return t("Copilot Chat");
   }
 
   getDisplayText(): string {
-    return "Copilot Quick Chat";
+    return t("Copilot Quick Chat");
   }
 
   async onOpen(): Promise<void> {

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { backendRegistry } from "@/agentMode/backends/registry";
 import { overflowDot, tabDot, type TabDot } from "@/agents/agentMode/tabDot";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
@@ -68,7 +69,7 @@ function useSessionDisplay(session: AgentSession, agents: readonly CustomAgent[]
     dot,
     descriptor,
     faceSrc: agents.find((agent) => agent.slug === session.agentSlug)?.faceSrc,
-    displayLabel: label ?? descriptor?.displayName ?? "Chat",
+    displayLabel: label ?? descriptor?.displayName ?? t("Chat"),
   };
 }
 
@@ -170,13 +171,13 @@ export const AgentTabStrip: React.FC<Props> = ({
             variant="ghost2"
             size="icon"
             onClick={onOpenSidebar}
-            aria-label="Open Copilot Navigator"
+            aria-label={t("Open Copilot Navigator")}
             className="tw-my-1 tw-shrink-0"
           >
             <PanelLeft className="tw-size-4" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Open Copilot Navigator</TooltipContent>
+        <TooltipContent>{t("Open Copilot Navigator")}</TooltipContent>
       </Tooltip>
       <div
         ref={stripRef}
@@ -220,13 +221,13 @@ export const AgentTabStrip: React.FC<Props> = ({
               size="icon"
               onClick={handleNew}
               disabled={isCreating}
-              aria-label="New chat"
+              aria-label={t("New chat")}
               className="tw-my-1 tw-shrink-0"
             >
               <Plus className="tw-size-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>New chat</TooltipContent>
+          <TooltipContent>{t("New chat")}</TooltipContent>
         </Tooltip>
       </div>
     </div>
@@ -324,8 +325,8 @@ const SessionTab: React.FC<TabProps> = ({
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="tw-w-32">
-        <DropdownMenuItem onSelect={onStartRename}>Rename</DropdownMenuItem>
-        <DropdownMenuItem onSelect={onClose}>Close</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onStartRename}>{t("Rename")}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onClose}>{t("Close")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -419,7 +420,7 @@ const BrandIcon: React.FC<BrandIconProps> = ({
         <Button
           variant="ghost2"
           size="icon"
-          aria-label="Close tab"
+          aria-label={t("Close tab")}
           onClick={(e) => {
             e.stopPropagation();
             onCloseOnHover();
@@ -467,7 +468,11 @@ const OverflowMenu: React.FC<OverflowMenuProps> = ({
           variant="ghost2"
           size="icon"
           className="tw-relative tw-my-1 tw-shrink-0"
-          aria-label={`Show ${sessions.length} more chat${sessions.length === 1 ? "" : "s"}`}
+          aria-label={
+            sessions.length === 1
+              ? t("Show 1 more chat")
+              : t("Show {count} more chats", { count: sessions.length })
+          }
         >
           <MoreHorizontal className="tw-size-4" />
           {dot && (
@@ -541,7 +546,7 @@ const OverflowRow: React.FC<OverflowRowProps> = ({
       <Button
         variant="ghost2"
         size="icon"
-        aria-label="Close tab"
+        aria-label={t("Close tab")}
         onClick={(e) => {
           e.stopPropagation();
           onClose();

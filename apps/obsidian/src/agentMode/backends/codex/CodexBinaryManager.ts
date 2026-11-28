@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { assertBinaryCompatible } from "@/agentMode/backends/shared/binaryCompatibility";
 import {
   ManagedBinaryManager,
@@ -50,7 +51,7 @@ export class CodexBinaryManager extends ManagedBinaryManager {
   getDataDir(): string {
     const home = requireNodeModule<typeof import("node:os")>("os").homedir();
     if (!home || !path().isAbsolute(home) || path().parse(home).root === home) {
-      throw new Error("Could not resolve your home directory for the managed Codex adapter.");
+      throw new Error(t("Could not resolve your home directory for the managed Codex adapter."));
     }
     return path().join(copilotAppDataDir(home), "codex");
   }
@@ -83,7 +84,7 @@ export class CodexBinaryManager extends ManagedBinaryManager {
         signal
       );
       if (!runtime.includes("Codex CLI"))
-        throw new Error("The bundled Codex runtime could not start.");
+        throw new Error(t("The bundled Codex runtime could not start."));
       if (signal.aborted) throw new ManagedInstallAbortError();
       progress.activating();
       await promoteManagedVersion(stageDir, versionDir, "Codex adapter");
@@ -110,7 +111,9 @@ function entryPath(versionDir: string): string {
 async function verifyLauncher(entry: string, signal: AbortSignal): Promise<void> {
   const stdout = await run(entry, ["--version"], signal);
   if (!stdout.includes(CODEX_PINNED_VERSION)) {
-    throw new Error(`The Codex adapter did not report version ${CODEX_PINNED_VERSION}.`);
+    throw new Error(
+      t("The Codex adapter did not report version {version}.", { version: CODEX_PINNED_VERSION })
+    );
   }
 }
 

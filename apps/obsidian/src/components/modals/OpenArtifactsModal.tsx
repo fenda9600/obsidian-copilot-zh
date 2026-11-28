@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { createPluginRoot } from "@/utils/react/createPluginRoot";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
@@ -71,7 +72,7 @@ export interface OpenArtifactsModalContentProps extends OpenArtifactsModalOption
 }
 
 function actionLabel(action: OpenArtifactsAction): string {
-  return `${action[0].toUpperCase()}${action.slice(1)}`;
+  return t(`${action[0].toUpperCase()}${action.slice(1)}`);
 }
 
 const WORKING_LABELS: Record<OpenArtifactsAction, string> = {
@@ -85,6 +86,13 @@ const LINK_ACCESS_OPTIONS: SegmentedControlOption<OpenArtifactsLinkAccess>[] = [
   { label: "Only those invited", value: "invited" },
 ];
 
+function linkAccessOptions(): SegmentedControlOption<OpenArtifactsLinkAccess>[] {
+  return LINK_ACCESS_OPTIONS.map((option) => ({
+    ...option,
+    label: typeof option.label === "string" ? t(option.label) : option.label,
+  }));
+}
+
 // https://github.com/Brevilabs/obsidian-copilot-private/issues/707
 const COPY_NOTICE = "People who opened it while it was public may have kept a copy.";
 
@@ -97,7 +105,7 @@ function isPrivateUnavailable(error: unknown): error is Error {
 function errorText(error: unknown): string {
   return error instanceof OpenArtifactsClientError
     ? error.message
-    : "Copilot could not complete this OpenArtifacts action.";
+    : t("Copilot could not complete this OpenArtifacts action.");
 }
 
 interface OpenArtifactsReceiptViewProps {
@@ -112,9 +120,9 @@ function OpenArtifactsReceiptView({ receipt, access, actions }: OpenArtifactsRec
   const copyUrl = async (event: React.MouseEvent<HTMLButtonElement>) => {
     try {
       await event.currentTarget.win.navigator.clipboard.writeText(receipt.url);
-      setCopyMessage("Copied");
+      setCopyMessage(t("Copied"));
     } catch {
-      setCopyMessage("Could not copy the link");
+      setCopyMessage(t("Could not copy the link"));
     }
   };
 
@@ -144,13 +152,16 @@ function OpenArtifactsReceiptView({ receipt, access, actions }: OpenArtifactsRec
         </a>
       </code>
       <div className="tw-text-small tw-text-muted">
-        Document {receipt.docId} · Version {receipt.version}
+        {t("Document {docId} · Version {version}", {
+          docId: receipt.docId,
+          version: receipt.version,
+        })}
       </div>
       {receipt.guidance && (
         <p className="tw-m-0 tw-text-small tw-text-muted">
           {receipt.guidance.message}{" "}
           <a href={receipt.guidance.url} target="_blank" rel="noopener noreferrer">
-            Link account
+            {t("Link account")}
           </a>
         </p>
       )}
@@ -158,9 +169,9 @@ function OpenArtifactsReceiptView({ receipt, access, actions }: OpenArtifactsRec
         {copyMessage && <span className="tw-text-small tw-text-muted">{copyMessage}</span>}
         {actions}
         <Button variant="secondary" onClick={safeAsyncHandler(copyUrl)}>
-          Copy
+          {t("Copy")}
         </Button>
-        <Button onClick={safeAsyncHandler(openUrl)}>Open</Button>
+        <Button onClick={safeAsyncHandler(openUrl)}>{t("Open")}</Button>
       </div>
     </div>
   );
@@ -224,9 +235,9 @@ function AccessPanel({
   const copyLink = async (event: React.MouseEvent<HTMLButtonElement>) => {
     try {
       await event.currentTarget.win.navigator.clipboard.writeText(state?.url ?? docUrl ?? "");
-      setCopyMessage("Copied");
+      setCopyMessage(t("Copied"));
     } catch {
-      setCopyMessage("Could not copy the link");
+      setCopyMessage(t("Could not copy the link"));
     }
   };
 
@@ -251,7 +262,7 @@ function AccessPanel({
             <>
               {" "}
               <a href={error.upgradeUrl} target="_blank" rel="noopener noreferrer">
-                Upgrade
+                {t("Upgrade")}
               </a>
             </>
           )}
@@ -263,14 +274,16 @@ function AccessPanel({
           <div className="tw-flex tw-flex-col tw-gap-1">
             <div className="tw-text-small tw-text-muted">Link access</div>
             <SegmentedControl
-              aria-label="Link access"
+              aria-label={t("Link access")}
               className="tw-self-start"
-              options={LINK_ACCESS_OPTIONS}
+              options={linkAccessOptions()}
               value={state.linkAccess}
               disabled={busy}
               onChange={(next) => void switchLinkAccess(next)}
             />
-            {showCopyNotice && <p className="tw-m-0 tw-text-small tw-text-muted">{COPY_NOTICE}</p>}
+            {showCopyNotice && (
+              <p className="tw-m-0 tw-text-small tw-text-muted">{t(COPY_NOTICE)}</p>
+            )}
           </div>
         </>
       )}
@@ -278,10 +291,10 @@ function AccessPanel({
         <div className="tw-flex tw-items-center tw-justify-end tw-gap-2">
           {copyMessage && <span className="tw-text-small tw-text-muted">{copyMessage}</span>}
           <Button variant="secondary" onClick={safeAsyncHandler(copyLink)}>
-            Copy link
+            {t("Copy link")}
           </Button>
           <Button variant="secondary" onClick={safeAsyncHandler(openPage)}>
-            Open
+            {t("Open")}
           </Button>
         </div>
       )}
@@ -336,15 +349,15 @@ export function OpenArtifactsModalContent({
   if (result?.kind === "success") {
     const closeButton = (
       <Button variant="secondary" onClick={onClose}>
-        Close
+        {t("Close")}
       </Button>
     );
     return (
       <div className="tw-flex tw-flex-col tw-gap-4">
         <div className="tw-font-semibold tw-text-normal">
           {result.action === "delete"
-            ? "Removed from OpenArtifacts"
-            : `${actionLabel(result.action)} complete`}
+            ? t("Removed from OpenArtifacts")
+            : t("{action} complete", { action: actionLabel(result.action) })}
         </div>
         {result.receipt ? (
           <OpenArtifactsReceiptView
@@ -367,25 +380,25 @@ export function OpenArtifactsModalContent({
       <div className="tw-flex tw-flex-col tw-gap-4" role="alert">
         <div className="tw-font-semibold tw-text-normal">
           {result.accessNotice
-            ? "OpenArtifacts access required"
-            : `${actionLabel(result.action)} failed`}
+            ? t("OpenArtifacts access required")
+            : t("{action} failed", { action: actionLabel(result.action) })}
         </div>
         <p className="tw-m-0 tw-text-muted">{result.message}</p>
         <div className="tw-flex tw-justify-end tw-gap-2">
           <Button variant="secondary" onClick={onClose}>
-            Close
+            {t("Close")}
           </Button>
           {/* The upgrade is the screen's one way forward, so it is the primary action. https://github.com/Brevilabs/obsidian-copilot-private/issues/746 */}
           {result.upgradeUrl && (
             <Button asChild>
               <a href={result.upgradeUrl} target="_blank" rel="noopener noreferrer">
-                Upgrade to Copilot Plus
+                {t("Upgrade to Copilot Plus")}
               </a>
             </Button>
           )}
           {result.retryable && (
             <Button onClick={retry} disabled={working}>
-              {working ? "Retrying…" : "Retry"}
+              {working ? t("Retrying…") : t("Retry")}
             </Button>
           )}
         </div>
@@ -397,11 +410,11 @@ export function OpenArtifactsModalContent({
     const actions = (
       <>
         <Button variant="secondary" onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>
         {result.retrySave && (
           <Button onClick={() => void retrySave()} disabled={working}>
-            {working ? "Saving…" : "Retry save"}
+            {working ? t("Saving…") : t("Retry save")}
           </Button>
         )}
       </>
@@ -410,10 +423,10 @@ export function OpenArtifactsModalContent({
       <div className="tw-flex tw-flex-col tw-gap-4" role="alert">
         <div className="tw-font-semibold tw-text-normal">
           {result.action === "publish"
-            ? "Published, but not saved to the note"
+            ? t("Published, but not saved to the note")
             : result.action === "update"
-              ? "Page updated; note identity not verified"
-              : "Page withdrawn; note unchanged"}
+              ? t("Page updated; note identity not verified")
+              : t("Page withdrawn; note unchanged")}
         </div>
         <p className="tw-m-0 tw-text-muted">{result.message}</p>
         {result.receipt ? (
@@ -426,18 +439,20 @@ export function OpenArtifactsModalContent({
   }
 
   const heading = confirmationAction
-    ? `${actionLabel(confirmationAction)} “${fileName}”?`
-    : `Manage “${fileName}”`;
+    ? t("{action} “{fileName}”?", { action: actionLabel(confirmationAction), fileName })
+    : t("Manage “{fileName}”", { fileName });
   const description =
     confirmationAction === "delete"
-      ? "Yes withdraws the link and deletes OpenArtifacts’s stored copy. Previously fetched or cached copies cannot be recalled."
+      ? t(
+          "Yes withdraws the link and deletes OpenArtifacts’s stored copy. Previously fetched or cached copies cannot be recalled."
+        )
       : confirmationAction === "update"
-        ? "Yes replaces the current page with this note’s latest content."
+        ? t("Yes replaces the current page with this note’s latest content.")
         : confirmationAction === "publish"
           ? linkAccess === "invited"
-            ? "Yes publishes this note privately. Only people you invite can open it."
-            : "Yes makes this note available to anyone with the public link."
-          : "Choose whether to replace the current page or withdraw it.";
+            ? t("Yes publishes this note privately. Only people you invite can open it.")
+            : t("Yes makes this note available to anyone with the public link.")
+          : t("Choose whether to replace the current page or withdraw it.");
 
   return (
     <div className="tw-flex tw-flex-col tw-gap-4">
@@ -448,7 +463,7 @@ export function OpenArtifactsModalContent({
 
       {confirmationAction === "publish" && (
         <SegmentedControl
-          aria-label="Link access"
+          aria-label={t("Link access")}
           className="tw-self-start"
           options={LINK_ACCESS_OPTIONS}
           value={linkAccess}
@@ -462,29 +477,29 @@ export function OpenArtifactsModalContent({
 
       <div
         className="tw-flex tw-flex-wrap tw-justify-end tw-gap-2"
-        aria-label="OpenArtifacts actions"
+        aria-label={t("OpenArtifacts actions")}
       >
         {confirmationAction ? (
           <>
             <Button variant="secondary" onClick={onClose} disabled={working}>
-              No, cancel
+              {t("No, cancel")}
             </Button>
             <Button
               variant={confirmationAction === "delete" ? "destructive" : "default"}
               onClick={(event) => void runAction(confirmationAction, event.currentTarget.doc)}
               disabled={working}
             >
-              {working ? WORKING_LABELS[confirmationAction] : `Yes, ${confirmationAction}`}
+              {working ? t(WORKING_LABELS[confirmationAction]) : t(`Yes, ${confirmationAction}`)}
             </Button>
           </>
         ) : (
           <>
             <Button variant="secondary" onClick={onClose}>
-              Cancel
+              {t("Cancel")}
             </Button>
-            <Button onClick={() => setConfirmationAction("update")}>Update</Button>
+            <Button onClick={() => setConfirmationAction("update")}>{t("Update")}</Button>
             <Button variant="destructive" onClick={() => setConfirmationAction("delete")}>
-              Delete
+              {t("Delete")}
             </Button>
           </>
         )}
@@ -502,7 +517,7 @@ export class OpenArtifactsModal extends Modal {
   ) {
     super(app);
     this.modalEl.classList.add("copilot-openartifacts-modal");
-    this.titleEl.setText("Share with OpenArtifacts");
+    this.titleEl.setText(t("Share with OpenArtifacts"));
   }
 
   onOpen(): void {

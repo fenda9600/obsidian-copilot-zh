@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   RecentChatMenu,
   RowActionButton,
@@ -72,19 +73,19 @@ export const SessionStatusIcon: React.FC<{ status: SessionStatus; isSessionOpen?
   switch (status) {
     case "running":
       return (
-        <span role="img" aria-label="Responding" className="tw-flex tw-shrink-0">
+        <span role="img" aria-label={t("Responding")} className="tw-flex tw-shrink-0">
           <LoaderCircle className="tw-size-3.5 tw-animate-spin tw-text-accent" />
         </span>
       );
     case "waiting":
       return (
-        <span role="img" aria-label="Waiting for permission" className="tw-flex tw-shrink-0">
+        <span role="img" aria-label={t("Waiting for permission")} className="tw-flex tw-shrink-0">
           <CircleHelp className="tw-size-3.5 tw-text-error" />
         </span>
       );
     case "unread":
       return (
-        <span role="img" aria-label="Unread result" className="tw-flex tw-shrink-0">
+        <span role="img" aria-label={t("Unread result")} className="tw-flex tw-shrink-0">
           <Bell className="tw-size-3.5 tw-text-accent" />
         </span>
       );
@@ -92,7 +93,7 @@ export const SessionStatusIcon: React.FC<{ status: SessionStatus; isSessionOpen?
       return isSessionOpen ? (
         <span
           role="img"
-          aria-label="Running"
+          aria-label={t("Running")}
           className="tw-size-2 tw-shrink-0 tw-rounded-full tw-bg-change-inserted"
         />
       ) : null;
@@ -187,13 +188,13 @@ export const SessionsSidebarRow: React.FC<SessionsSidebarRowProps> = ({
         )}
       >
         <RowActionButton
-          label={pinned ? "Unpin chat" : "Pin chat"}
+          label={pinned ? t("Unpin chat") : t("Pin chat")}
           onClick={() => safeAsyncHandler(actions.onSetChatPinned)(item.id, !pinned)}
         >
           {pinned ? <PinOff className="tw-size-4" /> : <Pin className="tw-size-4" />}
         </RowActionButton>
         <RowActionButton
-          label="Archive chat"
+          label={t("Archive chat")}
           onClick={() => safeAsyncHandler(actions.onSetChatArchived)(item.id, true)}
         >
           <Archive className="tw-size-4" />

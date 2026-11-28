@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { SelectedTextContext } from "@/types/message";
 import { ChainType } from "@/chainType";
 import { RESTRICTION_MESSAGES } from "@/constants";
@@ -510,7 +511,7 @@ export class ContextProcessor {
 
         if (!isPlusChain(currentChain) && !isTextReadableFile(note)) {
           logWarn(`File type ${note.extension} requires Copilot Plus mode for context processing.`);
-          new Notice(RESTRICTION_MESSAGES.NON_MARKDOWN_FILES_RESTRICTED);
+          new Notice(t(RESTRICTION_MESSAGES.NON_MARKDOWN_FILES_RESTRICTED));
           return;
         }
 

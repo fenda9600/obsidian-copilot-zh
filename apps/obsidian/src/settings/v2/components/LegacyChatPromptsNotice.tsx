@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { getEffectiveSystemPromptsFolder } from "@/settings/copilotFolder";
 import { useSystemPrompts } from "@/system-prompts/state";
 import React from "react";
@@ -15,10 +16,13 @@ export const LegacyChatPromptsNoticeView: React.FC<LegacyChatPromptsNoticeViewPr
 
   return (
     <div className="tw-mb-3 tw-rounded-md tw-border tw-border-border tw-bg-secondary tw-px-3 tw-py-2 tw-text-ui-smaller tw-text-muted">
-      Copilot Chat now reads your instructions from <code>AGENTS.md</code>. Your{" "}
-      {promptCount === 1 ? "saved system prompt is" : `${promptCount} saved system prompts are`}{" "}
-      still in <code>{folderPath}</code> — open one there and paste anything you want the agent to
-      keep following.
+      {t("Copilot Chat now reads your instructions from")} <code>AGENTS.md</code>
+      {t(". Your")}{" "}
+      {promptCount === 1
+        ? t("saved system prompt is")
+        : t("{count} saved system prompts are", { count: promptCount })}{" "}
+      {t("still in")} <code>{folderPath}</code>{" "}
+      {t("— open one there and paste anything you want the agent to keep following.")}
     </div>
   );
 };

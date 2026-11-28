@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { SettingItem } from "@/components/ui/setting-item";
 import type { SelfHostSearchProvider } from "@/settings/model";
 import { ArrowUpRight } from "lucide-react";
@@ -68,8 +69,8 @@ export const SelfHostWebSearchSettings: React.FC<SelfHostWebSearchSettingsProps>
     <>
       <SettingItem
         type="select"
-        title="Web search provider"
-        description="Agents search the web through this provider with your API key."
+        title={t("Web search provider")}
+        description={t("Agents search the web through this provider with your API key.")}
         value={provider}
         onChange={(value) => onProviderChange(value as SelfHostSearchProvider)}
         options={SEARCH_PROVIDER_OPTIONS}
@@ -78,17 +79,17 @@ export const SelfHostWebSearchSettings: React.FC<SelfHostWebSearchSettingsProps>
 
       <SettingItem
         type="password"
-        title={config.apiKeyTitle}
+        title={t(config.apiKeyTitle)}
         description={
           <span>
-            {config.description}{" "}
+            {t(config.description)}{" "}
             <a
               href={config.signupUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="tw-text-accent"
             >
-              Sign up <ArrowUpRight className="tw-inline tw-size-3 tw-align-text-bottom" />
+              {t("Sign up")} <ArrowUpRight className="tw-inline tw-size-3 tw-align-text-bottom" />
             </a>
           </span>
         }

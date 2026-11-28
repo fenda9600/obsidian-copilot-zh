@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ interface SearchBarProps {
 export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChange,
-  placeholder = "Search...",
+  placeholder,
   inputClassName,
   autoFocus,
 }) => {
@@ -25,7 +26,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <Input
         ref={inputRef}
         type="text"
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("Search...")}
         autoFocus={autoFocus}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -39,7 +40,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             inputRef.current?.focus();
           }}
           className="tw-absolute tw-right-8 tw-top-1/2 tw-size-4 -tw-translate-y-1/2 tw-transform tw-rounded-full tw-p-0 tw-transition-colors"
-          aria-label="Clear search"
+          aria-label={t("Clear search")}
         >
           <XCircle className="tw-size-4 tw-text-muted/60 hover:tw-text-accent-hover" />
         </Button>

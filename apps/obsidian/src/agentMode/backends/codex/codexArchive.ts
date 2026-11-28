@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { downloadFile } from "@/agentMode/backends/shared/downloadFile";
 import { extractArchive } from "@/agentMode/backends/shared/extractArchive";
 import type { InstallProgressReporter } from "@/agentMode/backends/shared/installProgress";
@@ -20,7 +21,7 @@ export async function installCodexArchive(
   // Only release targets have a tested full runtime. Never fall back to npm or a different CPU.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/379
   if (!/^(darwin|linux|win32)-(arm64|x64)$/.test(target))
-    throw new Error(`Codex does not support ${target}.`);
+    throw new Error(t("Codex does not support {target}.", { target }));
   // A cancelled setup must not wait on the manifest request, which cannot be aborted.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/379
   if (signal.aborted) throw new ManagedInstallAbortError();
@@ -44,7 +45,7 @@ export async function installCodexArchive(
     !Number.isSafeInteger(manifest.extractedBytes) ||
     manifest.extractedBytes <= 0
   )
-    throw new Error("Invalid Codex release manifest.");
+    throw new Error(t("Invalid Codex release manifest."));
   const disk = await (
     fs.promises as typeof fs.promises & {
       statfs(path: string): Promise<{ bavail: number; bsize: number }>;
@@ -54,7 +55,9 @@ export async function installCodexArchive(
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/379
   if (disk.bavail * disk.bsize < manifest.archiveBytes + manifest.extractedBytes)
     throw new Error(
-      "Not enough disk space to download and unpack Codex while keeping your current installation."
+      t(
+        "Not enough disk space to download and unpack Codex while keeping your current installation."
+      )
     );
   const archive = path.join(stage, archiveName);
   await downloadFile(`${RELEASE}/${archiveName}`, archive, {

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { App } from "obsidian";
 import { CustomCommandManager } from "@/commands/customCommandManager";
 import { getCustomCommandsFolder, validateCommandName } from "@/commands/customCommandUtils";
@@ -74,11 +75,19 @@ export async function migrateCommands(app: App): Promise<StartupMigrationItem | 
     ...commandsToMigrate,
   ]);
 
-  const details = [`Stored in ${getCustomCommandsFolder()}.`];
+  const details = [t("Stored in {folder}.", { folder: getCustomCommandsFolder() })];
   if (unsupportedCommands.length > 0) {
     await saveUnsupportedCommands(app, unsupportedCommands);
     details.push(
-      `${unsupportedCommands.length} unsupported command${unsupportedCommands.length === 1 ? " was" : "s were"} saved in ${getCustomCommandsFolder()}/unsupported. Resolve the errors, then move each note out of that folder.`
+      unsupportedCommands.length === 1
+        ? t(
+            "1 unsupported command was saved in {folder}/unsupported. Resolve the errors, then move each note out of that folder.",
+            { folder: getCustomCommandsFolder() }
+          )
+        : t(
+            "{count} unsupported commands were saved in {folder}/unsupported. Resolve the errors, then move each note out of that folder.",
+            { count: unsupportedCommands.length, folder: getCustomCommandsFolder() }
+          )
     );
   }
 
@@ -86,9 +95,12 @@ export async function migrateCommands(app: App): Promise<StartupMigrationItem | 
 
   return {
     id: "custom-commands",
-    title: "Custom commands",
+    title: t("Custom commands"),
     status: unsupportedCommands.length > 0 ? "action-required" : "success",
-    summary: `${commandsToMigrate.length} command${commandsToMigrate.length === 1 ? " was" : "s were"} migrated to note files.`,
+    summary:
+      commandsToMigrate.length === 1
+        ? t("1 command was migrated to note files.")
+        : t("{count} commands were migrated to note files.", { count: commandsToMigrate.length }),
     details,
   };
 }

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { LucideIcon } from "lucide-react";
 import { Bot, MessageCircleQuestion } from "lucide-react";
 import { pickToolIcon } from "@/agentMode/ui/toolIcons";
@@ -67,16 +68,16 @@ export function pluralize(n: number, singular: string): string {
 }
 
 function targetFromTitle(part: ToolCallPart): string {
-  const t = part.title;
-  if (!t) return "…";
-  if (part.vendorToolName && t.toLowerCase() === part.vendorToolName.toLowerCase()) return "…";
-  return t;
+  const title = part.title;
+  if (!title) return "…";
+  if (part.vendorToolName && title.toLowerCase() === part.vendorToolName.toLowerCase()) return "…";
+  return title;
 }
 
 function genericToolLabel(part: ToolCallPart): string {
   if (!part.vendorToolName && /\s/.test(part.title)) return part.title;
   const bare = part.vendorToolName ?? part.title;
-  return humanizeToolName(bare) || "Tool call";
+  return humanizeToolName(bare) || t("Tool call");
 }
 
 function firstQuestionText(part: ToolCallPart): string | null {
@@ -92,22 +93,25 @@ function firstQuestionText(part: ToolCallPart): string | null {
   return question || null;
 }
 
-function verb(part: ToolCallPart, progressive: string, past: string): string {
-  return part.status === "pending" || part.status === "in_progress" ? progressive : past;
+type VerbVars = Readonly<Record<string, string | number>>;
+
+function verb(part: ToolCallPart, progressive: string, past: string, vars?: VerbVars): string {
+  return t(part.status === "pending" || part.status === "in_progress" ? progressive : past, vars);
 }
 
 function fileChangeVerb(
   part: ToolCallPart,
   progressive: string,
   past: string,
-  negated: string
+  negated: string,
+  vars?: VerbVars
 ): string {
   // A failed, denied or stopped file change leaves the note untouched, so the label
   // must not claim it happened.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/691
   return part.status === "failed" || part.status === "cancelled"
-    ? `Didn't ${negated}`
-    : verb(part, progressive, past);
+    ? t(negated, vars)
+    : verb(part, progressive, past, vars);
 }
 
 function createsNewFile(part: ToolCallPart): boolean {
@@ -170,10 +174,12 @@ function approxTokens(part: ToolCallPart): number {
 const READ_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "Read" }),
   collapsedLine: (p, ctx) =>
-    `${verb(p, "Reading", "Read")} ${fileTarget(p, ctx)?.label ?? targetFromTitle(p)}`,
+    verb(p, "Reading {target}", "Read {target}", {
+      target: fileTarget(p, ctx)?.label ?? targetFromTitle(p),
+    }),
   outcome: (p) => {
-    const t = approxTokens(p);
-    return t > 0 ? `~${formatTokens(t)} tokens` : null;
+    const tokens = approxTokens(p);
+    return tokens > 0 ? t("~{count} tokens", { count: formatTokens(tokens) }) : null;
   },
   target: fileTarget,
 };
@@ -181,9 +187,10 @@ const READ_SUMMARY: ToolSummary = {
 const LIST_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "LS" }),
   collapsedLine: (p, ctx) => {
-    const v = verb(p, "Listing", "Listed");
     const folder = fileTarget(p, ctx)?.label;
-    return folder ? `${v} ${folder}` : `${v} vault root`;
+    return folder
+      ? verb(p, "Listing {target}", "Listed {target}", { target: folder })
+      : verb(p, "Listing vault root", "Listed vault root");
   },
   outcome: () => null,
 };
@@ -192,15 +199,22 @@ const EDIT_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "Edit" }),
   collapsedLine: (p, ctx) => {
     const diffPathCount = diffTargetPaths(p.output).length;
-    const lead = fileChangeVerb(p, "Editing", "Edited", createsNewFile(p) ? "create" : "edit");
-    return `${lead} ${
-      diffPathCount > 1 ? pluralize(diffPathCount, "file") : (fileTarget(p, ctx)?.label ?? "files")
-    }`;
+    const target =
+      diffPathCount > 1
+        ? t("{count} files", { count: diffPathCount })
+        : (fileTarget(p, ctx)?.label ?? t("files"));
+    return fileChangeVerb(
+      p,
+      "Editing {target}",
+      "Edited {target}",
+      createsNewFile(p) ? "Didn't create {target}" : "Didn't edit {target}",
+      { target }
+    );
   },
   outcome: (p) => {
     const { added, removed } = diffStats(p);
     if (added === 0 && removed === 0) return null;
-    return `+${added} / −${removed} lines`;
+    return t("+{added} / −{removed} lines", { added, removed });
   },
   target: (p, ctx) => (diffTargetPaths(p.output).length > 1 ? null : fileTarget(p, ctx)),
 };
@@ -212,12 +226,11 @@ const BASH_SUMMARY: ToolSummary = {
     if (typeof input?.description === "string" && input.description.length > 0) {
       return input.description;
     }
-    const v = verb(p, "Running", "Ran");
     if (typeof input?.command === "string") {
       const cmd = input.command.length > 60 ? input.command.slice(0, 60) + "…" : input.command;
-      return `${v} \`${cmd}\``;
+      return verb(p, "Running {target}", "Ran {target}", { target: `\`${cmd}\`` });
     }
-    return `${v} ${targetFromTitle(p)}`;
+    return verb(p, "Running {target}", "Ran {target}", { target: targetFromTitle(p) });
   },
   outcome: () => null,
   expandedDetails: (p) => {
@@ -253,10 +266,9 @@ const WEB_SEARCH_SUMMARY: ToolSummary = {
 const WEB_FETCH_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "WebFetch" }),
   collapsedLine: (p) => {
-    const v = verb(p, "Fetching", "Fetched");
     const input = p.input as { url?: unknown } | null | undefined;
-    if (typeof input?.url === "string") return `${v} ${input.url}`;
-    return `${v} ${targetFromTitle(p)}`;
+    const target = typeof input?.url === "string" ? input.url : targetFromTitle(p);
+    return verb(p, "Fetching {target}", "Fetched {target}", { target });
   },
   outcome: () => null,
 };
@@ -275,7 +287,7 @@ const TASK_SUMMARY: ToolSummary = {
         : typeof input?.prompt === "string"
           ? input.prompt.slice(0, 60)
           : targetFromTitle(p);
-    return agent ? `${agent} · "${desc}"` : `Sub-agent · "${desc}"`;
+    return `${agent ?? t("Sub-agent")} · "${desc}"`;
   },
   outcome: (p) => {
     const progress = p.progress;
@@ -285,7 +297,9 @@ const TASK_SUMMARY: ToolSummary = {
       bits.push(progress.description.trim());
     }
     if (progress.toolUses !== undefined) {
-      bits.push(pluralize(progress.toolUses, "tool"));
+      bits.push(
+        progress.toolUses === 1 ? t("1 tool") : t("{count} tools", { count: progress.toolUses })
+      );
     }
     if (progress.durationMs !== undefined) bits.push(formatDuration(progress.durationMs));
     return bits.length > 0 ? bits.join(" · ") : null;
@@ -294,26 +308,28 @@ const TASK_SUMMARY: ToolSummary = {
 
 const TODO_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "TodoWrite" }),
-  collapsedLine: (p) => `${verb(p, "Updating", "Updated")} task list`,
+  collapsedLine: (p) => verb(p, "Updating task list", "Updated task list"),
   outcome: (p) => {
     const input = p.input as { todos?: unknown[] } | null | undefined;
     const n = Array.isArray(input?.todos) ? input.todos.length : 0;
-    return n > 0 ? pluralize(n, "task") : null;
+    if (n === 0) return null;
+    return n === 1 ? t("1 task") : t("{count} tasks", { count: n });
   },
 };
 
 const EXIT_PLAN_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "ExitPlanMode" }),
-  collapsedLine: (p) => `${verb(p, "Proposing", "Proposed")} plan`,
+  collapsedLine: (p) => verb(p, "Proposing plan", "Proposed plan"),
   outcome: () => null,
 };
 
 const ASK_USER_QUESTION_SUMMARY: ToolSummary = {
   icon: MessageCircleQuestion,
   collapsedLine: (p) => {
-    const v = verb(p, "Asking", "Asked");
     const q = firstQuestionText(p);
-    return q ? `${v}: "${q}"` : `${v} a question`;
+    return q
+      ? `${verb(p, "Asking", "Asked")}: "${q}"`
+      : verb(p, "Asking a question", "Asked a question");
   },
   outcome: () => null,
 };
@@ -321,9 +337,10 @@ const ASK_USER_QUESTION_SUMMARY: ToolSummary = {
 const SKILL_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ vendorToolName: "Skill" }),
   collapsedLine: (p) => {
-    const v = verb(p, "Running", "Ran");
     const name = skillNameFromInput(p);
-    return name ? `${v} skill ${name}` : `${v} a skill`;
+    return name
+      ? verb(p, "Running skill {name}", "Ran skill {name}", { name })
+      : verb(p, "Running a skill", "Ran a skill");
   },
   outcome: () => null,
   expandedDetails: (p) => {
@@ -371,13 +388,17 @@ const KIND_FETCH_SUMMARY: ToolSummary = {
 const KIND_DELETE_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ toolKind: "delete" }),
   collapsedLine: (p, ctx) =>
-    `${fileChangeVerb(p, "Deleting", "Deleted", "delete")} ${fileTarget(p, ctx)?.label ?? targetFromTitle(p)}`,
+    fileChangeVerb(p, "Deleting {target}", "Deleted {target}", "Didn't delete {target}", {
+      target: fileTarget(p, ctx)?.label ?? targetFromTitle(p),
+    }),
   outcome: () => null,
 };
 const KIND_MOVE_SUMMARY: ToolSummary = {
   icon: pickToolIcon({ toolKind: "move" }),
   collapsedLine: (p, ctx) =>
-    `${verb(p, "Moving", "Moved")} ${fileTarget(p, ctx)?.label ?? targetFromTitle(p)}`,
+    verb(p, "Moving {target}", "Moved {target}", {
+      target: fileTarget(p, ctx)?.label ?? targetFromTitle(p),
+    }),
   outcome: () => null,
 };
 const KIND_SWITCH_MODE_SUMMARY: ToolSummary = {

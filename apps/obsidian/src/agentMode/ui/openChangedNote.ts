@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logError } from "@/logger";
 import { openFileInTab, type OpenPane } from "@/utils/openVaultPath";
 import { Notice, TFile, type App } from "obsidian";
@@ -7,7 +8,7 @@ export function openChangedNote(app: App, path: string, pane: OpenPane): void {
   // Opening a path whose file was renamed or deleted after the turn would create an empty note.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/348
   if (!(file instanceof TFile)) {
-    new Notice(`${path} no longer exists.`);
+    new Notice(t("{path} no longer exists.", { path }));
     return;
   }
   void openFileInTab(app, file, pane).catch((error: unknown) =>

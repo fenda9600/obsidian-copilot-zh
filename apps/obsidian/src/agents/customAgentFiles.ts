@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ModelSelection } from "@/agentMode/session/types";
 import { logWarn } from "@/logger";
 import { getFrontMatterInfo, parseYaml, stringifyYaml } from "obsidian";
@@ -61,15 +62,18 @@ export function findAgentNameConflict(
   name: string
 ): string | null {
   const sameName = findAgentNamed(agents, name);
-  if (sameName) return `${sameName.name} is already on your team. Pick another name.`;
+  if (sameName)
+    return t("{name} is already on your team. Pick another name.", { name: sameName.name });
   // A rename keeps the folder and two names can share one, so a new name can still need a folder that is taken.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/936
   const folder = deriveAgentSlug(name);
   if (!folderNames.some((taken) => taken.toLowerCase() === folder)) return null;
   const owner = agents.find((agent) => agent.slug.toLowerCase() === folder);
   return owner
-    ? `${owner.name} already uses the folder ${folder}. Pick another name.`
-    : `A folder named ${folder} already exists in your teammates folder. Pick another name.`;
+    ? t("{name} already uses the folder {folder}. Pick another name.", { name: owner.name, folder })
+    : t("A folder named {folder} already exists in your teammates folder. Pick another name.", {
+        folder,
+      });
 }
 
 export function serializeInstructionsFile(

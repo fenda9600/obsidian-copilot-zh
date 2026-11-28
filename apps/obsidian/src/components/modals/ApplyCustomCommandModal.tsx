@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { App, FuzzySuggestModal, MarkdownView } from "obsidian";
 import { getCachedCustomCommands } from "@/commands/state";
 import { CustomCommand } from "@/commands/type";
@@ -10,7 +11,7 @@ export class ApplyCustomCommandModal extends FuzzySuggestModal<CustomCommand> {
 
   constructor(app: App) {
     super(app);
-    this.setPlaceholder("Select a custom command to apply...");
+    this.setPlaceholder(t("Select a custom command to apply..."));
 
     const allCommands = getCachedCustomCommands();
     this.commands = sortSlashCommands(allCommands);
@@ -23,7 +24,9 @@ export class ApplyCustomCommandModal extends FuzzySuggestModal<CustomCommand> {
       this.setInstructions([
         {
           command: "",
-          purpose: "No custom commands found. Create some custom commands first in the settings.",
+          purpose: t(
+            "No custom commands found. Create some custom commands first in the settings."
+          ),
         },
       ]);
     }

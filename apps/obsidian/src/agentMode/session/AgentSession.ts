@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AI_SENDER } from "@/constants";
 import { logInfo, logWarn } from "@/logger";
 import { AgentMessageStore } from "@/agentMode/session/AgentMessageStore";
@@ -923,7 +924,9 @@ export class AgentSession implements ChatStateHost, ChatView {
       if (signal.aborted || this.disposed) return { stopReason: "cancelled" };
       if (this.isOnModelNotEnabled()) {
         return this.turns.refuse(
-          `This chat's model isn't enabled for ${this.displayNameFor(this.backendId)}. Pick an enabled model to continue.`
+          t("This chat's model isn't enabled for {agent}. Pick an enabled model to continue.", {
+            agent: this.displayNameFor(this.backendId),
+          })
         );
       }
       // Project context and its updates ride the next normal turn.
@@ -964,7 +967,9 @@ export class AgentSession implements ChatStateHost, ChatView {
       // The agent answers without the oldest saved messages, so the user learns why it may not know them.
       // https://github.com/Brevilabs/obsidian-copilot-private/issues/908
       if (savedHistory?.truncated) {
-        new Notice("This chat is too long to send in full, so its oldest messages were left out.");
+        new Notice(
+          t("This chat is too long to send in full, so its oldest messages were left out.")
+        );
       }
       const outcome = await this.turns.submit(
         { promptId: userMessageId, prompt: promptBlocks },
@@ -1047,14 +1052,14 @@ export class AgentSession implements ChatStateHost, ChatView {
   async releaseBackendSession(): Promise<void> {
     const backendSessionId = this.backendSessionId;
     if (!backendSessionId || !this.backend.closeSession) {
-      throw new Error("This agent can't shut down a single chat.");
+      throw new Error(t("This agent can't shut down a single chat."));
     }
     this.dropHeldPrompts();
     try {
       await this.backend.closeSession({ sessionId: backendSessionId });
     } catch (error) {
       if (error instanceof MethodUnsupportedError) {
-        throw new Error("This agent can't shut down a single chat.");
+        throw new Error(t("This agent can't shut down a single chat."));
       }
       throw error;
     }

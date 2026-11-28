@@ -1,5 +1,6 @@
 import { CopilotSpinner } from "@/components/chat-components/CopilotSpinner";
 import React from "react";
+import { t } from "@/lib/i18n";
 
 interface BottomLoadingIndicatorProps {
   label?: string;
@@ -18,7 +19,7 @@ export const BottomLoadingIndicator: React.FC<BottomLoadingIndicatorProps> = ({
         <span className="tw-flex tw-size-icon-xs tw-shrink-0 tw-items-center tw-justify-center">
           <CopilotSpinner />
         </span>
-        <span className="copilot-shimmer-text tw-font-medium">{label}</span>
+        <span className="copilot-shimmer-text tw-font-medium">{t(label)}</span>
         <span className="tw-ml-auto tw-size-3" aria-hidden="true" />
       </div>
     </div>

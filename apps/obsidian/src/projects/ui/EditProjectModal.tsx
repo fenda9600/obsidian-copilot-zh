@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ProjectConfig } from "@/aiParams";
 import { useApp } from "@/context";
 import { ReactModal } from "@/components/modals/ReactModal";
@@ -56,10 +57,10 @@ export function EditProjectForm({
       }}
     >
       <FormField
-        label="Project name"
+        label={t("Project name")}
         required
         error={showNameError}
-        errorMessage="Project name is required"
+        errorMessage={t("Project name is required")}
       >
         <Input
           type="text"
@@ -72,8 +73,8 @@ export function EditProjectForm({
       </FormField>
 
       <FormField
-        label="Description"
-        description="Briefly describe the purpose and goals of the project"
+        label={t("Description")}
+        description={t("Briefly describe the purpose and goals of the project")}
       >
         <Input
           type="text"
@@ -89,10 +90,10 @@ export function EditProjectForm({
 
       <div className="tw-flex tw-justify-end tw-gap-2">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" disabled={isSubmitting || !name}>
-          {isSubmitting ? "Saving..." : "Save"}
+          {isSubmitting ? t("Saving...") : t("Save")}
         </Button>
       </div>
     </form>
@@ -155,7 +156,7 @@ export function EditProjectModalContent({
 
     if (!saveData.name) {
       setTouched({ name: true });
-      new Notice("Please fill in all required fields");
+      new Notice(t("Please fill in all required fields"));
       return;
     }
 
@@ -211,7 +212,7 @@ export class EditProjectModal extends ReactModal {
     private readonly onSave: (project: ProjectConfig) => Promise<void>,
     private readonly initialProject: ProjectConfig
   ) {
-    super(app, "Edit project");
+    super(app, t("Edit project"));
   }
 
   protected renderContent(close: () => void): React.ReactElement {

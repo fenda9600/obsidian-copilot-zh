@@ -1,3 +1,4 @@
+import { t, type UiLanguage } from "@/lib/i18n";
 import { ConfirmModal } from "@/components/modals/ConfirmModal";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -45,7 +46,7 @@ const AgentsSection: React.FC = () => {
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/373
     return (
       <>
-        <DesktopOnlySettingsPanel message="Agent settings are available on desktop." />
+        <DesktopOnlySettingsPanel message={t("Agent settings are available on desktop.")} />
         <QuickChatPanel />
       </>
     );
@@ -83,7 +84,7 @@ export const BasicSettings: React.FC = () => {
       queue = queue.then(() =>
         writeAgentsFile(app, "", next).catch((error) => {
           logError("Failed to save vault instructions.", error);
-          new Notice("Failed to save AGENTS.md.");
+          new Notice(t("Failed to save AGENTS.md."));
         })
       );
       return queue;
@@ -99,25 +100,28 @@ export const BasicSettings: React.FC = () => {
       await openAgentsFile(app, "");
     } catch (error) {
       logError("Failed to open vault AGENTS.md.", error);
-      new Notice(error instanceof Error ? error.message : "Failed to open AGENTS.md.");
+      new Notice(error instanceof Error ? error.message : t("Failed to open AGENTS.md."));
     }
   };
 
   const applyFolderChange = () => {
     const validation = validateCopilotFolder(folderDraft, app.vault.configDir);
     if (!validation.ok) {
-      new Notice(`Invalid Copilot folder: ${validation.reason}`, 5000);
+      new Notice(t("Invalid Copilot folder: {reason}", { reason: t(validation.reason) }), 5000);
       return;
     }
     const folder = validation.folder;
     if (folder === persistedRoot) {
-      new Notice("That's already the Copilot folder.", 3000);
+      new Notice(t("That's already the Copilot folder."), 3000);
       return;
     }
     const conflict = findCopilotRootFileConflict(app, folder);
     if (conflict) {
       new Notice(
-        `"${conflict}" is an existing file, so "${folder}" can't be used as a folder. Choose another location.`,
+        t(
+          '"{conflict}" is an existing file, so "{folder}" can\'t be used as a folder. Choose another location.',
+          { conflict, folder }
+        ),
         8000
       );
       return;
@@ -128,9 +132,9 @@ export const BasicSettings: React.FC = () => {
       () => {
         void applyCopilotRootChange(app, folder)
           .then(() => ensureCopilotSubfolders(app.vault, { copilotFolder: folder }))
-          .then(() => new Notice(`Copilot folder changed to "${folder}".`, 4000))
+          .then(() => new Notice(t('Copilot folder changed to "{folder}".', { folder }), 4000))
           .catch(
-            () => new Notice("Failed to change the Copilot folder. Check the Copilot log.", 5000)
+            () => new Notice(t("Failed to change the Copilot folder. Check the Copilot log."), 5000)
           );
       },
       <CopilotFolderChangeNotice
@@ -139,8 +143,8 @@ export const BasicSettings: React.FC = () => {
         containsMarkdown={containsMarkdown}
       />,
       "",
-      containsMarkdown ? "Use folder" : "Change folder",
-      "Cancel",
+      containsMarkdown ? t("Use folder") : t("Change folder"),
+      t("Cancel"),
       () => setFolderDraft(persistedRoot)
     ).open();
   };
@@ -154,7 +158,10 @@ export const BasicSettings: React.FC = () => {
       const missingVars = requiredVars.filter((v) => !format.includes(v));
 
       if (missingVars.length > 0) {
-        new Notice(`Error: Missing required variables: ${missingVars.join(", ")}`, 4000);
+        new Notice(
+          t("Error: Missing required variables: {vars}", { vars: missingVars.join(", ") }),
+          4000
+        );
         return;
       }
 
@@ -165,7 +172,7 @@ export const BasicSettings: React.FC = () => {
         .replace(/\{\$topic}/g, "");
 
       if (illegalChars.test(formatWithoutVars)) {
-        new Notice(`Error: Format contains illegal characters (\\/:*?"<>|)`, 4000);
+        new Notice(t('Error: Format contains illegal characters (\\/:*?"<>|)'), 4000);
         return;
       }
 
@@ -179,10 +186,15 @@ export const BasicSettings: React.FC = () => {
 
       updateSetting("defaultConversationNoteName", format);
       setConversationNoteName(format);
-      new Notice(`Format applied successfully! Example: ${customFileName}`, 4000);
+      new Notice(
+        t("Format applied successfully! Example: {example}", { example: customFileName }),
+        4000
+      );
     } catch (error) {
       new Notice(
-        `Error applying format: ${error instanceof Error ? error.message : String(error)}`,
+        t("Error applying format: {error}", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
         4000
       );
     } finally {
@@ -196,32 +208,47 @@ export const BasicSettings: React.FC = () => {
 
       <AgentsSection />
 
-      <SettingSection label="General">
+      <SettingSection label={t("General")}>
         <SettingItem
           type="select"
-          title="Open plugin in"
-          description="Choose where to open the plugin."
-          value={settings.defaultOpenArea}
-          onChange={(value) => updateSetting("defaultOpenArea", value as DEFAULT_OPEN_AREA)}
+          title={t("Interface language")}
+          description={t(
+            "Language of Copilot's interface. Reopen Copilot views to see the change everywhere."
+          )}
+          value={settings.uiLanguage}
+          onChange={(value) => updateSetting("uiLanguage", value as UiLanguage)}
           options={[
-            { label: "Sidebar view", value: DEFAULT_OPEN_AREA.VIEW },
-            { label: "Editor", value: DEFAULT_OPEN_AREA.EDITOR },
+            { label: t("Follow Obsidian"), value: "auto" },
+            { label: "English", value: "en" },
+            { label: "简体中文", value: "zh" },
           ]}
         />
 
         <SettingItem
           type="select"
-          title="Send shortcut"
+          title={t("Open plugin in")}
+          description={t("Choose where to open the plugin.")}
+          value={settings.defaultOpenArea}
+          onChange={(value) => updateSetting("defaultOpenArea", value as DEFAULT_OPEN_AREA)}
+          options={[
+            { label: t("Sidebar view"), value: DEFAULT_OPEN_AREA.VIEW },
+            { label: t("Editor"), value: DEFAULT_OPEN_AREA.EDITOR },
+          ]}
+        />
+
+        <SettingItem
+          type="select"
+          title={t("Send shortcut")}
           description={
             <div className="tw-flex tw-items-center tw-gap-1.5">
-              <span className="tw-leading-none">Keyboard shortcut to send messages.</span>
+              <span className="tw-leading-none">{t("Keyboard shortcut to send messages.")}</span>
               <HelpTooltip
                 content={
                   <div className="tw-flex tw-max-w-96 tw-flex-col tw-gap-2 tw-py-4">
                     <div className="tw-text-xs tw-text-muted">
-                      If your selected shortcut doesn&#39;t work, check{" "}
-                      <strong>Obsidian → Hotkeys</strong> to see if another command is using the
-                      same key combination.
+                      {t("If your selected shortcut doesn't work, check")}{" "}
+                      <strong>{t("Obsidian → Hotkeys")}</strong>{" "}
+                      {t("to see if another command is using the same key combination.")}
                     </div>
                   </div>
                 }
@@ -238,16 +265,20 @@ export const BasicSettings: React.FC = () => {
 
         <SettingItem
           type="switch"
-          title="Auto-attach active note"
-          description="Attach the note open in the editor to each new chat. With this off, add it from Add context or with @ when you need it."
+          title={t("Auto-attach active note")}
+          description={t(
+            "Attach the note open in the editor to each new chat. With this off, add it from Add context or with @ when you need it."
+          )}
           checked={settings.autoAttachActiveNote}
           onCheckedChange={(checked) => updateSetting("autoAttachActiveNote", checked)}
         />
 
         <SettingItem
           type="custom"
-          title="Copilot folder location"
-          description="Where Copilot keeps chats, commands, memory, and more. Its other folders live inside this one."
+          title={t("Copilot folder location")}
+          description={t(
+            "Where Copilot keeps chats, commands, memory, and more. Its other folders live inside this one."
+          )}
         >
           <div className="tw-flex tw-items-center tw-gap-2">
             <Input
@@ -262,21 +293,21 @@ export const BasicSettings: React.FC = () => {
               }}
               placeholder="copilot"
               className="tw-w-full sm:tw-w-[160px]"
-              aria-label="Copilot folder"
+              aria-label={t("Copilot folder")}
             />
             <Button
               variant="secondary"
               onClick={applyFolderChange}
-              aria-label="Apply Copilot folder"
+              aria-label={t("Apply Copilot folder")}
             >
-              Apply
+              {t("Apply")}
             </Button>
             <Button
               variant="secondary"
               size="icon"
               onClick={() => revealFolderInExplorer(app, settings.copilotFolder)}
-              aria-label="Open Copilot folder"
-              title="Open Copilot folder"
+              aria-label={t("Open Copilot folder")}
+              title={t("Open Copilot folder")}
             >
               <Folder className="tw-size-4" />
             </Button>
@@ -284,7 +315,7 @@ export const BasicSettings: React.FC = () => {
         </SettingItem>
       </SettingSection>
 
-      <SettingSection label="Custom instructions">
+      <SettingSection label={t("Custom instructions")}>
         <LegacyChatPromptsNotice />
         {vaultInstructions !== null && (
           <VaultInstructionsSetting
@@ -298,11 +329,13 @@ export const BasicSettings: React.FC = () => {
         )}
       </SettingSection>
 
-      <SettingSection label="Saving chats">
+      <SettingSection label={t("Saving chats")}>
         <SettingItem
           type="switch"
-          title="Autosave chats as Markdown"
-          description="Writes each chat to a Markdown note in your vault after every user message and AI response. With this off, chats still appear in Recent chats; only the Markdown note is skipped."
+          title={t("Autosave chats as Markdown")}
+          description={t(
+            "Writes each chat to a Markdown note in your vault after every user message and AI response. With this off, chats still appear in Recent chats; only the Markdown note is skipped."
+          )}
           checked={settings.autosaveChat}
           onCheckedChange={(checked) => updateSetting("autosaveChat", checked)}
         />
@@ -314,33 +347,38 @@ export const BasicSettings: React.FC = () => {
           <CollapsibleContent>
             <SettingItem
               type="custom"
-              title="Chat note name template"
+              title={t("Chat note name template")}
               description={
                 <div className="tw-flex tw-items-start tw-gap-1.5 ">
-                  <span className="tw-leading-none">Customize the names of saved chat notes.</span>
+                  <span className="tw-leading-none">
+                    {t("Customize the names of saved chat notes.")}
+                  </span>
                   <HelpTooltip
                     content={
                       <div className="tw-flex tw-max-w-96 tw-flex-col tw-gap-2 tw-py-4">
                         <div className="tw-text-sm tw-font-medium tw-text-accent">
-                          Note: All the following variables must be included in the template.
+                          {t("Note: All the following variables must be included in the template.")}
                         </div>
                         <div>
                           <div className="tw-text-sm tw-font-medium tw-text-muted">
-                            Available variables:
+                            {t("Available variables:")}
                           </div>
                           <ul className="tw-pl-4 tw-text-sm tw-text-muted">
                             <li>
-                              <strong>{"{$date}"}</strong>: Date in YYYYMMDD format
+                              <strong>{"{$date}"}</strong>
+                              {t(": Date in YYYYMMDD format")}
                             </li>
                             <li>
-                              <strong>{"{$time}"}</strong>: Time in HHMMSS format
+                              <strong>{"{$time}"}</strong>
+                              {t(": Time in HHMMSS format")}
                             </li>
                             <li>
-                              <strong>{"{$topic}"}</strong>: Chat topic
+                              <strong>{"{$topic}"}</strong>
+                              {t(": Chat topic")}
                             </li>
                           </ul>
                           <i className="tw-mt-2 tw-text-sm tw-text-muted">
-                            Example: {"{$date}_{$time}__{$topic}"} →
+                            {t("Example:")} {"{$date}_{$time}__{$topic}"} →
                             20250114_153232__polish_this_article_[[Readme]]
                           </i>
                         </div>
@@ -371,10 +409,10 @@ export const BasicSettings: React.FC = () => {
                   {isChecking ? (
                     <>
                       <Loader2 className="tw-mr-2 tw-size-4 tw-animate-spin" />
-                      Apply
+                      {t("Apply")}
                     </>
                   ) : (
-                    "Apply"
+                    t("Apply")
                   )}
                 </Button>
               </div>

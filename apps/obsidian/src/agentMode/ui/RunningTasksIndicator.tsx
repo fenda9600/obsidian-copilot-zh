@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentTask } from "@/agentMode/session/AgentSession";
 import { lastOutputLine } from "@/agentMode/session/taskOutputTail";
 import type { PermissionPrompt } from "@/agentMode/session/types";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { pluralize } from "@/agentMode/ui/toolSummaries";
 import { Bot, Loader2, Square, Terminal } from "lucide-react";
 import React, { useRef, useState } from "react";
 
@@ -75,7 +75,9 @@ export const RunningTasksIndicator: React.FC<RunningTasksIndicatorProps> = ({
           {runs?.label ?? (
             <>
               <Loader2 className="tw-size-3 tw-animate-spin tw-text-loading" />
-              {pluralize(running.length, "task")} running
+              {running.length === 1
+                ? t("1 task running")
+                : t("{count} tasks running", { count: running.length })}
             </>
           )}
         </Button>
@@ -117,7 +119,7 @@ export const StopTaskButton: React.FC<{
   taskId: string | undefined;
   onStopTask: (taskId: string) => void;
   label?: string;
-}> = ({ taskId, onStopTask, label = "Stop task" }) => {
+}> = ({ taskId, onStopTask, label }) => {
   const disabled = taskId === undefined;
   return (
     <Tooltip>
@@ -129,7 +131,7 @@ export const StopTaskButton: React.FC<{
             "tw-mt-2 tw-shrink-0 tw-p-1 tw-text-muted",
             disabled ? "tw-cursor-not-allowed tw-opacity-50" : "hover:tw-text-error"
           )}
-          aria-label={label}
+          aria-label={label ?? t("Stop task")}
           aria-disabled={disabled || undefined}
           onClick={() => {
             if (!disabled) onStopTask(taskId);
@@ -139,7 +141,7 @@ export const StopTaskButton: React.FC<{
         </Button>
       </TooltipTrigger>
       {disabled ? (
-        <TooltipContent side="left">{STOP_UNAVAILABLE_UNTIL_STARTED}</TooltipContent>
+        <TooltipContent side="left">{t(STOP_UNAVAILABLE_UNTIL_STARTED)}</TooltipContent>
       ) : null}
     </Tooltip>
   );
@@ -203,7 +205,7 @@ const CommandOutputLine: React.FC<{ outputFile: string | undefined }> = ({ outpu
   const line = lastOutputLine(output.text);
   return (
     <span className="tw-truncate tw-pl-5 tw-font-mono tw-text-xs tw-text-muted">
-      {line || "No output yet"}
+      {line || t("No output yet")}
     </span>
   );
 };

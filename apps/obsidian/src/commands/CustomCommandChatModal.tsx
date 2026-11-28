@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { processCommandPrompt } from "@/commands/customCommandUtils";
 import { MenuCommandModal, type ContentState } from "@/components/command-ui";
 import { useApp } from "@/context";
@@ -162,14 +163,16 @@ export function CustomCommandChatModalContent({
       // An explicit command model overrides the default, so setting a default cannot repair it. https://github.com/Brevilabs/obsidian-copilot-private/issues/616
       new Notice(
         command.modelKey
-          ? "This command's model is unavailable. Edit the command in Settings → Copilot → Command to choose another, then rerun."
-          : "Configure a model in Settings → Copilot → Command, then rerun the command."
+          ? t(
+              "This command's model is unavailable. Edit the command in Settings → Copilot → Command to choose another, then rerun."
+            )
+          : t("Configure a model in Settings → Copilot → Command, then rerun the command.")
       );
       setIsLoading(false);
     },
     onNonAbortError: (error) => {
       logError("Error generating response:", error);
-      new Notice("Error generating response. Please try again.");
+      new Notice(t("Error generating response. Please try again."));
       setIsLoading(false);
     },
   });
@@ -219,7 +222,7 @@ export function CustomCommandChatModalContent({
       } catch (error) {
         logError("Error running command prompt:", error);
         if (isMountedRef.current) {
-          new Notice("Failed to send message. Please try again.");
+          new Notice(t("Failed to send message. Please try again."));
         }
       } finally {
         if (isMountedRef.current) {
@@ -253,7 +256,7 @@ export function CustomCommandChatModalContent({
     if (!followUpValue.trim()) return;
     // Preserve the instruction while the user repairs an unavailable selection. https://github.com/Brevilabs/obsidian-copilot-private/issues/616
     if (!resolvedModel) {
-      new Notice("Select a model to continue.");
+      new Notice(t("Select a model to continue."));
       return;
     }
 
@@ -303,9 +306,9 @@ export function CustomCommandChatModalContent({
     const cleaned = cleanMessageForCopy(text);
     try {
       await navigator.clipboard.writeText(cleaned);
-      new Notice("Copied to clipboard");
+      new Notice(t("Copied to clipboard"));
     } catch {
-      new Notice("Failed to copy to clipboard");
+      new Notice(t("Failed to copy to clipboard"));
     }
   }, [editedText, finalText, streamingText]);
 
@@ -524,7 +527,7 @@ export class CustomCommandChatModal {
 
     const handleReplace = (message: string) => {
       if (!this.replaceGuard) {
-        new Notice("No selection to replace.");
+        new Notice(t("No selection to replace."));
         return;
       }
 
@@ -532,11 +535,11 @@ export class CustomCommandChatModal {
       const result = this.replaceGuard.replace(cleanedMessage);
 
       if (!result.ok) {
-        new Notice(result.message ?? "Cannot replace.");
+        new Notice(result.message ?? t("Cannot replace."));
         return;
       }
 
-      new Notice("Message replaced in the active note.");
+      new Notice(t("Message replaced in the active note."));
       this.close();
     };
 

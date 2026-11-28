@@ -1,3 +1,4 @@
+import { getActiveLocale, t } from "@/lib/i18n";
 import type { AgentMention } from "@/agents/agentMentions";
 
 export interface RunningAgentsLine {
@@ -6,10 +7,13 @@ export interface RunningAgentsLine {
 }
 
 function agentsDoing(names: readonly string[], verb: string): string {
-  if (names.length >= 4) return `${names.length} teammates are ${verb}`;
+  if (names.length >= 4) return t(`{count} teammates are ${verb}`, { count: names.length });
+  if (names.length === 1) return t(`{names} is ${verb}`, { names: names[0] });
   const listed =
-    names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-  return `${listed} ${names.length === 1 ? "is" : "are"} ${verb}`;
+    getActiveLocale() === "zh"
+      ? names.join("、")
+      : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return t(`{names} are ${verb}`, { names: listed });
 }
 
 // The design's wording for the line above the composer: agents waiting on the user come first and turn it orange, and the chat's own tasks are only counted.
@@ -22,7 +26,7 @@ export function runningAgentsLine(
   const working = runs.filter((run) => run.status === "working");
   const parts = [
     waiting.length === 1 && waiting[0].status === "permission"
-      ? `${waiting[0].name} needs your OK`
+      ? t("{name} needs your OK", { name: waiting[0].name })
       : waiting.length > 0
         ? agentsDoing(
             waiting.map((run) => run.name),
@@ -35,7 +39,11 @@ export function runningAgentsLine(
           "working"
         )
       : null,
-    taskCount > 0 ? `${taskCount} task${taskCount === 1 ? "" : "s"}` : null,
+    taskCount > 0
+      ? taskCount === 1
+        ? t("1 task")
+        : t("{count} tasks", { count: taskCount })
+      : null,
   ];
   return {
     text: parts.filter((part) => part !== null).join(" · "),

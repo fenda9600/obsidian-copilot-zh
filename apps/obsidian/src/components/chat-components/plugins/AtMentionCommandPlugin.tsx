@@ -4,6 +4,7 @@ import { TFile } from "obsidian";
 import { useApp } from "@/context";
 import { TypeaheadMenuPortal } from "@/components/chat-components/TypeaheadMenuPortal";
 import { useTypeaheadPlugin } from "@/components/chat-components/hooks/useTypeaheadPlugin";
+import { t } from "@/lib/i18n";
 import {
   $replaceTriggeredTextWithPill,
   PillData,
@@ -75,7 +76,7 @@ export function AtMentionCommandPlugin({
 
         setCurrentPreviewContent(truncatedContent);
       } catch {
-        setCurrentPreviewContent("Failed to load content");
+        setCurrentPreviewContent(t("Failed to load content"));
       }
     },
     [app]
@@ -95,9 +96,9 @@ export function AtMentionCommandPlugin({
     const inAgents = extendedState.selectedCategory === "agents";
     if (!inAgents && (extendedState.mode === "search" || !currentQuery)) return contextResults;
     const agentOptions = lockedAgentMention
-      ? agentMentionOptions(lockedAgentMention.agents, currentQuery, () => "Supporter preview")
+      ? agentMentionOptions(lockedAgentMention.agents, currentQuery, () => t("Supporter preview"))
       : agentMentionOptions(mentionableAgents, currentQuery, (agent) =>
-          needsSetup?.has(agent.slug) ? "Needs setup" : undefined
+          needsSetup?.has(agent.slug) ? t("Needs setup") : undefined
         );
     // A first-level search lists matching agents above notes: a vault has few agents, and a name match is almost always the one meant.
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/947

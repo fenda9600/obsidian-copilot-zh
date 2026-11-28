@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import React from "react";
@@ -32,7 +33,7 @@ export const SettingsSubPageLayout: React.FC<SettingsSubPageLayoutProps> = ({
         autoFocus
       >
         <ArrowLeft className="tw-size-4" />
-        Back
+        {t("Back")}
       </Button>
       <div className="tw-space-y-1">
         <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2">

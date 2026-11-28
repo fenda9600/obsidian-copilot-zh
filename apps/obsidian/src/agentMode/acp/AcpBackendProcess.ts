@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logError, logInfo, logWarn } from "@/logger";
 import { err2String } from "@/utils";
 import {
@@ -163,7 +164,7 @@ export class AcpBackendProcess implements BackendProcess {
     if (this.connection) return;
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter)) {
-      throw new Error("Copilot Chat requires Obsidian on desktop.");
+      throw new Error(t("Copilot Chat requires Obsidian on desktop."));
     }
     const descriptor = await this.backend.buildSpawnDescriptor({
       vaultBasePath: adapter.getBasePath(),
@@ -704,7 +705,11 @@ export class AcpBackendProcess implements BackendProcess {
     const text = [agentPrompt ?? COPILOT_CHAT_PROMPT, added].filter(Boolean).join("\n\n");
     if (!this.hasCapability("systemPrompt")) {
       if (!agent) return {};
-      throw new Error(`${this.descriptor.displayName} needs an update to run Copilot Teammates.`);
+      throw new Error(
+        t("{agent} needs an update to run Copilot Teammates.", {
+          agent: this.descriptor.displayName,
+        })
+      );
     }
     return { systemPrompt: { mode: "append", content: [{ type: "text", text }] } };
   }
@@ -794,11 +799,17 @@ export class AcpBackendProcess implements BackendProcess {
     if (serviceAnswers) return err;
     if (!this.hasServedSession) {
       return new Error(
-        `${this.backend.displayName}'s internal service failed to start. Check the Copilot log for its error.`
+        t("{agent}'s internal service failed to start. Check the Copilot log for its error.", {
+          agent: this.backend.displayName,
+        })
       );
     }
     this.unhealthyHandler?.();
-    return new Error(`${this.backend.displayName}'s internal service stopped. Please try again.`);
+    return new Error(
+      t("{agent}'s internal service stopped. Please try again.", {
+        agent: this.backend.displayName,
+      })
+    );
   }
 
   private requireConnection(): ClientConnection {

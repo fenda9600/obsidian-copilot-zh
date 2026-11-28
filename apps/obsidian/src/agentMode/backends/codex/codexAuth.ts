@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { BackendAuth, BackendAuthStatus } from "@/agentMode/session/types";
 import { buildSimpleSpawnDescriptor } from "@/agentMode/backends/shared/simpleBinaryBackend";
 import { sanitizeBuiltinSkillEnvOverrides } from "@/agentMode/backends/shared/builtinSkillEnv";
@@ -30,7 +31,7 @@ export async function codexCliInvocation(settings: CopilotSettings, missingMessa
 const INSTALL_BEFORE_SIGN_IN = "Install Codex before signing in.";
 
 async function readCodexAuthStatus(settings: CopilotSettings) {
-  const call = await codexCliInvocation(settings, INSTALL_BEFORE_SIGN_IN);
+  const call = await codexCliInvocation(settings, t(INSTALL_BEFORE_SIGN_IN));
   if (call.env.CODEX_API_KEY?.trim() || call.env.OPENAI_API_KEY?.trim()) return { signedIn: true };
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 10_000);
@@ -146,7 +147,7 @@ export const codexAuth: BackendAuth = {
     }
   },
   async signOut(settings, options) {
-    const call = await codexCliInvocation(settings, INSTALL_BEFORE_SIGN_IN);
+    const call = await codexCliInvocation(settings, t(INSTALL_BEFORE_SIGN_IN));
     const status = await signOutWithCli(
       call.command,
       [...call.args, "logout"],
@@ -160,7 +161,7 @@ export const codexAuth: BackendAuth = {
     return { signedIn: status.loggedIn, ...(status.label ? { label: status.label } : {}) };
   },
   async signIn(settings, handlers) {
-    const call = await codexCliInvocation(settings, INSTALL_BEFORE_SIGN_IN);
+    const call = await codexCliInvocation(settings, t(INSTALL_BEFORE_SIGN_IN));
     const result = await signInWithCli(
       call.command,
       [...call.args, "login"],

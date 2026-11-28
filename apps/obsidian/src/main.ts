@@ -1,3 +1,4 @@
+import { resolveLocale, setActiveLocale, t, type UiLanguage } from "@/lib/i18n";
 import { startReleaseUpdateCheck } from "@/services/releaseUpdateNotice";
 import { releaseCursorAssociation } from "@/editor/releaseCursorAssociation";
 import { registerNoteHeaderAction } from "@/editor/registerNoteHeaderAction";
@@ -130,6 +131,7 @@ import {
   FileSystemAdapter,
   MarkdownView,
   Menu,
+  moment,
   Notice,
   Plugin,
   TFile,
@@ -227,6 +229,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
   // startup work runs in the background and registers what needs loaded settings only after its
   // last await. https://github.com/logancyang/obsidian-copilot/issues/3518
   onload(): void {
+    this.applyUiLanguage("auto");
     this.brevilabsClient = BrevilabsClient.getInstance();
     this.brevilabsClient.setPluginVersion(this.manifest.version);
     installRendererEventsShim();
@@ -235,7 +238,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
       // reads, and this catch keeps Obsidian from logging the failure itself.
       // https://github.com/logancyang/obsidian-copilot/issues/3518
       logFatalError("Copilot failed to start.", error);
-      new Notice("Copilot failed to start. Check the Copilot log for details.");
+      new Notice(t("Copilot failed to start. Check the Copilot log for details."));
       // Obsidian keeps a plugin enabled when work after onload fails, so release whatever
       // startup registered before the failure. https://github.com/logancyang/obsidian-copilot/issues/3518
       this.unload();
@@ -261,6 +264,10 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     });
   }
 
+  private applyUiLanguage(language: UiLanguage): void {
+    setActiveLocale(resolveLocale(language, moment.locale()));
+  }
+
   private async initialize(): Promise<void> {
     await this.waitForPreviousTeardown();
     if (!this.pluginLifecycleActive) return;
@@ -269,6 +276,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     KeychainService.getInstance(this.app);
     await this.loadSettings();
     if (!this.pluginLifecycleActive) return;
+    this.applyUiLanguage(getSettings().uiLanguage);
     this.modelManagement = createModelManagement({
       app: this.app,
     });
@@ -283,12 +291,13 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     };
     syncPlus(getSettings().isPaidUser, getSettings().plusLicenseKey);
     this.settingsUnsubscriber = subscribeToSettingsChange((prev, next) => {
+      if (prev.uiLanguage !== next.uiLanguage) this.applyUiLanguage(next.uiLanguage);
       void (async () => {
         try {
           await persistSettings(next, (data) => this.saveData(data), prev);
         } catch (error) {
           logError("Failed to persist settings.", error);
-          new Notice("Copilot failed to save settings. Check the Copilot log, then try again.");
+          new Notice(t("Copilot failed to save settings. Check the Copilot log, then try again."));
         }
         if (plusSyncNeeded(prev, next)) {
           syncPlus(next.isPaidUser, next.plusLicenseKey);
@@ -310,8 +319,8 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
           this.app,
           () => {},
           React.createElement(CopilotFolderMigration, { migration: folderMigration }),
-          "Copilot folder migration",
-          "OK",
+          t("Copilot folder migration"),
+          t("OK"),
           ""
         ).open();
       });
@@ -347,7 +356,10 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
         KeychainService.getInstance().removeRetiredEmbeddingSecrets(),
       notifyFailure: (folder) => {
         new Notice(
-          `Copilot couldn't remove old index files from ${folder}. Remove them manually if you want to reclaim the space.`
+          t(
+            "Copilot couldn't remove old index files from {folder}. Remove them manually if you want to reclaim the space.",
+            { folder }
+          )
         );
       },
     });
@@ -590,7 +602,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     this.app.workspace.onLayoutReady(() => {
       void this.runStartupMigrations(isLegacyUpgrade).catch((error) => {
         logError("Failed to finish startup migrations", error);
-        new Notice("Copilot could not finish startup migration. Reload Obsidian to retry.");
+        new Notice(t("Copilot could not finish startup migration. Reload Obsidian to retry."));
       });
     });
 
@@ -631,11 +643,11 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     }
     return {
       id: "folders",
-      title: "Copilot folders",
+      title: t("Copilot folders"),
       status: "action-required",
-      summary: "Copilot now keeps its files under one folder. Existing files were not moved.",
-      details: entries.map(
-        ({ label, oldPath, newPath }) => `${label}: move ${oldPath} to ${newPath}.`
+      summary: t("Copilot now keeps its files under one folder. Existing files were not moved."),
+      details: entries.map(({ label, oldPath, newPath }) =>
+        t("{label}: move {oldPath} to {newPath}.", { label: t(label), oldPath, newPath })
       ),
     };
   }
@@ -663,11 +675,11 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
       this.projectRegister.initialize(),
       {
         id: "projects",
-        title: "Projects",
+        title: t("Projects"),
         status: "error",
-        summary: "Projects could not be loaded or migrated. Reload Obsidian to retry.",
+        summary: t("Projects could not be loaded or migrated. Reload Obsidian to retry."),
       },
-      "Failed to load projects. Check console for details."
+      t("Failed to load projects. Check console for details.")
     );
     const commandsTask = task(
       this.customCommandRegister
@@ -675,9 +687,9 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
         .then(() => this.runUnlessUnloaded(() => migrateCommands(this.app))),
       {
         id: "custom-commands",
-        title: "Custom commands",
+        title: t("Custom commands"),
         status: "error",
-        summary: "Custom commands could not be loaded or migrated. Reload Obsidian to retry.",
+        summary: t("Custom commands could not be loaded or migrated. Reload Obsidian to retry."),
       }
     );
     const promptsTask = task(
@@ -686,24 +698,24 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
         .then(() => this.runUnlessUnloaded(() => migrateSystemPromptsFromSettings(this.app))),
       {
         id: "system-prompt",
-        title: "System prompt",
+        title: t("System prompt"),
         status: "error",
-        summary: "System prompts could not be loaded or migrated. Reload Obsidian to retry.",
+        summary: t("System prompts could not be loaded or migrated. Reload Obsidian to retry."),
       }
     );
     const relocationTask = task(this.collectLegacyUpgradeRelocation(), {
       id: "folders",
-      title: "Copilot folders",
+      title: t("Copilot folders"),
       status: "error",
-      summary: "Folder destinations could not be prepared. Reload Obsidian to retry.",
+      summary: t("Folder destinations could not be prepared. Reload Obsidian to retry."),
     });
     const license: StartupMigrationItem | null = needsLicenseReentry
       ? {
           id: "copilot-license",
-          title: "Copilot license",
+          title: t("Copilot license"),
           status: "action-required",
-          summary: "Copilot could not restore the previous paid status after the upgrade.",
-          details: ["Re-enter the license key in Copilot Settings to restore paid features."],
+          summary: t("Copilot could not restore the previous paid status after the upgrade."),
+          details: [t("Re-enter the license key in Copilot Settings to restore paid features.")],
         }
       : null;
     if (isLegacyUpgrade) {
@@ -719,8 +731,8 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
           this.app,
           () => {},
           formatStartupMigrationSummary(items),
-          "Copilot upgrade summary",
-          "Done",
+          t("Copilot upgrade summary"),
+          t("Done"),
           ""
         ).open();
       },
@@ -1033,7 +1045,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
       await this.agentSessionManager?.addContextNoteToActiveChat(note);
     } catch (error) {
       logError("Failed to add a note to Agent Chat.", error);
-      new Notice("Could not add the note to the chat. Check the Copilot log.");
+      new Notice(t("Could not add the note to the chat. Check the Copilot log."));
     }
   }
 
@@ -1072,7 +1084,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
       await manager.createSession();
     } catch (error) {
       logWarn("[CopilotPlugin] Failed to create agent session", error);
-      new Notice("Failed to start a new chat. Check the Copilot log.");
+      new Notice(t("Failed to start a new chat. Check the Copilot log."));
     }
   }
 
@@ -1084,7 +1096,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
       await this.activateAgentView();
     } catch (error) {
       logWarn("[CopilotPlugin] Failed to create agent session with draft", error);
-      new Notice("Failed to start a new chat. Check the Copilot log.");
+      new Notice(t("Failed to start a new chat. Check the Copilot log."));
     }
   }
 
@@ -1111,11 +1123,11 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
 
   private requireAgentView(): AgentSessionManager | null {
     if (!isDesktopRuntime()) {
-      new Notice("Copilot Chat is not available on mobile.");
+      new Notice(t("Copilot Chat is not available on mobile."));
       return null;
     }
     if (!this.agentSessionManager) {
-      new Notice("Copilot Chat is not initialized.");
+      new Notice(t("Copilot Chat is not initialized."));
       return null;
     }
     return this.agentSessionManager;
@@ -1167,7 +1179,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
   async loadCopilotChatHistory() {
     const chatFiles = await this.getChatHistoryFiles();
     if (chatFiles.length === 0) {
-      new Notice("No chat history found.");
+      new Notice(t("No chat history found."));
       return;
     }
     new LoadChatHistoryModal(
@@ -1289,10 +1301,10 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
       await navigator.clipboard.writeText(
         buildChatMarkdownLink(extractChatTitle(this.app, file), url)
       );
-      new Notice("Chat link copied.");
+      new Notice(t("Chat link copied."));
     } catch (error) {
       logError("Failed to copy chat link", error);
-      new Notice("Could not copy chat link.");
+      new Notice(t("Could not copy chat link."));
     }
   }
 
@@ -1301,13 +1313,13 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     try {
       const chatId = isNativeChatId(id) ? id : (await findChatFileByDeepLinkId(this.app, id))?.path;
       if (!chatId) {
-        new Notice("Chat link not found.");
+        new Notice(t("Chat link not found."));
         return;
       }
       await this.loadChatById(chatId);
     } catch (error) {
       logError("Failed to open chat link", error);
-      new Notice("Could not open chat link.");
+      new Notice(t("Could not open chat link."));
     }
   }
 
@@ -1343,7 +1355,9 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
   async openChatSourceFile(fileId: string): Promise<void> {
     if (isNativeChatId(fileId)) {
       new Notice(
-        "This chat has no saved note. Turn on Autosave chats as Markdown to save chats as notes in your vault."
+        t(
+          "This chat has no saved note. Turn on Autosave chats as Markdown to save chats as notes in your vault."
+        )
       );
       return;
     }
@@ -1382,7 +1396,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
         }, 500);
       });
 
-      new Notice("Chat title updated.");
+      new Notice(t("Chat title updated."));
     } else {
       throw new Error("Chat file not found.");
     }
@@ -1392,7 +1406,7 @@ export default class CopilotPlugin extends Plugin implements CopilotStartup {
     const file = this.app.vault.getAbstractFileByPath(fileId);
     if (file instanceof TFile) {
       await trashFile(this.app, file);
-      new Notice("Chat deleted.");
+      new Notice(t("Chat deleted."));
     } else {
       throw new Error("Chat file not found.");
     }

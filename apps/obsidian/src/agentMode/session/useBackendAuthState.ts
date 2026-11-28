@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { BackendAuth, BackendAuthStatus, BackendDescriptor } from "@/agentMode/session/types";
 import { logError } from "@/logger";
 import { useSettingsValue } from "@/settings/model";
@@ -171,7 +172,10 @@ export function useBackendAuthState(
       operationController.current = controller;
       authControllers.set(auth, controller);
       updateAuthSnapshot(auth, { signingIn, signingOut: !signingIn, url: null, failed: false });
-      if (signingIn) new Notice(`Opening your browser to sign in to ${descriptor.displayName}…`);
+      if (signingIn)
+        new Notice(
+          t("Opening your browser to sign in to {name}…", { name: descriptor.displayName })
+        );
       const pending = auth[action](settingsRef.current, {
         signal: controller.signal,
         onUrl: (url: string) => {
@@ -188,9 +192,16 @@ export function useBackendAuthState(
           new Notice(
             succeeded
               ? signingIn
-                ? `Signed in to ${descriptor.displayName}${s.label ? ` as ${s.label}` : ""}.`
-                : `Signed out of ${descriptor.displayName}.`
-              : `${signingIn ? "Sign-in" : "Sign-out"} didn't complete. Please try again.`
+                ? s.label
+                  ? t("Signed in to {name} as {label}.", {
+                      name: descriptor.displayName,
+                      label: s.label,
+                    })
+                  : t("Signed in to {name}.", { name: descriptor.displayName })
+                : t("Signed out of {name}.", { name: descriptor.displayName })
+              : signingIn
+                ? t("Sign-in didn't complete. Please try again.")
+                : t("Sign-out didn't complete. Please try again.")
           );
         })
         .catch((e) => {
@@ -198,7 +209,9 @@ export function useBackendAuthState(
           updateAuthSnapshot(auth, { failed: true });
           logError(`[AgentMode] ${action} failed`, e);
           new Notice(
-            `${signingIn ? "Sign-in" : "Sign-out"} for ${descriptor.displayName} failed. Please try again.`
+            signingIn
+              ? t("Sign-in for {name} failed. Please try again.", { name: descriptor.displayName })
+              : t("Sign-out for {name} failed. Please try again.", { name: descriptor.displayName })
           );
         })
         .finally(() => {

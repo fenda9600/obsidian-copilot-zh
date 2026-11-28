@@ -3,6 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import type { WorkspaceLeaf } from "obsidian";
 import { SelectionHighlight } from "./selectionHighlight";
 import { logError } from "@/logger";
+import { t } from "@/lib/i18n";
 
 export type ReplaceInvalidReason =
   | "no_range"
@@ -33,21 +34,21 @@ export interface ReplaceGuard {
 export function getErrorMessage(reason: ReplaceInvalidReason | null): string {
   switch (reason) {
     case "no_range":
-      return "No selection range available.";
+      return t("No selection range available.");
     case "range_out_of_bounds":
-      return "Selection range is out of bounds.";
+      return t("Selection range is out of bounds.");
     case "content_changed":
-      return "Selection content has changed. Please reselect and try again.";
+      return t("Selection content has changed. Please reselect and try again.");
     case "file_changed":
-      return "File has changed. Please reselect in the original file.";
+      return t("File has changed. Please reselect in the original file.");
     case "editor_changed":
-      return "Editor has changed. Please reselect and try again.";
+      return t("Editor has changed. Please reselect and try again.");
     case "leaf_changed":
-      return "Editor pane has changed. Please reselect and try again.";
+      return t("Editor pane has changed. Please reselect and try again.");
     case "target_unavailable":
-      return "Editor is no longer available.";
+      return t("Editor is no longer available.");
     default:
-      return "Cannot replace. Please reselect and try again.";
+      return t("Cannot replace. Please reselect and try again.");
   }
 }
 

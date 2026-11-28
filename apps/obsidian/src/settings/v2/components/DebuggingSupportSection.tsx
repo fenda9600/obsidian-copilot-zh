@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { SettingItem } from "@/components/ui/setting-item";
 import { SettingSection } from "@/components/ui/setting-section";
@@ -29,45 +30,54 @@ export const DebuggingSupportSection: React.FC<DebuggingSupportSectionProps> = (
   onOpenFrameLog,
   onClearFrameLog,
 }) => (
-  <SettingSection label="Debugging & support">
+  <SettingSection label={t("Debugging & support")}>
     <SettingItem
       type="custom"
-      title="Report an issue"
-      description="Walks you through collecting a screenshot and recent logs, packs them into a single zip you can review, uploads it privately, and opens a prefilled GitHub issue with the report ID already in it."
+      title={t("Report an issue")}
+      description={t(
+        "Walks you through collecting a screenshot and recent logs, packs them into a single zip you can review, uploads it privately, and opens a prefilled GitHub issue with the report ID already in it."
+      )}
     >
       <Button variant="default" size="sm" onClick={onReportIssue}>
-        Report an issue
+        {t("Report an issue")}
       </Button>
     </SettingItem>
 
     <SettingItem
       type="switch"
-      title="Offer feedback reports in Copilot Chat"
-      description="When something goes wrong in Copilot Chat, or a reply fails with an error, Copilot drafts a report for you to review. Nothing is sent unless you press Report."
+      title={t("Offer feedback reports in Copilot Chat")}
+      description={t(
+        "When something goes wrong in Copilot Chat, or a reply fails with an error, Copilot drafts a report for you to review. Nothing is sent unless you press Report."
+      )}
       checked={offerFeedbackCards}
       onCheckedChange={onOfferFeedbackCardsChange}
     />
 
     <SettingItem
       type="switch"
-      title="Debug mode"
-      description="Logs Copilot chat activity to the developer console (View → Toggle Developer Tools), and pre-selects the chat log when you report an issue."
+      title={t("Debug mode")}
+      description={t(
+        "Logs Copilot chat activity to the developer console (View → Toggle Developer Tools), and pre-selects the chat log when you report an issue."
+      )}
       checked={debug}
       onCheckedChange={onDebugChange}
     />
 
     <SettingItem
       type="custom"
-      title="Agent activity log"
-      description={`Records the behind-the-scenes messages between Copilot and the agent so a report always has recent activity to attach. Stored on this device only, outside your vault (${frameLogPath}), and can include your prompts and note contents in plain text.`}
+      title={t("Agent activity log")}
+      description={t(
+        "Records the behind-the-scenes messages between Copilot and the agent so a report always has recent activity to attach. Stored on this device only, outside your vault ({path}), and can include your prompts and note contents in plain text.",
+        { path: frameLogPath }
+      )}
     >
       <div className="tw-flex tw-items-center tw-gap-2">
         <SettingSwitch checked={frameLogEnabled} onCheckedChange={onFrameLogChange} />
         <Button variant="secondary" size="sm" onClick={onOpenFrameLog}>
-          Open
+          {t("Open")}
         </Button>
         <Button variant="secondary" size="sm" onClick={onClearFrameLog}>
-          Clear
+          {t("Clear")}
         </Button>
       </div>
     </SettingItem>

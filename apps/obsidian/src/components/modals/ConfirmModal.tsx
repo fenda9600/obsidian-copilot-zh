@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { logError } from "@/logger";
 import { createPluginRoot } from "@/utils/react/createPluginRoot";
@@ -24,16 +25,18 @@ export function ConfirmModalContent({
 }: ConfirmModalContentProps) {
   return (
     <div className="tw-flex tw-flex-col tw-gap-5">
-      <div className="tw-whitespace-pre-wrap">{content}</div>
+      <div className="tw-whitespace-pre-wrap">
+        {typeof content === "string" ? t(content) : content}
+      </div>
       <div className="tw-flex tw-justify-end tw-gap-2">
         {cancelButtonText && (
           <Button variant="secondary" autoFocus onClick={onCancel}>
-            {cancelButtonText}
+            {t(cancelButtonText)}
           </Button>
         )}
         {confirmButtonText && (
           <Button variant={confirmButtonVariant} onClick={onConfirm}>
-            {confirmButtonText}
+            {t(confirmButtonText)}
           </Button>
         )}
       </div>
@@ -50,14 +53,14 @@ export class ConfirmModal extends Modal {
     private onConfirm: () => void | Promise<void>,
     private content: React.ReactNode,
     title: string,
-    private confirmButtonText: string = "Continue",
-    private cancelButtonText: string = "Cancel",
+    private confirmButtonText: string = t("Continue"),
+    private cancelButtonText: string = t("Cancel"),
     private onCancel?: () => void | Promise<void>,
     private confirmButtonVariant?: ButtonProps["variant"]
   ) {
     super(app);
     // @ts-ignore
-    this.setTitle(title);
+    this.setTitle(t(title));
   }
 
   onOpen() {

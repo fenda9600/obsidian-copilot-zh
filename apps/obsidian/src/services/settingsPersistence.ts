@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { DEFAULT_SETTINGS } from "@/constants";
 import { logWarn } from "@/logger";
 import { KeychainService } from "@/services/keychainService";
@@ -85,17 +86,19 @@ function credentialMigrationFromRecovery(
   }
   return {
     id: "credentials",
-    title: "API keys",
+    title: t("API keys"),
     status: "action-required",
-    summary: "Credential storage moved to the Obsidian Keychain.",
+    summary: t("Credential storage moved to the Obsidian Keychain."),
     details: recovery.encrypted
       ? [
-          `Previous keys were copied to ${recovery.path}.`,
-          "Some keys are encrypted and cannot be read back. Get fresh keys from those providers and enter them in Settings.",
+          t("Previous keys were copied to {path}.", { path: recovery.path }),
+          t(
+            "Some keys are encrypted and cannot be read back. Get fresh keys from those providers and enter them in Settings."
+          ),
         ]
       : [
-          `Previous keys were copied to ${recovery.path}.`,
-          "Re-enter the keys in Settings, then delete the backup file.",
+          t("Previous keys were copied to {path}.", { path: recovery.path }),
+          t("Re-enter the keys in Settings, then delete the backup file."),
         ],
   };
 }
@@ -159,13 +162,15 @@ export async function loadSettingsWithKeychain(
       legacyCredentialsUnprotected = true;
       credentialMigration = {
         id: "credentials",
-        title: "API keys",
+        title: t("API keys"),
         status: "error",
-        summary: "API keys could not be backed up, so data.json was left untouched.",
-        details: ["Check that the vault is writable, then restart Obsidian to retry."],
+        summary: t("API keys could not be backed up, so data.json was left untouched."),
+        details: [t("Check that the vault is writable, then restart Obsidian to retry.")],
       };
       showFallbackNotice(
-        "Copilot could not back up the API keys stored in data.json, so it left the file untouched. Check that the vault is writable, then restart Obsidian."
+        t(
+          "Copilot could not back up the API keys stored in data.json, so it left the file untouched. Check that the vault is writable, then restart Obsidian."
+        )
       );
     } else {
       if (backup.status === "backed-up") {
@@ -180,8 +185,14 @@ export async function loadSettingsWithKeychain(
         );
         showFallbackNotice(
           backup.encrypted
-            ? `Copilot moved credential storage to the Obsidian Keychain. Your previous keys were copied to ${backup.path}, but some are encrypted and cannot be read back. Get fresh keys from those providers and enter them in Settings.`
-            : `Copilot moved credential storage to the Obsidian Keychain. Your previous keys were copied to ${backup.path}. Re-enter them in Settings, then delete that file.`,
+            ? t(
+                "Copilot moved credential storage to the Obsidian Keychain. Your previous keys were copied to {path}, but some are encrypted and cannot be read back. Get fresh keys from those providers and enter them in Settings.",
+                { path: backup.path }
+              )
+            : t(
+                "Copilot moved credential storage to the Obsidian Keychain. Your previous keys were copied to {path}. Re-enter them in Settings, then delete that file.",
+                { path: backup.path }
+              ),
           15000
         );
       }
@@ -189,11 +200,13 @@ export async function loadSettingsWithKeychain(
         await saveData(diskSettings);
       } catch {
         markCredentialError(
-          "Check that the vault is writable, then restart Obsidian to retry.",
-          "API keys were backed up, but could not be removed from data.json."
+          t("Check that the vault is writable, then restart Obsidian to retry."),
+          t("API keys were backed up, but could not be removed from data.json.")
         );
         showFallbackNotice(
-          "Copilot could not remove API keys from data.json. Check that the vault is writable, then restart Obsidian."
+          t(
+            "Copilot could not remove API keys from data.json. Check that the vault is writable, then restart Obsidian."
+          )
         );
       }
     }
@@ -209,10 +222,14 @@ export async function loadSettingsWithKeychain(
 
   if (!keychain.isAvailable()) {
     markCredentialError(
-      "Obsidian Keychain is unavailable in this Obsidian build, so keys cannot be loaded or saved."
+      t(
+        "Obsidian Keychain is unavailable in this Obsidian build, so keys cannot be loaded or saved."
+      )
     );
     showFallbackNotice(
-      "Obsidian Keychain is unavailable. Copilot cannot load or save API keys in this Obsidian build."
+      t(
+        "Obsidian Keychain is unavailable. Copilot cannot load or save API keys in this Obsidian build."
+      )
     );
     reportCredentialMigration();
     lastPersistedSettings = structuredClone(baseline);
@@ -222,10 +239,14 @@ export async function loadSettingsWithKeychain(
   const { settings: hydrated, hadFailures } = await keychain.hydrateFromKeychain(baseline);
   if (hadFailures) {
     markCredentialError(
-      "Some API keys could not be loaded from the Obsidian Keychain. Restart Obsidian if the issue persists."
+      t(
+        "Some API keys could not be loaded from the Obsidian Keychain. Restart Obsidian if the issue persists."
+      )
     );
     showFallbackNotice(
-      "Some API keys could not be loaded from the Obsidian Keychain. Restart Obsidian if the issue persists."
+      t(
+        "Some API keys could not be loaded from the Obsidian Keychain. Restart Obsidian if the issue persists."
+      )
     );
   }
   reportCredentialMigration();
@@ -240,8 +261,9 @@ async function persistKeychainSettings(
 ): Promise<void> {
   if (legacyCredentialsUnprotected) {
     throw new Error(
-      "Copilot cannot save settings until it can back up the API keys still in data.json. " +
-        "Check that the vault is writable, then restart Obsidian."
+      t(
+        "Copilot cannot save settings until it can back up the API keys still in data.json. Check that the vault is writable, then restart Obsidian."
+      )
     );
   }
 

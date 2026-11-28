@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ResetSettingsConfirmModal } from "@/components/modals/ResetSettingsConfirmModal";
 import { Button } from "@/components/ui/button";
 import { MiyoLogo } from "@/miyo/ui/MiyoLogo";
@@ -35,7 +36,7 @@ const LazySkillsSettings = React.lazy(() =>
 
 const SkillsSettingsPanel: React.FC = () => {
   if (!isDesktopRuntime()) {
-    return <DesktopOnlySettingsPanel message="Skills are available on desktop." />;
+    return <DesktopOnlySettingsPanel message={t("Skills are available on desktop.")} />;
   }
   return (
     <React.Suspense fallback={null}>
@@ -96,14 +97,15 @@ const SettingsContent: React.FC = () => {
       <SettingTabStrip
         tabs={tabs.map((tab) => ({
           ...tab,
+          label: t(tab.label),
           // https://github.com/Brevilabs/obsidian-copilot-private/issues/166
           // The tab strip stays mounted while inactive panels do not, so
           // load failures remain visible from every settings section.
           warningLabel:
             tab.id === "skills" && skillLoadErrorCount > 0
-              ? "Some skills failed to load"
+              ? t("Some skills failed to load")
               : tab.id === "connectors" && connectorsNeedAttention
-                ? "You have connectors that need your attention"
+                ? t("You have connectors that need your attention")
                 : undefined,
         }))}
         selectedId={selectedTab}
@@ -162,7 +164,7 @@ const SettingsMainV2: React.FC<SettingsMainV2Props> = ({ plugin, initialTab = "b
                 className="tw-flex tw-flex-col tw-gap-2 tw-text-base tw-font-semibold sm:tw-flex-row sm:tw-items-center sm:tw-justify-between"
               >
                 <div className="tw-flex tw-items-center tw-gap-2">
-                  <span>Copilot settings</span>
+                  <span>{t("Copilot settings")}</span>
                   <div className="tw-flex tw-items-center tw-gap-1">
                     <span className="tw-text-xs tw-font-normal tw-text-muted">
                       v{plugin.manifest.version}
@@ -176,12 +178,12 @@ const SettingsMainV2: React.FC<SettingsMainV2Props> = ({ plugin, initialTab = "b
                             rel="noopener noreferrer"
                             className="tw-text-xs tw-font-normal tw-text-accent hover:tw-underline"
                           >
-                            (Update to v{latestVersion})
+                            {t("(Update to v{version})", { version: latestVersion })}
                           </a>
                         ) : (
                           <span className="tw-text-xs tw-font-normal tw-text-normal">
                             {" "}
-                            (up to date)
+                            {t("(up to date)")}
                           </span>
                         )}
                       </>
@@ -190,7 +192,7 @@ const SettingsMainV2: React.FC<SettingsMainV2Props> = ({ plugin, initialTab = "b
                 </div>
                 <div className="tw-self-end sm:tw-self-auto">
                   <Button variant="secondary" size="sm" onClick={handleReset}>
-                    Reset settings
+                    {t("Reset settings")}
                   </Button>
                 </div>
               </div>

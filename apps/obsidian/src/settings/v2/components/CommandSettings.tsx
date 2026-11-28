@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useChatBackendModelOptions } from "@/hooks/useChatBackendModelOptions";
 import { QuickCommandModelSetting } from "@/settings/v2/components/ui/QuickCommandModelSetting";
 import React, { useMemo, useRef } from "react";
@@ -70,25 +71,28 @@ const MobileCommandCard: React.FC<{
   const dropdownActions: MobileCardDropdownAction<CustomCommand>[] = [
     {
       icon: <PenLine className="tw-size-4" />,
-      label: "Edit",
+      label: t("Edit"),
       onClick: handleEdit,
     },
     {
       icon: <CopyPlus className="tw-size-4" />,
-      label: "Duplicate",
+      label: t("Duplicate"),
       onClick: onCopy,
     },
     {
       icon: <Trash2 className="tw-size-4" />,
-      label: "Delete",
+      label: t("Delete"),
       onClick: (cmd) => {
         new ConfirmModal(
           app,
           () => onRemove(cmd),
-          `Are you sure you want to delete the command "${cmd.title}"? This will permanently remove the command file and cannot be undone.`,
-          "Delete Command",
-          "Delete",
-          "Cancel"
+          t(
+            'Are you sure you want to delete the command "{title}"? This will permanently remove the command file and cannot be undone.',
+            { title: cmd.title }
+          ),
+          t("Delete Command"),
+          t("Delete"),
+          t("Cancel")
         ).open();
       },
       variant: "destructive",
@@ -99,11 +103,11 @@ const MobileCommandCard: React.FC<{
     <div className="tw-flex tw-flex-wrap tw-justify-around">
       <div className="tw-flex tw-items-center tw-justify-between tw-gap-2">
         <div className="tw-flex tw-items-center tw-gap-1">
-          <span className="tw-text-sm tw-font-medium">Right-click</span>
+          <span className="tw-text-sm tw-font-medium">{t("Right-click")}</span>
           <HelpTooltip
             content={
               <div className="tw-max-w-xs tw-text-xs">
-                Shows the command when you right-click in the editor.
+                {t("Shows the command when you right-click in the editor.")}
               </div>
             }
           />
@@ -123,10 +127,12 @@ const MobileCommandCard: React.FC<{
       </div>
       <div className="tw-flex tw-items-center tw-justify-between  tw-gap-2">
         <div className="tw-flex tw-items-center tw-gap-1">
-          <span className="tw-text-sm tw-font-medium">Slash menu</span>
+          <span className="tw-text-sm tw-font-medium">{t("Slash menu")}</span>
           <HelpTooltip
             content={
-              <div className="tw-max-w-xs tw-text-xs">Shows the command in the chat's / menu.</div>
+              <div className="tw-max-w-xs tw-text-xs">
+                {t("Shows the command in the chat's / menu.")}
+              </div>
             }
           />
         </div>
@@ -157,7 +163,7 @@ const MobileCommandCard: React.FC<{
       primaryAction={{
         icon: <PenLine className="tw-size-4" />,
         onClick: handleEdit,
-        tooltip: "Edit command",
+        tooltip: t("Edit command"),
       }}
       dropdownActions={dropdownActions}
       containerRef={containerRef}
@@ -259,7 +265,7 @@ const SortableTableRow: React.FC<{
             variant="ghost"
             size="icon"
             onClick={safeAsyncHandler(async () => onCopy(command))}
-            title="Duplicate command"
+            title={t("Duplicate command")}
           >
             <CopyPlus className="tw-size-4" />
           </Button>
@@ -270,10 +276,13 @@ const SortableTableRow: React.FC<{
               new ConfirmModal(
                 app,
                 handleDelete,
-                `Are you sure you want to delete the command "${command.title}"? This will permanently remove the command file and cannot be undone.`,
-                "Delete Command",
-                "Delete",
-                "Cancel"
+                t(
+                  'Are you sure you want to delete the command "{title}"? This will permanently remove the command file and cannot be undone.',
+                  { title: command.title }
+                ),
+                t("Delete Command"),
+                t("Delete"),
+                t("Cancel")
               ).open();
             }}
           >
@@ -319,10 +328,10 @@ export const CommandSettings: React.FC = () => {
     try {
       await CustomCommandManager.getInstance().deleteCommand(command);
 
-      new Notice(`Command "${command.title}" deleted successfully!`);
+      new Notice(t('Command "{title}" deleted successfully!', { title: command.title }));
     } catch (error) {
       logError("Failed to delete command:", error);
-      new Notice("Failed to delete command. Please try again.");
+      new Notice(t("Failed to delete command. Please try again."));
       throw error;
     }
   };
@@ -339,7 +348,7 @@ export const CommandSettings: React.FC = () => {
       });
     } catch (error) {
       logError("Failed to duplicate command:", error);
-      new Notice("Failed to duplicate command. Please try again.");
+      new Notice(t("Failed to duplicate command. Please try again."));
     }
   };
 
@@ -378,7 +387,7 @@ export const CommandSettings: React.FC = () => {
           <div className="tw-space-y-2">
             {commands.length === 0 ? (
               <div className="tw-rounded-lg tw-border tw-border-border tw-bg-primary tw-p-8 tw-text-center tw-text-muted">
-                No custom commands yet.
+                {t("No custom commands yet.")}
               </div>
             ) : (
               commands.map((command) => (
@@ -403,18 +412,21 @@ export const CommandSettings: React.FC = () => {
     <div className="tw-space-y-4" ref={containerRef}>
       <section className={cn("tw-flex tw-flex-col tw-gap-4")}>
         <div className="tw-flex tw-flex-col tw-gap-2">
-          <div className="tw-text-xl tw-font-bold">Custom commands</div>
+          <div className="tw-text-xl tw-font-bold">{t("Custom commands")}</div>
           <div className="tw-text-sm tw-text-muted">
-            Preset prompts you trigger from the editor right-click menu or with a <code>/</code>{" "}
-            command in chat.
+            {t("Preset prompts you trigger from the editor right-click menu or with a")}{" "}
+            <code>/</code> {t("command in chat.")}
           </div>
         </div>
 
         <div className="tw-flex tw-items-start tw-gap-2 tw-rounded-md tw-border tw-border-solid tw-border-border tw-p-4 tw-text-muted tw-bg-interactive-accent/10">
           <Info className="tw-size-5 tw-shrink-0 tw-text-accent" />{" "}
           <div>
-            Commands load automatically from the Markdown files in your custom commands folder{" "}
-            <strong>{customPromptsFolder}</strong>. Editing a file updates its command.
+            {t(
+              "Commands load automatically from the Markdown files in your custom commands folder"
+            )}{" "}
+            <strong>{customPromptsFolder}</strong>
+            {t(". Editing a file updates its command.")}
           </div>
         </div>
 
@@ -426,8 +438,10 @@ export const CommandSettings: React.FC = () => {
           />
           <SettingItem
             type="switch"
-            title="Command templating"
-            description="Fill in variables like {activenote}, {foldername}, or {#tag} in commands. Turn off to send commands exactly as written."
+            title={t("Command templating")}
+            description={t(
+              "Fill in variables like {activenote}, {foldername}, or {#tag} in commands. Turn off to send commands exactly as written."
+            )}
             checked={settings.enableCustomPromptTemplating}
             onCheckedChange={(checked) => {
               updateSetting("enableCustomPromptTemplating", checked);
@@ -435,14 +449,14 @@ export const CommandSettings: React.FC = () => {
           />
           <SettingItem
             type="select"
-            title="Command sort order"
-            description="How commands are ordered in the slash menu."
+            title={t("Command sort order")}
+            description={t("How commands are ordered in the slash menu.")}
             value={settings.promptSortStrategy}
             onChange={(value) => updateSetting("promptSortStrategy", value)}
             options={[
-              { label: "Recency", value: PromptSortStrategy.TIMESTAMP },
-              { label: "Alphabetical", value: PromptSortStrategy.ALPHABETICAL },
-              { label: "Manual", value: PromptSortStrategy.MANUAL },
+              { label: t("Recency"), value: PromptSortStrategy.TIMESTAMP },
+              { label: t("Alphabetical"), value: PromptSortStrategy.ALPHABETICAL },
+              { label: t("Manual"), value: PromptSortStrategy.MANUAL },
             ]}
           />
         </SettingSection>
@@ -456,12 +470,14 @@ export const CommandSettings: React.FC = () => {
                   new ConfirmModal(
                     app,
                     generateDefaultCommands,
-                    "This will add default commands to your custom prompts folder. Do you want to continue?",
-                    "Generate default commands"
+                    t(
+                      "This will add default commands to your custom prompts folder. Do you want to continue?"
+                    ),
+                    t("Generate default commands")
                   ).open()
                 }
               >
-                Generate defaults
+                {t("Generate defaults")}
               </Button>
             </div>
             <Button
@@ -483,7 +499,7 @@ export const CommandSettings: React.FC = () => {
               }}
             >
               <Plus className="tw-size-2 md:tw-size-4" />
-              Add command
+              {t("Add command")}
             </Button>
           </div>
 
@@ -497,14 +513,14 @@ export const CommandSettings: React.FC = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="tw-w-10"></TableHead>
-                    <TableHead>Name</TableHead>
+                    <TableHead>{t("Name")}</TableHead>
                     <TableHead className="tw-w-24 tw-text-center">
                       <div className="tw-flex tw-items-center tw-justify-center tw-gap-1">
-                        Right-click
+                        {t("Right-click")}
                         <HelpTooltip
                           content={
                             <div className="tw-max-w-xs tw-text-xs">
-                              Shows the command when you right-click in the editor.
+                              {t("Shows the command when you right-click in the editor.")}
                             </div>
                           }
                         />
@@ -512,7 +528,7 @@ export const CommandSettings: React.FC = () => {
                     </TableHead>
                     <TableHead className="tw-w-28 tw-text-center">
                       <div className="tw-flex tw-items-center tw-justify-center tw-gap-1">
-                        Slash menu
+                        {t("Slash menu")}
                         <HelpTooltip
                           content={
                             <div className="tw-max-w-xs tw-text-xs">
@@ -522,7 +538,7 @@ export const CommandSettings: React.FC = () => {
                         />
                       </div>
                     </TableHead>
-                    <TableHead className="tw-w-32 tw-text-center">Actions</TableHead>
+                    <TableHead className="tw-w-32 tw-text-center">{t("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <SortableContext
@@ -533,7 +549,7 @@ export const CommandSettings: React.FC = () => {
                     {commands.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={5} className="tw-py-8 tw-text-center tw-text-muted">
-                          No custom commands yet.
+                          {t("No custom commands yet.")}
                         </TableCell>
                       </TableRow>
                     ) : (

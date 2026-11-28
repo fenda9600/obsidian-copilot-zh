@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { backendRegistry } from "@/agentMode/backends/registry";
 import { ChatBookmarkMenuItem } from "@/agentMode/ui/ChatBookmarkMenuItem";
 import type { ChatBookmarkState } from "@/agentMode/ui/hooks/useAgentHistoryControls";
@@ -45,7 +46,7 @@ const NeedsMessageMenuItem: React.FC<{ children: React.ReactNode }> = ({ childre
         <DropdownMenuItem disabled>{children}</DropdownMenuItem>
       </div>
     </TooltipTrigger>
-    <TooltipContent side="left">Send a message to the chat first.</TooltipContent>
+    <TooltipContent side="left">{t("Send a message to the chat first.")}</TooltipContent>
   </Tooltip>
 );
 
@@ -114,11 +115,11 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
         {onNewChat && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost2" size="icon" title="New chat" onClick={onNewChat}>
+              <Button variant="ghost2" size="icon" title={t("New chat")} onClick={onNewChat}>
                 <MessageCirclePlus className="tw-size-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>New chat</TooltipContent>
+            <TooltipContent>{t("New chat")}</TooltipContent>
           </Tooltip>
         )}
         {!settings.autosaveChat && onSaveAsNote && (
@@ -127,13 +128,13 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
               <Button
                 variant="ghost2"
                 size="icon"
-                title="Save chat as note"
+                title={t("Save chat as note")}
                 onClick={() => void onSaveAsNote()}
               >
                 <Download className="tw-size-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Save chat as note</TooltipContent>
+            <TooltipContent>{t("Save chat as note")}</TooltipContent>
           </Tooltip>
         )}
         {historyAvailable && (
@@ -154,7 +155,7 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
                 <Button
                   variant="ghost2"
                   size="icon"
-                  title="Chat history"
+                  title={t("Chat history")}
                   onClick={() => {
                     void onLoadHistory?.();
                   }}
@@ -163,13 +164,18 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
                 </Button>
               </TooltipTrigger>
             </ChatHistoryPopover>
-            <TooltipContent>Chat history</TooltipContent>
+            <TooltipContent>{t("Chat history")}</TooltipContent>
           </Tooltip>
         )}
         {onNewChat && (
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost2" size="icon" title="More actions" ref={trackMoreActionsBody}>
+              <Button
+                variant="ghost2"
+                size="icon"
+                title={t("More actions")}
+                ref={trackMoreActionsBody}
+              >
                 <MoreHorizontal className="tw-size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -177,18 +183,18 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
               {onOpenChatNote && (
                 <DropdownMenuItem onSelect={() => void onOpenChatNote()}>
                   <FileText />
-                  Open chat note
+                  {t("Open chat note")}
                 </DropdownMenuItem>
               )}
               {onCopyChatLink ? (
                 <DropdownMenuItem onSelect={() => void onCopyChatLink()}>
                   <Link />
-                  Copy chat link
+                  {t("Copy chat link")}
                 </DropdownMenuItem>
               ) : (
                 <NeedsMessageMenuItem>
                   <Link />
-                  Copy chat link
+                  {t("Copy chat link")}
                 </NeedsMessageMenuItem>
               )}
               {onSetChatBookmarked &&
@@ -200,7 +206,7 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
                 ) : (
                   <NeedsMessageMenuItem>
                     <Bookmark />
-                    Add to bookmarks
+                    {t("Add to bookmarks")}
                   </NeedsMessageMenuItem>
                 ))}
               {onSetChatArchived ? (
@@ -208,12 +214,12 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
                   onSelect={() => safeAsyncHandler(onSetChatArchived)(!chatArchived)}
                 >
                   {chatArchived ? <ArchiveRestore /> : <Archive />}
-                  {chatArchived ? "Unarchive chat" : "Archive chat"}
+                  {chatArchived ? t("Unarchive chat") : t("Archive chat")}
                 </DropdownMenuItem>
               ) : (
                 <NeedsMessageMenuItem>
                   <Archive />
-                  Archive chat
+                  {t("Archive chat")}
                 </NeedsMessageMenuItem>
               )}
               {/* A report from here names the chat's agent, model and session, so only a host with a chat offers it.
@@ -221,7 +227,7 @@ export const AgentChatControls: React.FC<AgentChatControlsProps> = ({
               {onReportError && (
                 <DropdownMenuItem onSelect={onReportError}>
                   <Bug />
-                  Report an issue
+                  {t("Report an issue")}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

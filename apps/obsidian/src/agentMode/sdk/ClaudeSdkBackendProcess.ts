@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { isCompactCommand } from "@/commands/compactCommand";
 import { logError, logInfo, logWarn } from "@/logger";
 import { err2String } from "@/utils";
@@ -317,7 +318,9 @@ export class ClaudeSdkBackendProcess implements BackendProcess {
         this.authConfirmed = true;
       } else {
         throw new AuthRequiredError(
-          "You're not signed in to Claude. Use the Sign in button above the chat box to continue."
+          t(
+            "You're not signed in to Claude. Use the Sign in button above the chat box to continue."
+          )
         );
       }
     }

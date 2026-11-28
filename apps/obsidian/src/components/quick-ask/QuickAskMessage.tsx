@@ -7,6 +7,7 @@ import { logError } from "@/logger";
 import { preprocessAIResponse } from "@/utils/markdownPreprocess";
 import { withoutDataview } from "@/utils/renderMarkdown";
 import type { QuickAskMessage } from "./types";
+import { t } from "@/lib/i18n";
 
 interface QuickAskMessageProps {
   message: QuickAskMessage;
@@ -126,7 +127,7 @@ export const QuickAskMessageComponent = React.memo(function QuickAskMessageCompo
             size="icon"
             className="tw-size-5 hover:tw-bg-modifier-hover"
             onClick={() => onCopy(message.id)}
-            title="Copy to clipboard"
+            title={t("Copy to clipboard")}
           >
             <Copy className="tw-size-3" />
           </Button>
@@ -135,7 +136,7 @@ export const QuickAskMessageComponent = React.memo(function QuickAskMessageCompo
             size="icon"
             className="tw-size-5 hover:tw-bg-modifier-hover"
             onClick={() => onInsert(message.id)}
-            title="Insert at cursor"
+            title={t("Insert at cursor")}
           >
             <ClipboardPaste className="tw-size-3" />
           </Button>
@@ -148,10 +149,10 @@ export const QuickAskMessageComponent = React.memo(function QuickAskMessageCompo
               disabled={!isReplaceValid}
               title={
                 isDisabledDueToStreaming
-                  ? "Stop generating to replace"
+                  ? t("Stop generating to replace")
                   : !isReplaceValid
                     ? getErrorMessage(replaceInvalidReason)
-                    : "Replace selection"
+                    : t("Replace selection")
               }
             >
               <Replace className="tw-size-3" />

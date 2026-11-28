@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { SkillRowLayout } from "./SkillRowLayout";
 import {
   DropdownMenu,
@@ -57,9 +58,10 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   const lockdownCount = skill.location.kind === "project" ? skill.location.agentDirs.length : 0;
   const mirroredLockdown = lockdownCount >= 2;
   const lockdownTooltip = mirroredLockdown
-    ? `This skill is duplicated in ${lockdownCount} agent folders. ` +
-      `Editing one copy would silently diverge from the others. ` +
-      `Migrate it to your shared folder first to enable edits.`
+    ? t(
+        "This skill is duplicated in {count} agent folders. Editing one copy would silently diverge from the others. Migrate it to your shared folder first to enable edits.",
+        { count: lockdownCount }
+      )
     : null;
 
   const handleToggleAgent = React.useCallback(
@@ -74,7 +76,9 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           const result = await manager.toggleAgent(skill, agent, decision.enabled);
           if (!result.ok && result.code !== "eperm") {
             new Notice(
-              `Could not ${decision.enabled ? "enable" : "disable"} ${agent}: ${result.message}`
+              decision.enabled
+                ? t("Could not enable {agent}: {message}", { agent, message: t(result.message) })
+                : t("Could not disable {agent}: {message}", { agent, message: t(result.message) })
             );
           }
           return;
@@ -82,7 +86,13 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         case "mirrored-remove-one": {
           const result = await manager.removeProjectAgentDir(skill, decision.agent);
           if (!result.ok) {
-            new Notice(`Could not remove ${skill.name} from ${decision.agent}: ${result.message}`);
+            new Notice(
+              t("Could not remove {name} from {agent}: {message}", {
+                name: skill.name,
+                agent: decision.agent,
+                message: t(result.message),
+              })
+            );
             return;
           }
           const survivors = (
@@ -90,7 +100,11 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           ).filter((a) => a !== decision.agent);
           const survivorLabel = survivors.length === 1 ? survivors[0] : survivors.join(", ");
           new Notice(
-            `Removed ${skill.name} from ${decision.agent} project folder; still active in ${survivorLabel}.`
+            t("Removed {name} from {agent} project folder; still active in {survivors}.", {
+              name: skill.name,
+              agent: decision.agent,
+              survivors: survivorLabel,
+            })
           );
           return;
         }
@@ -167,8 +181,8 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              title="More actions"
-              aria-label={`More actions for ${skill.name}`}
+              title={t("More actions")}
+              aria-label={t("More actions for {name}", { name: skill.name })}
             >
               <MoreVertical className="tw-size-4" />
             </Button>
@@ -188,28 +202,28 @@ export const SkillRow: React.FC<SkillRowProps> = ({
               <>
                 <DropdownMenuItem className="tw-gap-2.5 tw-text-ui-small" onSelect={onEditSkillMd}>
                   <Edit3 className="tw-size-3.5" aria-hidden="true" />
-                  Edit SKILL.md
+                  {t("Edit SKILL.md")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="tw-gap-2.5 tw-text-ui-small"
                   onSelect={onEditProperties}
                 >
                   <Settings className="tw-size-3.5" aria-hidden="true" />
-                  Properties…
+                  {t("Properties…")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="tw-gap-2.5 tw-text-ui-small"
                   onSelect={onRevealInVault}
                 >
                   <FolderSearch className="tw-size-3.5" aria-hidden="true" />
-                  Reveal in vault
+                  {t("Reveal in vault")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="tw-gap-2.5 tw-text-ui-small tw-text-error focus:tw-bg-modifier-error-rgb/15 focus:tw-text-error"
                   onSelect={onDelete}
                 >
                   <Trash2 className="tw-size-3.5" aria-hidden="true" />
-                  Delete…
+                  {t("Delete…")}
                 </DropdownMenuItem>
               </>
             )}
@@ -234,14 +248,14 @@ function buildLocationLabel(
   if (dirs.length === 0) return null;
   if (dirs.length === 1) {
     const rel = agentDirsProjectRel[dirs[0]];
-    return rel !== undefined ? `in ${rel}` : null;
+    return rel !== undefined ? t("in {path}", { path: rel }) : null;
   }
   const parents = dirs
     .map((id) => agentDirsProjectRel[id])
     .filter((p): p is string => typeof p === "string")
     .map(parentDotFolder);
   if (parents.length === 0) return null;
-  return `mirrored in ${parents.join(", ")}`;
+  return t("mirrored in {paths}", { paths: parents.join(", ") });
 }
 
 function parentDotFolder(rel: string): string {
@@ -273,7 +287,9 @@ function truncateModel(model: string): string {
 }
 
 function tooltipFor(agentName: string, enabled: boolean): string {
-  return enabled ? `Enabled for ${agentName}` : `Disabled for ${agentName} · click to enable`;
+  return enabled
+    ? t("Enabled for {agent}", { agent: agentName })
+    : t("Disabled for {agent} · click to enable", { agent: agentName });
 }
 
 const MirroredLockdownMenu: React.FC<{
@@ -289,7 +305,7 @@ const MirroredLockdownMenu: React.FC<{
     <TooltipProvider delayDuration={120}>
       <DropdownMenuItem className="tw-gap-2.5 tw-text-ui-small" onSelect={onMigrate}>
         <Move className="tw-size-3.5" aria-hidden="true" />
-        Migrate to shared folder
+        {t("Migrate to shared folder")}
       </DropdownMenuItem>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -299,7 +315,7 @@ const MirroredLockdownMenu: React.FC<{
             onSelect={(e) => e.preventDefault()}
           >
             <Edit3 className="tw-size-3.5" aria-hidden="true" />
-            Edit SKILL.md
+            {t("Edit SKILL.md")}
           </DropdownMenuItem>
         </TooltipTrigger>
         <TooltipContent side="left">{tooltip}</TooltipContent>
@@ -312,14 +328,14 @@ const MirroredLockdownMenu: React.FC<{
             onSelect={(e) => e.preventDefault()}
           >
             <Settings className="tw-size-3.5" aria-hidden="true" />
-            Properties…
+            {t("Properties…")}
           </DropdownMenuItem>
         </TooltipTrigger>
         <TooltipContent side="left">{tooltip}</TooltipContent>
       </Tooltip>
       <DropdownMenuItem className="tw-gap-2.5 tw-text-ui-small" onSelect={onRevealInVault}>
         <FolderSearch className="tw-size-3.5" aria-hidden="true" />
-        Reveal in vault
+        {t("Reveal in vault")}
       </DropdownMenuItem>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -329,7 +345,7 @@ const MirroredLockdownMenu: React.FC<{
             onSelect={(e) => e.preventDefault()}
           >
             <Trash2 className="tw-size-3.5" aria-hidden="true" />
-            Delete…
+            {t("Delete…")}
           </DropdownMenuItem>
         </TooltipTrigger>
         <TooltipContent side="left">{tooltip}</TooltipContent>
@@ -348,7 +364,7 @@ const Chip: React.FC<{ variant: ChipSpec["variant"]; label: string }> = ({ varia
       : variant === "solid"
         ? "tw-border-solid tw-border-border tw-bg-primary-alt tw-text-normal"
         : "tw-border-dashed tw-border-faint tw-text-muted";
-  return <span className={cn(base, variantClasses)}>{label}</span>;
+  return <span className={cn(base, variantClasses)}>{t(label)}</span>;
 };
 
 interface RunMigrationArgs {
@@ -369,7 +385,10 @@ function runMigration(args: RunMigrationArgs): Promise<void> {
     resolvedName = manager.resolveCanonicalNameForMigration(args.skill.name);
   } catch (err) {
     new Notice(
-      `Could not migrate ${args.skill.name}: ${err instanceof Error ? err.message : String(err)}`
+      t("Could not migrate {name}: {message}", {
+        name: args.skill.name,
+        message: err instanceof Error ? err.message : String(err),
+      })
     );
     return Promise.resolve();
   }
@@ -391,16 +410,29 @@ function runMigration(args: RunMigrationArgs): Promise<void> {
       args.action
     );
     if (!result.ok && result.reason !== "eperm") {
-      new Notice(`Could not migrate ${args.skill.name}: ${result.reason}`);
+      new Notice(
+        t("Could not migrate {name}: {message}", {
+          name: args.skill.name,
+          message: t(result.reason),
+        })
+      );
       return;
     }
     if (args.action === "expandToNewAgent") {
       new Notice(
-        `Moved ${args.skill.name} to ${canonicalFolderRel}/ and enabled ${args.targetAgentDisplayName}.`
+        t("Moved {name} to {folder}/ and enabled {agent}.", {
+          name: args.skill.name,
+          folder: canonicalFolderRel,
+          agent: args.targetAgentDisplayName,
+        })
       );
     } else {
       new Notice(
-        `Moved ${args.skill.name} to ${canonicalFolderRel}/ and disabled ${args.targetAgentDisplayName}.`
+        t("Moved {name} to {folder}/ and disabled {agent}.", {
+          name: args.skill.name,
+          folder: canonicalFolderRel,
+          agent: args.targetAgentDisplayName,
+        })
       );
     }
   };
@@ -451,7 +483,10 @@ function runProactiveConsolidate(args: RunProactiveConsolidateArgs): Promise<voi
     resolvedName = manager.resolveCanonicalNameForMigration(args.skill.name);
   } catch (err) {
     new Notice(
-      `Could not merge ${args.skill.name}: ${err instanceof Error ? err.message : String(err)}`
+      t("Could not merge {name}: {message}", {
+        name: args.skill.name,
+        message: err instanceof Error ? err.message : String(err),
+      })
     );
     return Promise.resolve();
   }
@@ -471,10 +506,14 @@ function runProactiveConsolidate(args: RunProactiveConsolidateArgs): Promise<voi
   const commit = async (suppressFuture: boolean): Promise<void> => {
     const result = await manager.consolidateMirroredSkill(args.skill, suppressFuture);
     if (!result.ok && result.reason !== "eperm") {
-      new Notice(`Could not merge ${args.skill.name}: ${result.reason}`);
+      new Notice(
+        t("Could not merge {name}: {message}", { name: args.skill.name, message: t(result.reason) })
+      );
       return;
     }
-    new Notice(`Merged ${args.skill.name} into ${canonicalFolderRel}/.`);
+    new Notice(
+      t("Merged {name} into {folder}/.", { name: args.skill.name, folder: canonicalFolderRel })
+    );
   };
 
   if (manager.getSuppressMigrationConfirm()) {

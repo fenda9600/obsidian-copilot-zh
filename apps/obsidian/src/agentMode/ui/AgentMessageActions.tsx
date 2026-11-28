@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentTurnDurationIndicator } from "@/agentMode/ui/AgentTurnDurationIndicator";
 import { CopyButton } from "@/components/chat-components/CopyButton";
 import { MessageActionButton } from "@/components/chat-components/MessageActionButton";
@@ -32,14 +33,14 @@ export const AgentMessageActions: React.FC<AgentMessageActionsProps> = ({
     actions={
       <div className="tw-flex tw-items-center tw-gap-1">
         <MessageActionButton
-          label="Insert / Replace at cursor"
+          label={t("Insert / Replace at cursor")}
           icon={TextCursorInput}
           onClick={() => void insertAtCursor(app, text)}
         />
         <CopyButton text={text} />
         {onContinue && (
           <MessageActionButton
-            label="Continue from here in a new chat"
+            label={t("Continue from here in a new chat")}
             icon={GitBranchPlus}
             onClick={onContinue}
           />

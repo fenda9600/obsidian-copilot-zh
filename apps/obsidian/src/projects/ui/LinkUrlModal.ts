@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { parseUrlsFromText, type UrlItem } from "@/lib/url-tag";
 import { App, SuggestModal } from "obsidian";
 
@@ -7,8 +8,8 @@ export class LinkUrlModal extends SuggestModal<UrlItem> {
     private readonly onChoose: (item: UrlItem) => void
   ) {
     super(app);
-    this.setPlaceholder("Paste a web page or YouTube link...");
-    this.emptyStateText = "Type or paste a link.";
+    this.setPlaceholder(t("Paste a web page or YouTube link..."));
+    this.emptyStateText = t("Type or paste a link.");
   }
 
   getSuggestions(query: string): UrlItem[] {

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { CONNECTOR_SERVICES, type ConnectorCatalogEntry } from "@/connectors/catalog";
 import type {
   ConnectionState,
@@ -116,13 +117,15 @@ export function ConnectedConnectors({
       <div className="tw-flex tw-flex-wrap tw-items-start tw-justify-between tw-gap-3">
         <div className="tw-flex tw-min-w-0 tw-flex-1 tw-basis-64 tw-flex-col tw-gap-1">
           <div role="heading" aria-level={2} className="tw-break-words tw-text-xl tw-font-bold">
-            Connectors
+            {t("Connectors")}
           </div>
-          <p className="tw-m-0 tw-text-sm tw-text-muted">Connect agents with external services.</p>
+          <p className="tw-m-0 tw-text-sm tw-text-muted">
+            {t("Connect agents with external services.")}
+          </p>
         </div>
         <Button className="tw-max-w-full" onClick={onBrowse}>
           <Plus className="tw-size-4" />
-          <span className="tw-truncate">Browse connectors</span>
+          <span className="tw-truncate">{t("Browse connectors")}</span>
         </Button>
       </div>
       <ul className={LIST_CLASS}>
@@ -131,7 +134,7 @@ export function ConnectedConnectors({
       </ul>
       <Button variant="ghost2" size="sm" className="tw-self-start" onClick={onAddCustom}>
         <Plus className="tw-size-icon-xs" />
-        Add custom connector
+        {t("Add custom connector")}
       </Button>
     </section>
   );
@@ -159,7 +162,7 @@ function firstLoginRow(
       detail={<FailedLoginStatus service={service} failedLogin={failedLogin} />}
       actions={
         <Button size="sm" variant="secondary" onClick={() => onConnect(service.id)}>
-          Try again
+          {t("Try again")}
         </Button>
       }
     />
@@ -201,20 +204,22 @@ function ConnectedRow({
     detail = <FailedLoginStatus service={service} failedLogin={failedLogin} />;
     action = (
       <LoginButton variant="secondary" blockedBy={blockedBy} onClick={reconnect}>
-        Try again
+        {t("Try again")}
       </LoginButton>
     );
   } else if (connection.status === "needs-login") {
-    detail = <StatusLine tone="attention">Needs login</StatusLine>;
+    detail = <StatusLine tone="attention">{t("Needs login")}</StatusLine>;
     action = (
       <LoginButton blockedBy={blockedBy} onClick={reconnect}>
-        Reconnect
+        {t("Reconnect")}
       </LoginButton>
     );
   } else if (connection.status === "unreachable" || checking) {
     detail = (
       <StatusLine tone="idle">
-        Couldn&apos;t reach {service.name} just now. Copilot tries again in your next chat.
+        {t("Couldn't reach {name} just now. Copilot tries again in your next chat.", {
+          name: service.name,
+        })}
       </StatusLine>
     );
     action = (
@@ -227,7 +232,7 @@ function ConnectedRow({
           void onCheckAgain(connection.id).finally(() => setChecking(false));
         }}
       >
-        Try again
+        {t("Try again")}
       </Button>
     );
   } else {
@@ -251,13 +256,13 @@ function ConnectedRow({
             name={service.name}
             items={[
               {
-                label: "Reconnect",
+                label: t("Reconnect"),
                 icon: <RotateCw />,
                 onSelect: reconnect,
                 disabled: blockedBy !== null,
               },
               {
-                label: "Disconnect",
+                label: t("Disconnect"),
                 icon: <Unplug />,
                 onSelect: () => onDisconnect(connection.id),
                 opensDialog: true,
@@ -289,24 +294,25 @@ function ConnectorsEmptyState({
         <Plug className="tw-size-6" />
       </div>
       <div role="heading" aria-level={2} className="tw-text-xl tw-font-semibold">
-        Connect the services you work in
+        {t("Connect the services you work in")}
       </div>
       <p className="tw-m-0 tw-max-w-md tw-text-sm tw-text-muted">
-        Let Claude, Codex and OpenCode read and update Notion, Linear, Jira, Todoist and more. Log
-        in once and every agent can use it.
+        {t(
+          "Let Claude, Codex and OpenCode read and update Notion, Linear, Jira, Todoist and more. Log in once and every agent can use it."
+        )}
       </p>
       <div className="tw-mt-2 tw-flex tw-max-w-full tw-flex-wrap tw-justify-center tw-gap-2">
         <Button className="tw-max-w-full" onClick={onBrowse}>
-          Browse connectors
+          {t("Browse connectors")}
           <ChevronRight className="tw-size-4" />
         </Button>
         <Button variant="secondary" className="tw-max-w-full" onClick={onAddCustom}>
-          <span className="tw-truncate">Add custom connector</span>
+          <span className="tw-truncate">{t("Add custom connector")}</span>
         </Button>
       </div>
       <p className="tw-m-0 tw-mt-1 tw-flex tw-items-center tw-gap-1.5 tw-text-ui-smaller tw-text-muted">
         <Lock aria-hidden="true" className="tw-size-3" />
-        Logins stay in this device&apos;s keychain. Copilot never sees your password.
+        {t("Logins stay in this device's keychain. Copilot never sees your password.")}
       </p>
     </section>
   );

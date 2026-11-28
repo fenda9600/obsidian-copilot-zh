@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentStatusCard } from "@/agentMode/ui/AgentStatusCard";
 import { useBackendAuthState } from "@/agentMode/session/useBackendAuthState";
 import { AgentChatControls } from "@/agentMode/ui/AgentChatControls";
@@ -101,8 +102,8 @@ export const AgentModeChat: React.FC<Props> = ({
       <div className="tw-flex tw-size-full tw-flex-col tw-overflow-hidden">
         <div className="tw-flex-1" />
         <AgentStatusCard
-          summary={`Updating ${descriptor.displayName}…`}
-          message={managedInstall.label}
+          summary={t("Updating {name}…", { name: descriptor.displayName })}
+          message={t(managedInstall.label)}
           progress={{ percent: managedInstall.percent }}
         />
         <AgentChatControls />
@@ -133,7 +134,7 @@ export const AgentModeChat: React.FC<Props> = ({
   if (!preloadReady || awaitingAuth) {
     return (
       <div className="tw-flex tw-size-full tw-items-center tw-justify-center tw-text-muted">
-        {awaitingAuth ? "Checking agent sign-in…" : "Loading agent models…"}
+        {awaitingAuth ? t("Checking agent sign-in…") : t("Loading agent models…")}
       </div>
     );
   }

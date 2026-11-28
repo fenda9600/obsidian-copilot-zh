@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -61,7 +62,7 @@ export const ClampedContent: React.FC<ClampedContentProps> = ({ collapsedClassNa
             className="tw--ml-1 tw-py-1"
             onClick={() => setIsExpanded((expanded) => !expanded)}
           >
-            {isExpanded ? "Show less" : "Show more"}
+            {isExpanded ? t("Show less") : t("Show more")}
             {isExpanded ? (
               <ChevronUp className="tw-size-icon-xs" />
             ) : (

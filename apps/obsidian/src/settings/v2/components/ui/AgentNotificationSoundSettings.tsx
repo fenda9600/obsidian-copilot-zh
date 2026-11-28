@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { SettingItem } from "@/components/ui/setting-item";
 import React from "react";
 
@@ -24,19 +25,19 @@ export const AgentNotificationSoundSettings: React.FC<AgentNotificationSoundSett
   <>
     <SettingItem
       type="switch"
-      title="Notification"
-      description="Plays a short sound when an agent finishes a turn."
+      title={t("Notification")}
+      description={t("Plays a short sound when an agent finishes a turn.")}
       checked={enabled}
       onCheckedChange={onEnabledChange}
     />
     {enabled && (
       <SettingItem
         type="select"
-        title="Sound"
-        description="Choose which sound to play."
+        title={t("Sound")}
+        description={t("Choose which sound to play.")}
         value={soundId}
         onChange={onSoundChange}
-        options={[...soundOptions]}
+        options={soundOptions.map((option) => ({ ...option, label: t(option.label) }))}
       />
     )}
   </>

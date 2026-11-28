@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentTask } from "@/agentMode/session/AgentSession";
 import type { AgentChatMessage, AgentMessagePart } from "@/agentMode/session/types";
 import { AgentTrail } from "@/agentMode/ui/AgentTrailView";
@@ -45,7 +46,7 @@ export const TaskDetailFrame: React.FC<TaskDetailFrameProps> = ({
   subtitle,
   status,
   onBack,
-  backLabel = "Back to chat",
+  backLabel,
   banner,
   children,
 }) => (
@@ -57,7 +58,13 @@ export const TaskDetailFrame: React.FC<TaskDetailFrameProps> = ({
     }}
   >
     <div className="copilot-divider-b tw-flex tw-items-center tw-gap-2 tw-px-2 tw-py-1.5">
-      <Button variant="ghost2" size="icon" aria-label={backLabel} onClick={onBack} autoFocus>
+      <Button
+        variant="ghost2"
+        size="icon"
+        aria-label={backLabel ?? t("Back to chat")}
+        onClick={onBack}
+        autoFocus
+      >
         <ArrowLeft className="tw-size-4" />
       </Button>
       {icon}
@@ -92,7 +99,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({
   const Icon = task.kind === "command" ? Terminal : Bot;
   const subtitle =
     task.kind === "command"
-      ? "Background command"
+      ? t("Background command")
       : [taskKindLabel(task), task.model].filter(Boolean).join(" · ");
 
   return (
@@ -104,7 +111,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({
       onBack={onBack}
       banner={
         chatAwaitsAnswer
-          ? { text: "The chat is waiting for your answer.", action: "Open chat" }
+          ? { text: t("The chat is waiting for your answer."), action: t("Open chat") }
           : null
       }
     >
@@ -181,13 +188,13 @@ const CommandDetail: React.FC<{ task: AgentTask }> = ({ task }) => {
           </pre>
         ) : null}
         {output.truncated ? (
-          <div className="tw-text-xs tw-text-muted">Showing the last 256 KB of output.</div>
+          <div className="tw-text-xs tw-text-muted">{t("Showing the last 256 KB of output.")}</div>
         ) : null}
         <pre
           data-testid="task-command-output"
           className="tw-m-0 tw-whitespace-pre-wrap tw-break-words tw-font-mono tw-text-xs tw-text-normal"
         >
-          {output.text || (task.status === "running" ? "No output yet" : "No output")}
+          {output.text || (task.status === "running" ? t("No output yet") : t("No output"))}
         </pre>
       </div>
     </div>

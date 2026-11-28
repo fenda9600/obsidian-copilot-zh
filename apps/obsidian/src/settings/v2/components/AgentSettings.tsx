@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   AgentBackendHeader,
   AgentDefaultModelSetting,
@@ -68,7 +69,11 @@ export const AgentSettings: React.FC = () => {
       icon: <d.Icon className="tw-size-4" />,
       label: d.displayName,
     })),
-    { id: QUICK_CHAT_TAB_ID, icon: <MessageCircle className="tw-size-4" />, label: "Quick Chat" },
+    {
+      id: QUICK_CHAT_TAB_ID,
+      icon: <MessageCircle className="tw-size-4" />,
+      label: t("Quick Chat"),
+    },
   ];
 
   const selectedTabId = tabs.some((tab) => tab.id === selectedTab) ? selectedTab : tabs[0].id;
@@ -81,11 +86,13 @@ export const AgentSettings: React.FC = () => {
 
   return (
     <section className="tw-space-y-4">
-      <SettingSection label="Agents">
+      <SettingSection label={t("Agents")}>
         <SettingItem
           type="select"
-          title="Default agent"
-          description="The agent new chats start with. Picking another agent's model in a chat also changes this."
+          title={t("Default agent")}
+          description={t(
+            "The agent new chats start with. Picking another agent's model in a chat also changes this."
+          )}
           value={activeBackendValue}
           onChange={(value) =>
             setSettings((cur) => ({ agentMode: { ...cur.agentMode, activeBackend: value } }))
@@ -173,9 +180,11 @@ const BackendPanel: React.FC<{
         <div className="tw-flex tw-items-start tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-px-3 tw-py-2.5 tw-text-xs tw-text-normal tw-bg-warning/10 tw-border-warning/40">
           <AlertTriangle className="tw-mt-0.5 tw-size-4 tw-shrink-0 tw-text-warning" />
           <div className="tw-leading-relaxed">
-            <span className="tw-font-semibold">Cloud service.</span> Self-Host Mode is on, but{" "}
-            {descriptor.displayName} runs in the cloud — your prompts leave your machine for a third
-            party. It stays available; use it only if you're comfortable with that.
+            <span className="tw-font-semibold">{t("Cloud service.")}</span>{" "}
+            {t(
+              "Self-Host Mode is on, but {agent} runs in the cloud — your prompts leave your machine for a third party. It stays available; use it only if you're comfortable with that.",
+              { agent: descriptor.displayName }
+            )}
           </div>
         </div>
       )}
@@ -208,8 +217,11 @@ const BackendPanel: React.FC<{
         {approvedRules && (
           <SettingItem
             type="custom"
-            title="Approved rules"
-            description={`Actions ${descriptor.displayName} may take without asking, saved when you chose an “always” option.`}
+            title={t("Approved rules")}
+            description={t(
+              "Actions {agent} may take without asking, saved when you chose an “always” option.",
+              { agent: descriptor.displayName }
+            )}
           >
             <Button
               variant="secondary"
@@ -225,7 +237,7 @@ const BackendPanel: React.FC<{
                 )
               }
             >
-              Edit approved rules
+              {t("Edit approved rules")}
             </Button>
           </SettingItem>
         )}

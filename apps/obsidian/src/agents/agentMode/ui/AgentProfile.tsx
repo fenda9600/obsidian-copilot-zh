@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   agentSetupReason,
   deleteAgentAndArchiveChats,
@@ -43,8 +44,10 @@ export function agentDeleteNotice(
   name: string,
   { archivedChats, agentDeleted }: DeleteAgentResult
 ): string {
-  if (!agentDeleted) return `Couldn't delete ${name}.`;
-  return `Deleted ${name}${archivedChats > 0 ? ` and archived ${countOf(archivedChats, "chat")}` : ""}.`;
+  if (!agentDeleted) return t("Couldn't delete {name}.", { name });
+  return archivedChats > 0
+    ? t("Deleted {name} and archived {chats}.", { name, chats: countOf(archivedChats, "chat") })
+    : t("Deleted {name}.", { name });
 }
 
 export function toggleAgentPin(
@@ -54,7 +57,7 @@ export function toggleAgentPin(
   const pin = pinnedAt === null;
   return store.updateAgent(slug, { pinnedAt: pin ? Date.now() : null }).catch((error: unknown) => {
     logError(`[Custom agents] ${pin ? "Pinning" : "Unpinning"} ${slug} failed`, error);
-    new Notice(`Couldn't ${pin ? "pin" : "unpin"} ${name}.`);
+    new Notice(pin ? t("Couldn't pin {name}.", { name }) : t("Couldn't unpin {name}.", { name }));
   });
 }
 
@@ -76,9 +79,13 @@ export function AgentProfile({
   const locked = useCustomAgentsGate() === "locked";
   const [models] = useState(getModels);
   const { slug, name } = agent;
-  const failed = (change: string) => (error: unknown) => {
+  const failed = (change: "face" | "model") => (error: unknown) => {
     logError(`[Custom agents] Changing ${slug}'s ${change} failed`, error);
-    new Notice(`Couldn't change ${name}'s ${change}.`);
+    new Notice(
+      change === "face"
+        ? t("Couldn't change {name}'s face.", { name })
+        : t("Couldn't change {name}'s model.", { name })
+    );
   };
   const confirmDelete = async () => {
     const chats = await listAgentChatsToArchive(manager, slug);
@@ -106,7 +113,7 @@ export function AgentProfile({
       new Notice(agentDeleteNotice(name, result));
     } catch (error) {
       logError(`[Custom agents] Deleting ${slug} failed`, error);
-      new Notice(`Couldn't delete ${name}.`);
+      new Notice(t("Couldn't delete {name}.", { name }));
     }
   };
   return (
@@ -144,7 +151,9 @@ export function AgentProfile({
           setUp:
             setupProblem.kind === "coding_agent"
               ? {
-                  label: `Set up ${backendRegistry[setupProblem.backendId].displayName}`,
+                  label: t("Set up {agent}", {
+                    agent: backendRegistry[setupProblem.backendId].displayName,
+                  }),
                   open: () => onSetUp(setupProblem.backendId),
                 }
               : undefined,

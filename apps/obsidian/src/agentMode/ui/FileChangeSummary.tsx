@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React from "react";
 import { cn } from "@/lib/utils";
 import type { TurnFileChange } from "@/agentMode/session/types";
@@ -47,5 +48,5 @@ export interface FileChangeStatusBadgeProps {
 
 export const FileChangeStatusBadge: React.FC<FileChangeStatusBadgeProps> = ({ status }) => {
   if (status === "modified") return null;
-  return <FileStatusLabel>{status === "created" ? "new" : "deleted"}</FileStatusLabel>;
+  return <FileStatusLabel>{status === "created" ? t("new") : t("deleted")}</FileStatusLabel>;
 };

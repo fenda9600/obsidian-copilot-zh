@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { ArrowUp } from "lucide-react";
 import React from "react";
@@ -12,7 +13,7 @@ export function ChatSendButton({ canSend, onSend }: ChatSendButtonProps) {
     <Button
       size="icon"
       className="tw-rounded-full tw-bg-interactive-accent tw-text-on-accent hover:tw-bg-interactive-accent-hover"
-      aria-label="Send"
+      aria-label={t("Send")}
       onClick={onSend}
       disabled={!canSend}
     >

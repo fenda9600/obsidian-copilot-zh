@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentSession } from "@/agentMode/session/AgentSession";
 import type { AgentChatMessage } from "@/agentMode/session/types";
 import {
@@ -52,7 +53,7 @@ export function runningAgentsSlot({
           {onStop && (
             <StopTaskButton
               taskId={run.mention.id}
-              label={`Stop ${run.mention.name}`}
+              label={t("Stop {name}", { name: run.mention.name })}
               onStopTask={() => onStop(run.mention)}
             />
           )}
@@ -155,7 +156,7 @@ const RunningAgentRow: React.FC<{ run: RunningAgent; onOpen: () => void }> = ({ 
       trailing={
         mention.status === "working" ? null : (
           <span className="tw-shrink-0 tw-text-xs tw-text-warning">
-            {mention.status === "permission" ? "Needs your OK" : "Waiting for you"}
+            {mention.status === "permission" ? t("Needs your OK") : t("Waiting for you")}
           </span>
         )
       }

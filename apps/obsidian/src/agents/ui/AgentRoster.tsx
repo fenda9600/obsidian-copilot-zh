@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { agentTitle } from "@/agents/agentTitle";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import {
@@ -127,7 +128,7 @@ export function AgentRoster({
       hidden label: an aria-label would make Obsidian show it as the whole row's tooltip.
       https://github.com/Brevilabs/obsidian-copilot-private/issues/978 */}
       <span id={labelId} hidden>
-        {ROSTER_QUESTION}
+        {t(ROSTER_QUESTION)}
       </span>
       {locked && (
         <div className="tw-mt-2 tw-max-w-80 tw-text-balance tw-text-center tw-text-ui-small tw-text-muted">
@@ -144,7 +145,7 @@ interface PickedAgentProps {
 }
 
 function PickedAgent({ agent, onOpenProfile }: PickedAgentProps) {
-  const title = agent ? agentTitle(agent) : COPILOT_TITLE;
+  const title = agent ? agentTitle(agent) : t(COPILOT_TITLE);
   return (
     <div className="tw-flex tw-w-full tw-min-w-0 tw-flex-col tw-items-center tw-text-center">
       {agent && onOpenProfile ? (
@@ -195,7 +196,7 @@ function ProfileFaceButton({ agent, onOpen }: ProfileFaceButtonProps) {
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`Open ${agent.name}'s profile`}
+          aria-label={t("Open {name}'s profile", { name: agent.name })}
           onClick={onOpen}
           className={cn(
             "clickable-icon tw-relative tw-h-auto tw-cursor-pointer tw-rounded-full tw-bg-transparent tw-p-0 tw-shadow-none hover:tw-bg-transparent motion-safe:tw-transition-transform motion-safe:tw-duration-150 motion-safe:tw-ease-out motion-safe:hover:tw-scale-105",
@@ -209,7 +210,7 @@ function ProfileFaceButton({ agent, onOpen }: ProfileFaceButtonProps) {
           </span>
         </button>
       </TooltipTrigger>
-      <TooltipContent side="right">Open profile</TooltipContent>
+      <TooltipContent side="right">{t("Open profile")}</TooltipContent>
     </Tooltip>
   );
 }
@@ -376,7 +377,7 @@ function AgentCell({
           <DropdownMenuTrigger asChild>
             <RosterCell
               label={agent.name}
-              aria-label={lock ? `${agent.name} · ${LOCK_LABEL[lock]}` : undefined}
+              aria-label={lock ? `${agent.name} · ${t(LOCK_LABEL[lock])}` : undefined}
               selected={lock ? undefined : selected}
               onClick={() => onSelect(agent.slug)}
               // A click or Enter picks the face; only a right-click opens its Pin and Edit profile menu.
@@ -408,12 +409,12 @@ function AgentCell({
       <DropdownMenuContent align="center">
         <DropdownMenuItem onSelect={() => onTogglePin(agent)}>
           {agent.pinnedAt === null ? <Pin /> : <PinOff />}
-          {agent.pinnedAt === null ? "Pin" : "Unpin"}
+          {agent.pinnedAt === null ? t("Pin") : t("Unpin")}
         </DropdownMenuItem>
         {onOpenProfile && (
           <DropdownMenuItem onSelect={() => onOpenProfile(agent.slug)}>
             <Pencil />
-            Edit profile
+            {t("Edit profile")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -431,7 +432,10 @@ function MoreAgentsMenu({ agents, lockOf, onSelect }: MoreAgentsMenuProps) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <RosterCell label="More" aria-label={`Show ${agents.length} more teammates`}>
+        <RosterCell
+          label={t("More")}
+          aria-label={t("Show {count} more teammates", { count: agents.length })}
+        >
           <span className={cn(ROW_CIRCLE_CLASS, "tw-text-ui-small tw-font-semibold tw-text-muted")}>
             +{agents.length}
           </span>
@@ -452,7 +456,7 @@ function MoreAgentsMenu({ agents, lockOf, onSelect }: MoreAgentsMenuProps) {
                 {agentTitle(agent)}
               </span>
               {locked && (
-                <Lock aria-label="Locked" className="tw-size-3.5 tw-shrink-0 tw-text-muted" />
+                <Lock aria-label={t("Locked")} className="tw-size-3.5 tw-shrink-0 tw-text-muted" />
               )}
             </DropdownMenuItem>
           );
@@ -475,8 +479,8 @@ export function NewAgentButton({
 }: NewAgentButtonProps): React.ReactElement {
   return (
     <RosterCell
-      label="New"
-      aria-label={locked ? "New teammate · Supporter preview" : "New teammate"}
+      label={t("New")}
+      aria-label={locked ? t("New teammate · Supporter preview") : t("New teammate")}
       onClick={onClick}
     >
       <span

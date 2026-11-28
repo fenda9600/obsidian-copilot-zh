@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logError, logWarn } from "@/logger";
 import { safeFetch } from "@/utils";
 import { arrayBufferToBase64 } from "@/utils/base64";
@@ -413,7 +414,7 @@ export class ImageBatchProcessor {
 
   static showFailedImagesNotice(failedImages: string[]): void {
     if (failedImages.length > 0) {
-      new Notice(`Failed to process images:\n${failedImages.join("\n")}`);
+      new Notice(t("Failed to process images:\n{images}", { images: failedImages.join("\n") }));
     }
   }
 }

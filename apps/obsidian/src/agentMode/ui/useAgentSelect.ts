@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useBackendAuthState } from "@/agentMode/session/useBackendAuthState";
 import {
   backendDisplayOrder,
@@ -59,7 +60,7 @@ export function useAgentSelect(
           return {
             ...row,
             status: "signed-out" as const,
-            statusMessage: `${row.name} not signed in`,
+            statusMessage: t("{name} not signed in", { name: row.name }),
           };
         return row;
       }),
@@ -74,8 +75,8 @@ export function useAgentSelect(
     if (resolved.action === "start" && isStarting) {
       return {
         action: "wait",
-        label: "Starting…",
-        note: "Wait for the current agent to finish starting.",
+        label: t("Starting…"),
+        note: t("Wait for the current agent to finish starting."),
       };
     }
     return resolved;

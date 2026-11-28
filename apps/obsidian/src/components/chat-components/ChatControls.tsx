@@ -17,6 +17,7 @@ import {
 import { TokenCounter } from "./TokenCounter";
 import { CopyChatLinkButton } from "./CopyChatLinkButton";
 import { ChatSettingsPopover } from "@/components/chat-components/ChatSettingsPopover";
+import { t } from "@/lib/i18n";
 
 interface ChatControlsProps {
   onNewChat: () => void;
@@ -65,11 +66,11 @@ export function ChatControls({
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost2" size="icon" title="New chat" onClick={onNewChat}>
+            <Button variant="ghost2" size="icon" title={t("New chat")} onClick={onNewChat}>
               <MessageCirclePlus className="tw-size-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>New chat</TooltipContent>
+          <TooltipContent>{t("New chat")}</TooltipContent>
         </Tooltip>
         <CopyChatLinkButton onCopyLink={onCopyChatLink} />
         <ChatSettingsPopover />
@@ -79,13 +80,13 @@ export function ChatControls({
               <Button
                 variant="ghost2"
                 size="icon"
-                title="Save chat as note"
+                title={t("Save chat as note")}
                 onClick={() => void onSaveAsNote()}
               >
                 <Download className="tw-size-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Save chat as note</TooltipContent>
+            <TooltipContent>{t("Save chat as note")}</TooltipContent>
           </Tooltip>
         )}
         <Tooltip>
@@ -97,17 +98,22 @@ export function ChatControls({
             onOpenSourceFile={onOpenSourceFile}
           >
             <TooltipTrigger asChild>
-              <Button variant="ghost2" size="icon" title="Chat history" onClick={onLoadHistory}>
+              <Button
+                variant="ghost2"
+                size="icon"
+                title={t("Chat history")}
+                onClick={onLoadHistory}
+              >
                 <History className="tw-size-4" />
               </Button>
             </TooltipTrigger>
           </ChatHistoryPopover>
-          <TooltipContent>Chat history</TooltipContent>
+          <TooltipContent>{t("Chat history")}</TooltipContent>
         </Tooltip>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost2" size="icon" title="Advanced settings">
+            <Button variant="ghost2" size="icon" title={t("Advanced settings")}>
               <MoreHorizontal className="tw-size-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -121,7 +127,7 @@ export function ChatControls({
             >
               <div className="tw-flex tw-items-center tw-gap-2">
                 <CheckCircle className="tw-size-4" />
-                Auto-accept edits
+                {t("Auto-accept edits")}
               </div>
               <SettingSwitch checked={settings.autoAcceptEdits} />
             </DropdownMenuItem>

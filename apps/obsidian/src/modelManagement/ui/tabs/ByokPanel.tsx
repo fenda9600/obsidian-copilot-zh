@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ConfirmModal } from "@/components/modals/ConfirmModal";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/ui/SearchBar";
@@ -157,13 +158,15 @@ export const ByokPanel: React.FC = () => {
           await api.coordinator.removeProvider(providerId);
         } catch (err) {
           logError("[ByokPanel] removeProvider failed", err);
-          new Notice("Failed to remove provider.");
+          new Notice(t("Failed to remove provider."));
         }
       },
-      `Remove ${provider.displayName}? This also removes all of its models from every model picker.`,
-      "Remove provider",
-      "Remove",
-      "Cancel"
+      t("Remove {name}? This also removes all of its models from every model picker.", {
+        name: provider.displayName,
+      }),
+      t("Remove provider"),
+      t("Remove"),
+      t("Cancel")
     );
     modal.open();
   };
@@ -173,14 +176,14 @@ export const ByokPanel: React.FC = () => {
       <ProviderVerificationProgress pending={pendingChecks} />
       <div className="tw-flex tw-items-start tw-justify-between tw-gap-4">
         <div className="tw-flex tw-flex-col tw-gap-1">
-          <div className="tw-text-xl tw-font-bold tw-text-normal">Bring your own key</div>
+          <div className="tw-text-xl tw-font-bold tw-text-normal">{t("Bring your own key")}</div>
           <div className="tw-max-w-xl tw-text-sm tw-text-muted">
-            Set up your own providers and models to use in Copilot.
+            {t("Set up your own providers and models to use in Copilot.")}
           </div>
         </div>
         <Button className="tw-shrink-0" onClick={handleAddProvider}>
           <Plus className="tw-size-4" />
-          Add a provider
+          {t("Add a provider")}
         </Button>
       </div>
 
@@ -188,20 +191,21 @@ export const ByokPanel: React.FC = () => {
         <div className="tw-flex tw-items-start tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-px-3 tw-py-2.5 tw-text-xs tw-text-normal tw-bg-interactive-accent/10 tw-border-interactive-accent/30">
           <ShieldCheck className="tw-mt-0.5 tw-size-4 tw-shrink-0 tw-text-accent" />
           <div className="tw-leading-relaxed">
-            <span className="tw-font-semibold">Self-Host Mode is on.</span> Cloud providers stay
-            available but are flagged and listed below your local and self-hosted endpoints — their
-            prompts leave your machine. You decide whether to use them.
+            <span className="tw-font-semibold">{t("Self-Host Mode is on.")}</span>{" "}
+            {t(
+              "Cloud providers stay available but are flagged and listed below your local and self-hosted endpoints — their prompts leave your machine. You decide whether to use them."
+            )}
           </div>
         </div>
       )}
 
-      <SearchBar value={query} onChange={setQuery} placeholder="Search providers…" />
+      <SearchBar value={query} onChange={setQuery} placeholder={t("Search providers…")} />
 
       <div className="tw-flex tw-flex-col">
         <ByokGlobalTable
           groups={groups}
           emptyMessage={
-            query.trim() && providers.length > 0 ? "No providers match your search." : undefined
+            query.trim() && providers.length > 0 ? t("No providers match your search.") : undefined
           }
           onConfigure={(id) =>
             new ConfigureProviderModal(app, {

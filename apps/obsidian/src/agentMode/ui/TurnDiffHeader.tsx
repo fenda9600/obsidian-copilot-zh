@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { TurnFileChange } from "@/agentMode/session/types";
 import { FileChangeCounts, FileChangeStatusBadge } from "@/agentMode/ui/FileChangeSummary";
 import type { ChangeStep } from "@/agentMode/ui/renderedDiff/ChangeScroller";
@@ -54,7 +55,7 @@ export const TurnDiffHeader: React.FC<TurnDiffHeaderProps> = ({
           className="tw-ml-2 !tw-h-auto tw-shrink-0 !tw-border-0 !tw-bg-transparent !tw-px-0 !tw-text-accent !tw-shadow-none"
           {...openLinkClickProps(onOpenNote)}
         >
-          Open note
+          {t("Open note")}
         </Button>
       ) : null}
     </div>
@@ -63,13 +64,18 @@ export const TurnDiffHeader: React.FC<TurnDiffHeaderProps> = ({
 
 const ChangeStepper: React.FC<ChangeStepperProps> = ({ current, total, onStep }) => (
   <span className="tw-ml-1 tw-flex tw-shrink-0 tw-items-center">
-    <Button variant="ghost2" size="icon" aria-label="Previous change" onClick={() => onStep(-1)}>
+    <Button
+      variant="ghost2"
+      size="icon"
+      aria-label={t("Previous change")}
+      onClick={() => onStep(-1)}
+    >
       <ChevronUp className="tw-size-4" />
     </Button>
     <span className="tw-min-w-[6ch] tw-text-center tw-text-xs tw-tabular-nums tw-text-muted">
-      {current + 1} of {total}
+      {t("{current} of {total}", { current: current + 1, total })}
     </span>
-    <Button variant="ghost2" size="icon" aria-label="Next change" onClick={() => onStep(1)}>
+    <Button variant="ghost2" size="icon" aria-label={t("Next change")} onClick={() => onStep(1)}>
       <ChevronDown className="tw-size-4" />
     </Button>
   </span>
@@ -77,8 +83,8 @@ const ChangeStepper: React.FC<ChangeStepperProps> = ({ current, total, onStep })
 
 const RevokeAllButton: React.FC<RevokeAllProps> = ({ changedAfterTurn, onRevokeAll }) => (
   <RevokeButton
-    label="Revoke all"
-    blocked={changedAfterTurn ? "This note changed after the turn." : null}
+    label={t("Revoke all")}
+    blocked={changedAfterTurn ? t("This note changed after the turn.") : null}
     tooltipSide="bottom"
     className={cn("tw-ml-1 tw-shrink-0", changedAfterTurn && "tw-opacity-50")}
     onRevoke={onRevokeAll}

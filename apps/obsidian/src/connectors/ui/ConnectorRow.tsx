@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ConnectorCatalogEntry } from "@/connectors/catalog";
 import type { FailedLogin, WaitingLogin } from "@/connectors/connectionManager";
 import { loginRejectedIssueUrl } from "@/connectors/connectorLinks";
@@ -113,14 +114,14 @@ export function ConnectedStatus({
 }: ConnectedStatusProps): React.ReactElement {
   return (
     <StatusLine tone="ok">
-      {accountLabel ? `Connected · ${accountLabel}` : "Connected"}
+      {accountLabel ? t("Connected · {account}", { account: accountLabel }) : t("Connected")}
       {toolCount !== null && " · "}
       {/* A service that lists no tools has no tools page to open.
         https://github.com/Brevilabs/obsidian-copilot-private/issues/878 */}
-      {toolCount === 0 && "0 tools"}
+      {toolCount === 0 && t("0 tools")}
       {toolCount !== null && toolCount > 0 && (
         <TextButton className="tw-align-baseline" onClick={onShowTools}>
-          {toolCount} {toolCount === 1 ? "tool" : "tools"}
+          {toolCount === 1 ? t("1 tool") : t("{count} tools", { count: toolCount })}
         </TextButton>
       )}
     </StatusLine>
@@ -162,24 +163,24 @@ export function WaitingConnectorRow({
       detail={
         <span role="status" className="tw-flex tw-items-center tw-gap-1.5 tw-text-accent">
           <Loader2 aria-hidden="true" className="tw-size-3 tw-shrink-0 tw-animate-spin" />
-          Waiting for you to log in in your browser…
+          {t("Waiting for you to log in in your browser…")}
         </span>
       }
       actions={
         <Button size="sm" variant="secondary" onClick={() => waitingLogin.cancel()}>
-          Cancel
+          {t("Cancel")}
         </Button>
       }
       footer={
         <span className="tw-flex tw-flex-wrap tw-items-center tw-gap-x-1.5">
-          Didn&apos;t see a browser window?
+          {t("Didn't see a browser window?")}
           <TextButton onClick={withLoginUrl(copy)}>
             <Copy aria-hidden="true" className="tw-size-3" />
-            {isCopied ? "Copied" : "Copy the login link"}
+            {isCopied ? t("Copied") : t("Copy the login link")}
           </TextButton>
-          or
+          {t("or")}
           <TextButton onClick={withLoginUrl((url) => window.open(url, "_blank"))}>
-            open it again
+            {t("open it again")}
           </TextButton>
         </span>
       }
@@ -202,7 +203,7 @@ export function FailedLoginStatus({
       {loginFailureMessage(failedLogin.reason, service.name)}
       {failedLogin.reason === "rejected" && (
         <a href={loginRejectedIssueUrl(service)} target="_blank" rel="noopener noreferrer">
-          Let us know
+          {t("Let us know")}
         </a>
       )}
     </span>
@@ -216,7 +217,10 @@ interface LoginButtonProps extends ButtonProps {
 export function LoginButton({ blockedBy, ...props }: LoginButtonProps): React.ReactElement {
   if (!blockedBy) return <Button size="sm" {...props} />;
   return (
-    <span title={`Finish or cancel the ${blockedBy} login first`} className="tw-inline-flex">
+    <span
+      title={t("Finish or cancel the {name} login first", { name: blockedBy })}
+      className="tw-inline-flex"
+    >
       <Button size="sm" {...props} disabled />
     </span>
   );
@@ -247,8 +251,8 @@ export function RowMenu({ name, items }: RowMenuProps): React.ReactElement {
           <Button
             variant="ghost2"
             size="icon"
-            aria-label={`More actions for ${name}`}
-            title="More actions"
+            aria-label={t("More actions for {name}", { name })}
+            title={t("More actions")}
           >
             <MoreHorizontal className="tw-size-4" />
           </Button>

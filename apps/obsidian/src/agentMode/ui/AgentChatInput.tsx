@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentChatBackend } from "@/agentMode/session/AgentChatBackend";
 import { expandCustomCommandPrefix } from "@/agentMode/session/expandCustomCommandPrefix";
 import { resolveActiveNoteToken } from "@/agentMode/session/resolveActiveNoteToken";
@@ -169,7 +170,7 @@ export const AgentChatInput = memo(function AgentChatInput({
   disabled = false,
   projectFolderPath,
   hasChatMovedFrom,
-  placeholder = "Ask anything • @ to add context • / for commands",
+  placeholder,
 }: AgentChatInputProps) {
   const eventTarget = useContext(EventTargetContext);
   const mentionableAgents = useMentionableAgents();
@@ -309,7 +310,7 @@ export const AgentChatInput = memo(function AgentChatInput({
         await turn;
       } catch (error) {
         logError("Error sending agent message:", error);
-        new Notice("Failed to send message. Please try again.");
+        new Notice(t("Failed to send message. Please try again."));
       } finally {
         setLoading(false);
       }
@@ -325,7 +326,7 @@ export const AgentChatInput = memo(function AgentChatInput({
         if (item.rawInput) updateUserMessageHistory(item.rawInput);
       } catch (error) {
         logError("Error sending agent message:", error);
-        new Notice("Failed to send message. Please try again.");
+        new Notice(t("Failed to send message. Please try again."));
         restoreToComposer([item]);
       }
     },
@@ -384,7 +385,9 @@ export const AgentChatInput = memo(function AgentChatInput({
       const images = isCompactCommand(resolvedText) ? [] : selectedImages;
       if (images.length > 0 && unsupportedImageModelLabel) {
         new Notice(
-          `${unsupportedImageModelLabel} doesn't support images. Switch to a vision-capable model to send images.`
+          t("{model} doesn't support images. Switch to a vision-capable model to send images.", {
+            model: unsupportedImageModelLabel,
+          })
         );
         return;
       }
@@ -401,7 +404,7 @@ export const AgentChatInput = memo(function AgentChatInput({
       // Failed image reads must not turn an image-only message into an empty request.
       // https://github.com/logancyang/obsidian-copilot/issues/2850
       if (images.length > 0 && !resolvedText && content.length === 0) {
-        new Notice("Could not read the attached images. Please attach them again.");
+        new Notice(t("Could not read the attached images. Please attach them again."));
         return;
       }
 
@@ -496,7 +499,9 @@ export const AgentChatInput = memo(function AgentChatInput({
       unsupportedImageModelLabel
     ) {
       new Notice(
-        `${unsupportedImageModelLabel} doesn't support images. Switch to a vision-capable model to send images.`
+        t("{model} doesn't support images. Switch to a vision-capable model to send images.", {
+          model: unsupportedImageModelLabel,
+        })
       );
       return;
     }
@@ -535,7 +540,7 @@ export const AgentChatInput = memo(function AgentChatInput({
           ref={chatInputRef}
           key={chatInputId}
           isAgentMode
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("Ask anything • @ to add context • / for commands")}
           inputMessage={inputMessage}
           setInputMessage={setInputMessage}
           handleSendMessage={safeAsyncHandler(handleSendMessage)}

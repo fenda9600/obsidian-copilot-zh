@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { buildChatFileChanges } from "@/agentMode/session/turnFileChanges";
 import type { AgentChatMessage, TurnFileChange } from "@/agentMode/session/types";
 import { FileChangeCounts } from "@/agentMode/ui/FileChangeSummary";
@@ -35,10 +36,10 @@ export function ProjectInfoPanel({
   return (
     <>
       <div className="copilot-divider-b">
-        <ProjectFilesSection title="Changed in this chat">
+        <ProjectFilesSection title={t("Changed in this chat")}>
           {changes.length === 0 ? (
             <div className="tw-px-1.5 tw-py-1 tw-text-ui-small tw-text-faint">
-              No files changed in this chat yet.
+              {t("No files changed in this chat yet.")}
             </div>
           ) : (
             changes.map((change) => {
@@ -110,7 +111,7 @@ export const ProjectInfoPopover = memo(
           <Button
             variant="ghost2"
             size="icon"
-            aria-label={`Project info for ${project.name}`}
+            aria-label={t("Project info for {name}", { name: project.name })}
             className="tw-size-7 tw-text-muted hover:tw-text-normal"
           >
             <List className="tw-size-4" />

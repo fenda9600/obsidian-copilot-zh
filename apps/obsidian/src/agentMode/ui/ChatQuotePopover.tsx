@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { QuotedPassage } from "@/components/chat-components/ContextBadges";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
@@ -27,7 +28,7 @@ export function ChatQuoteMenu({ passage, onAdd, startCommenting = false }: ChatQ
       <div className="tw-flex tw-gap-0.5">
         <Button variant="ghost2" size="sm" className={ACTION_CLASS} onClick={() => onAdd()}>
           <TextQuote className="tw-size-4" />
-          Quote
+          {t("Quote")}
         </Button>
         <Button
           variant="ghost2"
@@ -36,7 +37,7 @@ export function ChatQuoteMenu({ passage, onAdd, startCommenting = false }: ChatQ
           onClick={() => setCommenting(true)}
         >
           <MessageSquareText className="tw-size-4" />
-          Comment
+          {t("Comment")}
         </Button>
       </div>
     );
@@ -50,8 +51,8 @@ export function ChatQuoteMenu({ passage, onAdd, startCommenting = false }: ChatQ
       <QuotedPassage text={passage} className="tw-line-clamp-3 tw-text-xs" />
       <Textarea
         autoFocus
-        aria-label="Comment"
-        placeholder="Add a comment"
+        aria-label={t("Comment")}
+        placeholder={t("Add a comment")}
         value={comment}
         onChange={(event) => setComment(event.target.value)}
         onKeyDown={(event) => {
@@ -63,7 +64,7 @@ export function ChatQuoteMenu({ passage, onAdd, startCommenting = false }: ChatQ
       />
       <div className="tw-flex tw-justify-end">
         <Button size="sm" disabled={!comment.trim()} onClick={submit}>
-          Add
+          {t("Add")}
         </Button>
       </div>
     </div>

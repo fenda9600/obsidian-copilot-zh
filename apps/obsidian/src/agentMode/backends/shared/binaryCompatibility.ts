@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { InstallState } from "@/agentMode/session/types";
 import { compareSemver, parseSemver } from "@/utils/semver";
 
@@ -16,7 +17,9 @@ export function classifyBinaryInstall(
   if (!parsed || !parseSemver(minimumVersion)) {
     return {
       kind: "error",
-      message: `${displayName} has invalid version metadata. Configure a valid installation.`,
+      message: t("{name} has invalid version metadata. Configure a valid installation.", {
+        name: t(displayName),
+      }),
     };
   }
   const order = compareSemver(inspection.version, minimumVersion);
@@ -27,7 +30,10 @@ export function classifyBinaryInstall(
       source: inspection.source,
       currentVersion: inspection.version,
       minVersion: minimumVersion,
-      message: `${displayName} v${inspection.version} is not supported. Copilot requires ${displayName} v${minimumVersion} or newer.`,
+      message: t(
+        "{name} v{version} is not supported. Copilot requires {name} v{minVersion} or newer.",
+        { name: t(displayName), version: inspection.version, minVersion: minimumVersion }
+      ),
     };
   }
   return { kind: "ready", source: inspection.source };
@@ -43,6 +49,6 @@ export function assertBinaryCompatible(
     throw new Error(
       "message" in state
         ? state.message
-        : `${displayName} is not installed. Configure an installation.`
+        : t("{name} is not installed. Configure an installation.", { name: t(displayName) })
     );
 }

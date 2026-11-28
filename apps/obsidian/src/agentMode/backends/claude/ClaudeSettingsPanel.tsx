@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { EnvOverridesSetting } from "@/agentMode/backends/shared/EnvOverridesSetting";
 import { ClaudeAutoMemorySetting } from "@/agentMode/backends/claude/ui/ClaudeAutoMemorySetting";
 import { ClaudeAutoModePermissionSetting } from "@/agentMode/backends/claude/ui/ClaudeAutoModePermissionSetting";
@@ -46,8 +47,8 @@ export const ClaudeSettingsPanel: React.FC<Props> = ({ app, manifest }) => {
 
       <SettingItem
         type="switch"
-        title="Show extended thinking"
-        description="Show the model's reasoning as it works. Uses more tokens."
+        title={t("Show extended thinking")}
+        description={t("Show the model's reasoning as it works. Uses more tokens.")}
         checked={Boolean(settings.agentMode?.backends?.claude?.enableThinking)}
         onCheckedChange={(checked) => updateClaudeFields({ enableThinking: checked })}
       />
@@ -57,16 +58,16 @@ export const ClaudeSettingsPanel: React.FC<Props> = ({ app, manifest }) => {
         title="Claude in Chrome"
         description={
           <>
-            Let Claude use your Chrome browser. Requires the{" "}
+            {t("Let Claude use your Chrome browser. Requires the")}{" "}
             <a
               href="https://claude.com/chrome"
               target="_blank"
               rel="noopener noreferrer"
               className="tw-text-accent"
             >
-              Claude in Chrome extension
+              {t("Claude in Chrome extension")}
             </a>
-            .
+            {t(".")}
           </>
         }
         checked={Boolean(settings.agentMode?.backends?.claude?.enableChrome)}

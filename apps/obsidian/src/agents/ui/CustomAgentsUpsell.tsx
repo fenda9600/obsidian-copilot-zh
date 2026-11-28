@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ReactModal } from "@/components/modals/ReactModal";
 import { SupporterPreviewUpsell } from "@/components/modals/SupporterPreviewUpsell";
 import type { ProductUtmMedium } from "@/lib/productLinks";
@@ -37,7 +38,7 @@ function UpsellVideoThumbnail({ video }: UpsellVideoThumbnailProps): React.React
   return (
     // Width cap keeps the 16:9 thumbnail under 40vh tall so the footer buttons fit short windows: https://github.com/Brevilabs/obsidian-copilot-private/issues/582
     <a
-      aria-label="Watch the video on YouTube"
+      aria-label={t("Watch the video on YouTube")}
       className="tw-mx-auto tw-block tw-w-full tw-max-w-[calc(40vh*16/9)] tw-overflow-hidden tw-rounded-md tw-border tw-border-solid tw-border-border"
       href={video.url}
       rel="noopener"
@@ -68,8 +69,10 @@ export function CustomAgentsUpsellContent({
 }: CustomAgentsUpsellContentProps): React.ReactElement {
   return (
     <SupporterPreviewUpsell
-      description="Make a teammate for each kind of work you do, like an editor for your drafts, a researcher for your sources or a planner for your weekly review. Each one has its own instructions and memory. Copilot Teammates is a preview for Supporters."
-      points={TEAMMATES_POINTS}
+      description={t(
+        "Make a teammate for each kind of work you do, like an editor for your drafts, a researcher for your sources or a planner for your weekly review. Each one has its own instructions and memory. Copilot Teammates is a preview for Supporters."
+      )}
+      points={TEAMMATES_POINTS.map((point) => t(point))}
       media={video ? <UpsellVideoThumbnail video={video} /> : undefined}
       medium={medium}
       onClose={onClose}
@@ -83,8 +86,8 @@ export class CustomAgentsUpsellModal extends ReactModal {
     private readonly medium: CustomAgentsUpsellMedium
   ) {
     super(app);
-    this.titleEl.createSpan({ text: "Build your AI team with " });
-    this.titleEl.createSpan({ cls: "tw-text-accent", text: "Copilot Teammates" });
+    this.titleEl.createSpan({ text: t("Build your AI team with ") });
+    this.titleEl.createSpan({ cls: "tw-text-accent", text: t("Copilot Teammates") });
   }
 
   protected renderContent(close: () => void): React.ReactElement {

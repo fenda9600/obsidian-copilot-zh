@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentProjectRowMenu } from "@/agentMode/navigator/ui/AgentProjectRowMenu";
 import { RowActionButton } from "@/agentMode/ui/RecentChatMenu";
 import {
@@ -105,7 +106,10 @@ export const SessionsSidebarFolderRow: React.FC<SessionsSidebarFolderRowProps> =
           hoverShown
         )}
       >
-        <RowActionButton label={`New chat in ${project.name}`} onClick={onNewChat}>
+        <RowActionButton
+          label={t("New chat in {name}", { name: project.name })}
+          onClick={onNewChat}
+        >
           <Plus className="tw-size-4" />
         </RowActionButton>
         <AgentProjectRowMenu
@@ -119,7 +123,11 @@ export const SessionsSidebarFolderRow: React.FC<SessionsSidebarFolderRowProps> =
       {/* Clicking the row opens the project's home, so folding gets its own control.
           https://github.com/Brevilabs/obsidian-copilot-private/issues/840 */}
       <RowActionButton
-        label={`${expanded ? "Hide" : "Show"} chats in ${project.name}`}
+        label={
+          expanded
+            ? t("Hide chats in {name}", { name: project.name })
+            : t("Show chats in {name}", { name: project.name })
+        }
         aria-expanded={expanded}
         onClick={onToggle}
         className={cn(

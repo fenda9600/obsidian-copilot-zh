@@ -4,6 +4,7 @@ import { DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-
 import { DropdownMenu, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, Sparkles, SquareArrowOutUpRight } from "lucide-react";
 import React from "react";
+import { t } from "@/lib/i18n";
 
 interface ChatModeSelectorProps {
   selectedChain: ChainType;
@@ -25,7 +26,7 @@ export function ChatModeSelector({
       <DropdownMenuTrigger asChild>
         <Button variant="ghost2" size="fit" className="tw-ml-1 tw-text-sm tw-text-muted">
           {selectedChain === ChainType.LLM_CHAIN ? (
-            "Chat (free)"
+            t("Chat (free)")
           ) : (
             <div className="tw-flex tw-items-center tw-gap-1">
               <Sparkles className="tw-size-4" />
@@ -37,7 +38,7 @@ export function ChatModeSelector({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem onSelect={() => onModeChange(ChainType.LLM_CHAIN)}>
-          Chat (free)
+          {t("Chat (free)")}
         </DropdownMenuItem>
         {isPaidUser ? (
           <DropdownMenuItem onSelect={() => onModeChange(ChainType.COPILOT_PLUS_CHAIN)}>

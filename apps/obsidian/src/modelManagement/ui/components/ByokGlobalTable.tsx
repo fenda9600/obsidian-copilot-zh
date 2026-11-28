@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ProviderVerificationStatus } from "@/modelManagement/ui/components/ProviderVerificationStatus";
 import type { VerificationResult } from "@/modelManagement/types/runtime";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ export const ByokGlobalTable: React.FC<ByokGlobalTableProps> = ({
         )}
         data-testid="byok-table-empty"
       >
-        {emptyMessage ?? "No providers yet — click + Add a provider to start."}
+        {emptyMessage ?? t("No providers yet — click + Add a provider to start.")}
       </div>
     );
   }
@@ -101,25 +102,25 @@ const ProviderCard: React.FC<ProviderCardProps> = ({
           await api.coordinator.removeConfiguredModel(configuredModelId);
         } catch (err) {
           logError("[ByokGlobalTable] removeConfiguredModel failed", err);
-          new Notice("Failed to remove model.");
+          new Notice(t("Failed to remove model."));
         }
       },
-      `Remove ${modelName} from ${provider.displayName}?`,
-      "Remove model",
-      "Remove",
-      "Cancel"
+      t("Remove {model} from {provider}?", { model: modelName, provider: provider.displayName }),
+      t("Remove model"),
+      t("Remove"),
+      t("Cancel")
     );
     modal.open();
   };
 
   const getSubLine = (): string => {
     if (!providerRequiresApiKey(provider)) {
-      return "Local models on your machine";
+      return t("Local models on your machine");
     }
     if (models.length === 0) {
-      return "No models added";
+      return t("No models added");
     }
-    return `${models.length} ${models.length === 1 ? "model" : "models"}`;
+    return models.length === 1 ? t("1 model") : t("{count} models", { count: models.length });
   };
 
   return (
@@ -175,7 +176,7 @@ const ProviderCard: React.FC<ProviderCardProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={(e) => e.stopPropagation()}
-                  aria-label={`More actions for ${provider.displayName}`}
+                  aria-label={t("More actions for {name}", { name: provider.displayName })}
                   className="tw-shrink-0"
                 >
                   <MoreVertical className="tw-size-4" />
@@ -189,7 +190,7 @@ const ProviderCard: React.FC<ProviderCardProps> = ({
                   }}
                 >
                   <Settings2 className="tw-mr-2 tw-size-4" />
-                  Edit key
+                  {t("Edit key")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={(e) => {
@@ -199,7 +200,7 @@ const ProviderCard: React.FC<ProviderCardProps> = ({
                   className="tw-text-error"
                 >
                   <Trash2 className="tw-mr-2 tw-size-4" />
-                  Remove
+                  {t("Remove")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -252,7 +253,7 @@ const ModelRow: React.FC<{ model: ConfiguredModel; onRemove: () => void }> = ({
           e.stopPropagation();
           onRemove();
         }}
-        aria-label={`Remove ${model.info.displayName}`}
+        aria-label={t("Remove {name}", { name: model.info.displayName })}
         tabIndex={0}
       >
         <XIcon className="tw-size-4" />

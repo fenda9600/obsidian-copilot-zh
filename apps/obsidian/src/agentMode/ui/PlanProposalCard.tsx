@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { logWarn } from "@/logger";
 import type { AgentChatBackend } from "@/agentMode/session/AgentChatBackend";
@@ -69,7 +70,7 @@ export const PlanProposalCard: React.FC<PlanProposalCardProps> = ({ plan, app, c
         <div className="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
           <ClipboardList className="tw-size-4 tw-shrink-0 tw-text-accent" />
           <div className="tw-truncate tw-text-sm tw-font-medium">
-            {plan.title || "Plan proposed"}
+            {plan.title || t("Plan proposed")}
           </div>
         </div>
         <DecisionChip decision={plan.decision} />
@@ -82,7 +83,7 @@ export const PlanProposalCard: React.FC<PlanProposalCardProps> = ({ plan, app, c
       <div className="copilot-divider-t tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 tw-px-3 tw-py-2">
         <Button variant="secondary" size="sm" onClick={safeAsyncHandler(handleOpen)}>
           <FileText className="tw-size-4" />
-          Open
+          {t("Open")}
         </Button>
         {isPending ? (
           <>
@@ -93,7 +94,7 @@ export const PlanProposalCard: React.FC<PlanProposalCardProps> = ({ plan, app, c
               onClick={safeAsyncHandler(() => decide("reject"))}
             >
               <XIcon className="tw-size-4" />
-              Reject
+              {t("Reject")}
             </Button>
             <Button
               variant="success"
@@ -102,7 +103,7 @@ export const PlanProposalCard: React.FC<PlanProposalCardProps> = ({ plan, app, c
               onClick={safeAsyncHandler(() => decide("approve"))}
             >
               <Check className="tw-size-4" />
-              Approve
+              {t("Approve")}
             </Button>
           </>
         ) : null}
@@ -112,7 +113,7 @@ export const PlanProposalCard: React.FC<PlanProposalCardProps> = ({ plan, app, c
         <div className="copilot-divider-t tw-flex tw-items-stretch tw-gap-2 tw-px-3 tw-py-2">
           <textarea
             className="tw-min-h-9 tw-flex-1 tw-resize-y tw-rounded tw-border tw-border-solid tw-border-border tw-bg-primary tw-px-2 tw-py-1 tw-text-sm tw-text-normal tw-outline-none focus:tw-border-border-focus"
-            placeholder={FEEDBACK_PLACEHOLDER}
+            placeholder={t(FEEDBACK_PLACEHOLDER)}
             value={feedback}
             disabled={busy}
             onChange={(e) => setFeedback(e.target.value)}
@@ -131,7 +132,7 @@ export const PlanProposalCard: React.FC<PlanProposalCardProps> = ({ plan, app, c
             onClick={() => void handleFeedbackSubmit()}
           >
             <Send className="tw-size-4" />
-            Send
+            {t("Send")}
           </Button>
         </div>
       ) : null}
@@ -148,7 +149,7 @@ const DECISION_CHIP: Record<PlanProposalDecision, { label: string; cls: string }
 
 const DecisionChip: React.FC<{ decision: PlanProposalDecision }> = ({ decision }) => {
   const { label, cls } = DECISION_CHIP[decision];
-  return <span className={`tw-rounded tw-px-2 tw-py-0.5 tw-text-xs ${cls}`}>{label}</span>;
+  return <span className={`tw-rounded tw-px-2 tw-py-0.5 tw-text-xs ${cls}`}>{t(label)}</span>;
 };
 
 const PlanTeaser: React.FC<{ plan: CurrentPlan }> = ({ plan }) => (

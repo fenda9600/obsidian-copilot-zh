@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { CustomAgent, CustomAgentStore } from "@/agents/CustomAgentStore";
 import { useCustomAgentsGate } from "@/agents/customAgentsGate";
 import { useCustomAgents } from "@/agents/ui/useCustomAgents";
@@ -22,7 +23,9 @@ export interface AgentHomeSelection {
 }
 
 export function agentComposerHint(agent: CustomAgent | null): string | undefined {
-  return agent ? `Ask ${agent.name} anything • @ to add context • / for commands` : undefined;
+  return agent
+    ? t("Ask {name} anything • @ to add context • / for commands", { name: agent.name })
+    : undefined;
 }
 
 // Faces read the agent list wherever they show, so a new face alone does not rebuild a new chat and drop the model picked for it.
@@ -64,7 +67,10 @@ export function useAgentHomeSelection(
           .catch((error: unknown) => {
             logError("[CustomAgents] switching the new chat's agent failed", error);
             new Notice(
-              `Couldn't start a chat with ${agent?.name ?? "Copilot"}. ${err2String(error)}`
+              t("Couldn't start a chat with {name}. {error}", {
+                name: agent?.name ?? "Copilot",
+                error: err2String(error),
+              })
             );
             // A picked agent whose chat cannot start here, as on a Codex or OpenCode that refuses custom agents, leaves the new chat on Copilot.
             // https://github.com/Brevilabs/obsidian-copilot-private/issues/588

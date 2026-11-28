@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentSessionManager } from "@/agentMode/session/AgentSessionManager";
 import { ProjectConfig } from "@/aiParams";
 import { EditProjectModal } from "@/projects/ui/EditProjectModal";
@@ -32,7 +33,11 @@ export function revealProjectFolder(app: App, project: ProjectConfig): void {
       return;
     }
   }
-  new Notice(`Can't reveal "${project.name}" — its folder isn't visible in the file explorer.`);
+  new Notice(
+    t("Can't reveal \"{name}\" — its folder isn't visible in the file explorer.", {
+      name: project.name,
+    })
+  );
 }
 
 export function leaveDeletedProject(
@@ -65,7 +70,7 @@ export function projectRowActions({ app, project, onDeleted }: AgentProjectRowAc
       await ProjectFileManager.getInstance(app).setProjectArchived(project.id, true);
     } catch (e) {
       logError("[AgentProjectRowActions] archive project failed", e);
-      new Notice(`Failed to archive project "${project.name}".`);
+      new Notice(t('Failed to archive project "{name}".', { name: project.name }));
     }
   };
 
@@ -78,13 +83,15 @@ export function projectRowActions({ app, project, onDeleted }: AgentProjectRowAc
           onDeleted?.(project.id);
         } catch (e) {
           logError("[AgentProjectRowActions] deleteProject failed", e);
-          new Notice(`Failed to delete project "${project.name}".`);
+          new Notice(t('Failed to delete project "{name}".', { name: project.name }));
         }
       },
-      `Delete project "${project.name}"? This removes its configuration; your notes stay in the vault.`,
-      "Delete project",
-      "Delete",
-      "Cancel"
+      t('Delete project "{name}"? This removes its configuration; your notes stay in the vault.', {
+        name: project.name,
+      }),
+      t("Delete project"),
+      t("Delete"),
+      t("Cancel")
     ).open();
   };
 
@@ -101,8 +108,8 @@ export const AgentProjectRowActions = memo(
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`Reveal ${project.name} in vault`}
-          title="Reveal in vault"
+          aria-label={t("Reveal {name} in vault", { name: project.name })}
+          title={t("Reveal in vault")}
           className="tw-size-5 tw-p-0"
           onClick={(e) => {
             e.stopPropagation();
@@ -114,8 +121,8 @@ export const AgentProjectRowActions = memo(
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`Edit project ${project.name}`}
-          title="Edit project"
+          aria-label={t("Edit project {name}", { name: project.name })}
+          title={t("Edit project")}
           className="tw-size-5 tw-p-0"
           onClick={(e) => {
             e.stopPropagation();
@@ -127,8 +134,8 @@ export const AgentProjectRowActions = memo(
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`Archive project ${project.name}`}
-          title="Archive"
+          aria-label={t("Archive project {name}", { name: project.name })}
+          title={t("Archive")}
           className="tw-size-5 tw-p-0"
           onClick={(e) => {
             e.stopPropagation();
@@ -140,8 +147,8 @@ export const AgentProjectRowActions = memo(
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`Delete project ${project.name}`}
-          title="Delete"
+          aria-label={t("Delete project {name}", { name: project.name })}
+          title={t("Delete")}
           className="tw-size-5 tw-p-0 tw-text-error hover:tw-text-error"
           onClick={(e) => {
             e.stopPropagation();

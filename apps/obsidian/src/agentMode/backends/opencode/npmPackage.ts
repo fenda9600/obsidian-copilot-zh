@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ManagedInstallAbortError } from "@/agentMode/backends/shared/managedInstall";
 import { requireNodeModule } from "@/utils/desktopRuntime";
 import { requestUrl } from "obsidian";
@@ -27,7 +28,9 @@ export async function resolveNpmAsset(
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/560
     if (response.status === 404) continue;
     if (response.status < 200 || response.status >= 300) {
-      throw new Error(`OpenCode npm package lookup failed with status ${response.status}.`);
+      throw new Error(
+        t("OpenCode npm package lookup failed with status {status}.", { status: response.status })
+      );
     }
     const { tarball, integrity } = (response.json as NpmMetadata).dist ?? {};
     if (!tarball || !integrity?.startsWith("sha512-")) {
@@ -35,7 +38,11 @@ export async function resolveNpmAsset(
     }
     return { name: new URL(tarball).pathname.split("/").pop() as string, url: tarball, integrity };
   }
-  throw new Error(`No matching OpenCode npm package found. Tried: ${candidates.join(", ")}.`);
+  throw new Error(
+    t("No matching OpenCode npm package found. Tried: {candidates}.", {
+      candidates: candidates.join(", "),
+    })
+  );
 }
 
 export async function verifyNpmIntegrity(
@@ -52,7 +59,7 @@ export async function verifyNpmIntegrity(
   }
   if (signal?.aborted) throw new ManagedInstallAbortError();
   if (`sha512-${hash.digest("base64")}` !== integrity) {
-    throw new Error("OpenCode npm download integrity mismatch. Retry the installation.");
+    throw new Error(t("OpenCode npm download integrity mismatch. Retry the installation."));
   }
 }
 

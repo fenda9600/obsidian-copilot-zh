@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { cn } from "@/lib/utils";
 import type { Destination } from "@/types/destination";
@@ -16,7 +17,8 @@ interface DestinationIconProps {
 // https://github.com/logancyang/obsidian-copilot/issues/2889
 export function DestinationIcon({ destination, note, className }: DestinationIconProps) {
   const Icon = ICONS[destination.kind];
-  const content = note ? `${destination.label}\n${note}` : destination.label;
+  const label = t(destination.label);
+  const content = note ? `${label}\n${t(note)}` : label;
   return (
     <span
       onClick={(e) => e.stopPropagation()}
@@ -31,7 +33,7 @@ export function DestinationIcon({ destination, note, className }: DestinationIco
       >
         <Icon className="tw-size-3.5" />
       </HelpTooltip>
-      <span className="tw-sr-only">Sends requests to: {content}</span>
+      <span className="tw-sr-only">{t("Sends requests to: {content}", { content })}</span>
     </span>
   );
 }

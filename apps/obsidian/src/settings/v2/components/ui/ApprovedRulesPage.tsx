@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ApprovedRule, ApprovedRuleStore } from "@/agentMode";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/ui/SearchBar";
@@ -30,9 +31,9 @@ interface RowError {
 function describeScope(rule: ApprovedRule): string {
   switch (rule.appliesTo.kind) {
     case "folder":
-      return `Chats in ${rule.appliesTo.path}`;
+      return t("Chats in {path}", { path: rule.appliesTo.path });
     case "file":
-      return `Saved in ${rule.appliesTo.path}`;
+      return t("Saved in {path}", { path: rule.appliesTo.path });
   }
 }
 
@@ -76,7 +77,10 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
     } catch (error) {
       // Keep a failed removal visible so the user can inspect the error and retry.
       // https://github.com/Brevilabs/obsidian-copilot-private/issues/865
-      setRowError({ ruleId: rule.id, message: `Couldn't remove it. ${err2String(error)}` });
+      setRowError({
+        ruleId: rule.id,
+        message: t("Couldn't remove it. {error}", { error: err2String(error) }),
+      });
     } finally {
       setRemoving(false);
     }
@@ -95,7 +99,10 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
     } catch (error) {
       // Keep Undo available after a failed restoration so the user can fix the file and retry.
       // https://github.com/Brevilabs/obsidian-copilot-private/issues/865
-      setRowError({ ruleId: rule.id, message: `Couldn't restore it. ${err2String(error)}` });
+      setRowError({
+        ruleId: rule.id,
+        message: t("Couldn't restore it. {error}", { error: err2String(error) }),
+      });
     } finally {
       setRemoving(false);
     }
@@ -111,25 +118,31 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
 
   return (
     <SettingsSubPageLayout
-      title="Approved rules"
+      title={t("Approved rules")}
       description={
         <>
-          Actions {agentName} may take without asking, saved when you chose an &ldquo;always&rdquo;
-          option. Changes affect other chats using the same saved rules.
+          {t(
+            "Actions {agent} may take without asking, saved when you chose an “always” option. Changes affect other chats using the same saved rules.",
+            { agent: agentName }
+          )}
         </>
       }
       onBack={onBack}
       toolbar={
         <>
           {allRules.length > 0 && (
-            <SearchBar value={query} onChange={setQuery} placeholder="Search approved rules…" />
+            <SearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder={t("Search approved rules…")}
+            />
           )}
         </>
       }
     >
       {state.kind === "loading" && (
         <div className="tw-py-6 tw-text-center tw-text-sm tw-text-muted">
-          Loading approved rules…
+          {t("Loading approved rules…")}
         </div>
       )}
 
@@ -141,7 +154,7 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
           className="tw-my-4 tw-rounded-md tw-border tw-border-solid tw-border-error tw-px-3 tw-py-2.5 tw-text-sm"
         >
           <div className="tw-font-semibold tw-text-error">
-            Couldn&apos;t read {agentName}&apos;s approved rules.
+            {t("Couldn't read {agent}'s approved rules.", { agent: agentName })}
           </div>
           <div className="tw-mt-0.5 tw-break-words tw-text-muted">{state.message}</div>
         </div>
@@ -149,7 +162,7 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
 
       {state.kind === "ready" && allRules.length === 0 && (
         <div className="tw-py-6 tw-text-center tw-text-sm tw-text-muted">
-          {agentName} has no approved rules.
+          {t("{agent} has no approved rules.", { agent: agentName })}
         </div>
       )}
 
@@ -190,7 +203,7 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
                     disabled={removing}
                     onClick={() => void (undo ? handleUndo(rule, undo) : handleRemove(rule))}
                   >
-                    {undo ? "Undo" : "Remove"}
+                    {undo ? t("Undo") : t("Remove")}
                   </Button>
                 </li>
               );
@@ -198,7 +211,7 @@ export const ApprovedRulesPage: React.FC<ApprovedRulesPageProps> = ({
           </ul>
         ) : (
           <div className="tw-py-6 tw-text-center tw-text-sm tw-text-muted">
-            No rules match &ldquo;{query.trim()}&rdquo;.
+            {t("No rules match “{query}”.", { query: query.trim() })}
           </div>
         ))}
     </SettingsSubPageLayout>

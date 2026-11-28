@@ -1,3 +1,4 @@
+import { isUiLanguage, type UiLanguage } from "@/lib/i18n";
 import { CustomModel, ProjectConfig } from "@/aiParams";
 import { BUILTIN_SKILLS } from "@/builtinSkills/builtinSkills";
 import { atom, createStore, useAtomValue } from "jotai";
@@ -59,6 +60,7 @@ export interface CopilotSettings {
   contextTurns: number;
   lastDismissedVersion: string | null;
   lastShownStartupVersion: string | null;
+  uiLanguage: UiLanguage;
   userSystemPrompt: string;
   openAIProxyBaseUrl: string;
   stream: boolean;
@@ -468,6 +470,9 @@ export function sanitizeSettings(settings: CopilotSettings): CopilotSettings {
 
   const sanitizedSettings: CopilotSettings = { ...settingsToSanitize };
   sanitizedSettings.lastShownStartupVersion ??= null;
+  if (!isUiLanguage(sanitizedSettings.uiLanguage)) {
+    sanitizedSettings.uiLanguage = DEFAULT_SETTINGS.uiLanguage;
+  }
   const sanitizedSettingsRecord = sanitizedSettings as unknown as Record<string, unknown>;
   delete sanitizedSettingsRecord.miyoRemoteVaultPath;
   delete sanitizedSettingsRecord.miyoVaultName;

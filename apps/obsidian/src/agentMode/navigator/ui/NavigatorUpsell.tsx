@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ReactModal } from "@/components/modals/ReactModal";
 import {
   EnterLicenseKeyButton,
@@ -28,12 +29,16 @@ export function NavigatorUpsellContent({
 }: NavigatorUpsellContentProps): React.ReactElement {
   return (
     <SupporterPreviewUpsell
-      description="Copilot Navigator keeps all your chats in one sidebar, so long-running work stays easy to find and manage."
-      points={NAVIGATOR_POINTS}
+      description={t(
+        "Copilot Navigator keeps all your chats in one sidebar, so long-running work stays easy to find and manage."
+      )}
+      points={NAVIGATOR_POINTS.map((point) => t(point))}
       media={
         // Width cap keeps the 4:3 animation under 40vh tall so the footer buttons fit short windows: https://github.com/Brevilabs/obsidian-copilot-private/issues/819
         <img
-          alt="The Copilot Navigator sidebar lifts out of the Obsidian workspace, fills with pinned chats, projects and recent chats, then a chat finishes and another gets pinned"
+          alt={t(
+            "The Copilot Navigator sidebar lifts out of the Obsidian workspace, fills with pinned chats, projects and recent chats, then a chat finishes and another gets pinned"
+          )}
           className="tw-mx-auto tw-block tw-h-auto tw-w-full tw-max-w-[calc(40vh*4/3)] tw-rounded-md tw-border tw-border-solid tw-border-border"
           height={900}
           src={NAVIGATOR_HIGHLIGHT_URL}
@@ -48,7 +53,7 @@ export function NavigatorUpsellContent({
 
 export class NavigatorUpsellModal extends ReactModal {
   constructor(app: App) {
-    super(app, "Copilot Navigator is a preview for Supporters");
+    super(app, t("Copilot Navigator is a preview for Supporters"));
   }
 
   protected renderContent(close: () => void): React.ReactElement {
@@ -65,17 +70,18 @@ export function NavigatorBlockedNotice({
 }: NavigatorBlockedNoticeProps): React.ReactElement {
   return (
     <div className="tw-flex tw-h-full tw-flex-col tw-items-center tw-justify-center tw-gap-3 tw-p-4 tw-text-center">
-      <p className="tw-m-0 tw-font-semibold">Your preview access ended</p>
+      <p className="tw-m-0 tw-font-semibold">{t("Your preview access ended")}</p>
       <p className="tw-m-0 tw-text-sm tw-text-muted">
-        Copilot Navigator is a preview for Supporters. Your chats are still under Recent chats in
-        Copilot Chat.
+        {t(
+          "Copilot Navigator is a preview for Supporters. Your chats are still under Recent chats in Copilot Chat."
+        )}
       </p>
       <div className="tw-flex tw-flex-wrap tw-justify-center tw-gap-2">
         <Button onClick={() => navigateToPlusPage("navigator_blocked_view")}>
-          See plans <ExternalLink className="tw-size-4" />
+          {t("See plans")} <ExternalLink className="tw-size-4" />
         </Button>
         <Button variant="secondary" onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>
       </div>
       <EnterLicenseKeyButton />

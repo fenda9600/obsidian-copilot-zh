@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useChatRelevantNotesContext } from "@/agentMode/ui/hooks/useChatRelevantNotesContext";
 import AgentChatMessages from "@/agentMode/ui/AgentChatMessages";
 import { ChatQuotePopover, type ChatQuote } from "@/agentMode/ui/ChatQuotePopover";
@@ -217,13 +218,13 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
     try {
       const result = await manager.saveActiveSession();
       if (result) {
-        new Notice("Chat saved as note.");
+        new Notice(t("Chat saved as note."));
       } else {
-        new Notice("Nothing to save yet.");
+        new Notice(t("Nothing to save yet."));
       }
     } catch (error) {
       logError("[AgentMode] manual save failed", error);
-      new Notice("Failed to save chat as note. Check the Copilot log for details.");
+      new Notice(t("Failed to save chat as note. Check the Copilot log for details."));
     }
   }, [manager]);
 
@@ -237,7 +238,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
         await manager.startNewChatInPlace(oldId, active.backendId);
       } catch (e) {
         logError("[AgentMode] new chat failed", e);
-        new Notice("Failed to start a new chat. Please try again.");
+        new Notice(t("Failed to start a new chat. Please try again."));
       }
     })();
   }, [manager]);
@@ -246,7 +247,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
     (messageId: string) =>
       manager.continueChatFrom(sessionId, messageId).catch((e) => {
         logError("[AgentMode] continue in a new chat failed", e);
-        new Notice("Failed to continue in a new chat. Please try again.");
+        new Notice(t("Failed to continue in a new chat. Please try again."));
       }),
     [manager, sessionId]
   );
@@ -319,7 +320,9 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
       } catch (error) {
         logError("[AgentMode] close chat session failed", error);
         new Notice(
-          `Could not shut down chat: ${error instanceof Error ? error.message : "Try again."}`
+          t("Could not shut down chat: {reason}", {
+            reason: error instanceof Error ? error.message : t("Try again."),
+          })
         );
       }
     },
@@ -359,14 +362,14 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
   const handleExitProject = useCallback(() => {
     manager.exitProject().catch((e) => {
       logError("[AgentMode] exit project failed", e);
-      new Notice("Failed to leave project. Please try again.");
+      new Notice(t("Failed to leave project. Please try again."));
     });
   }, [manager]);
 
   const handleOpenProjectHome = useCallback(() => {
     manager.openProjectLanding(manager.getActiveProjectId()).catch((e) => {
       logError("[AgentMode] open project home failed", e);
-      new Notice("Failed to open project. Please try again.");
+      new Notice(t("Failed to open project. Please try again."));
     });
   }, [manager]);
 
@@ -379,7 +382,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
     (project: ProjectConfig) => {
       manager.enterProject(project.id).catch((e) => {
         logError("[AgentMode] enter project failed", e);
-        new Notice("Failed to open project. Please try again.");
+        new Notice(t("Failed to open project. Please try again."));
       });
     },
     [manager]
@@ -399,7 +402,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
   );
 
   useEffect(() => {
-    if (isOrphanedProject) new Notice("This project no longer exists.");
+    if (isOrphanedProject) new Notice(t("This project no longer exists."));
   }, [isOrphanedProject]);
 
   const modelPickerOverride = useAgentModelPicker(manager);
@@ -541,14 +544,14 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
       }
       startCustomAgentChat(manager, agent).catch((e: unknown) => {
         logError("[AgentMode] new chat from an agent's profile failed", e);
-        new Notice(`Couldn't start a chat with ${agent.name}. Please try again.`);
+        new Notice(t("Couldn't start a chat with {name}. Please try again.", { name: agent.name }));
       });
     },
     [isLanding, leaveProfile, selectedSlug, selectAgent, manager]
   );
   const dropOverlay = isDragActive && (
     <div className="tw-pointer-events-none tw-absolute tw-inset-0 tw-z-modal tw-flex tw-items-center tw-justify-center tw-rounded-md tw-border tw-border-dashed tw-bg-primary tw-opacity-80">
-      <span>Drop files here...</span>
+      <span>{t("Drop files here...")}</span>
     </div>
   );
 
@@ -616,7 +619,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
       {
         id: "chats",
         icon: <MessageSquare className="tw-size-4" />,
-        title: "Recent chats",
+        title: t("Recent chats"),
         renderBody: () => (
           <GlobalRecentChatsSection
             {...recentChats}
@@ -648,7 +651,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
             {
               id: "relevant-notes",
               icon: <FileSearch className="tw-size-4" />,
-              title: "Relevant Notes",
+              title: t("Relevant Notes"),
               renderBody: () => (
                 <RelevantNotesShelfPanel onPopOut={() => void plugin.activateRelevantNotesView()}>
                   <RelevantNotes
@@ -662,7 +665,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
       {
         id: "projects",
         icon: <Folder className="tw-size-4" />,
-        title: "Projects",
+        title: t("Projects"),
         count: activeProjects.length,
         renderBody: () => (
           <ProjectPickerList
@@ -713,13 +716,13 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
       {
         id: "project-files",
         icon: <Files className="tw-size-4" />,
-        title: "Files",
+        title: t("Files"),
         renderBody: () => <ProjectFilesView projectId={activeProjectId} canLink />,
       },
       {
         id: "project-chats",
         icon: <MessageSquare className="tw-size-4" />,
-        title: "Recent chats",
+        title: t("Recent chats"),
         renderBody: () => (
           <GlobalRecentChatsSection
             {...recentChats}
@@ -843,7 +846,7 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
     ) : null;
 
   const showProjectHero = isProjectLanding && !isOrphanedProject;
-  const heroText = showProjectHero ? `Chat in ${projectName}` : greeting;
+  const heroText = showProjectHero ? t("Chat in {project}", { project: projectName }) : greeting;
   const hero = (
     <AgentRoster
       agents={agentHome.agents}
@@ -1032,9 +1035,9 @@ const AgentHomeInternal: React.FC<AgentHomeProps> = ({
                 {!isLanding && activeChatArchived && (
                   <AgentStatusCard
                     layout="row"
-                    message="This chat is archived."
+                    message={t("This chat is archived.")}
                     action={{
-                      label: "Unarchive",
+                      label: t("Unarchive"),
                       onClick: () => safeAsyncHandler(handleSetActiveChatArchived)(false),
                     }}
                   />

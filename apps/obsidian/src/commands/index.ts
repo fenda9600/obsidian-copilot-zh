@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logFileManager } from "@/logFileManager";
 import { FileCache } from "@/cache/fileCache";
 import { clearLegacyCaches } from "@/cache/legacyCaches";
@@ -41,7 +42,7 @@ type PublishFile = (file: TFile) => void;
 function addCommand(plugin: CopilotPlugin, id: CommandId, callback: () => void | Promise<void>) {
   plugin.addCommand({
     id,
-    name: COMMAND_NAMES[id],
+    name: t(COMMAND_NAMES[id]),
     icon: COMMAND_ICONS[id],
     callback: () => {
       const result = callback();
@@ -59,7 +60,7 @@ function addEditorCommand(
 ) {
   plugin.addCommand({
     id,
-    name: COMMAND_NAMES[id],
+    name: t(COMMAND_NAMES[id]),
     icon: COMMAND_ICONS[id],
     editorCallback: (editor) => {
       const result = callback(editor);
@@ -77,7 +78,7 @@ function addCheckCommand(
 ) {
   plugin.addCommand({
     id,
-    name: COMMAND_NAMES[id],
+    name: t(COMMAND_NAMES[id]),
     icon: COMMAND_ICONS[id],
     checkCallback: callback,
   });
@@ -102,7 +103,12 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
     const tokenCount = await plugin.chainOwner
       .getCurrentChainManager()
       .chatModelManager.countTokens(selectedText);
-    new Notice(`Selected text contains ${wordCount} words and ${tokenCount} tokens.`);
+    new Notice(
+      t("Selected text contains {wordCount} words and {tokenCount} tokens.", {
+        wordCount,
+        tokenCount,
+      })
+    );
   });
 
   addCommand(plugin, COMMAND_IDS.COUNT_TOTAL_VAULT_TOKENS, async () => {
@@ -111,10 +117,10 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       const totalTokens = await plugin.chainOwner
         .getCurrentChainManager()
         .chatModelManager.countTokens(allContent);
-      new Notice(`Total tokens in your vault: ${totalTokens}`);
+      new Notice(t("Total tokens in your vault: {totalTokens}", { totalTokens }));
     } catch (error) {
       logError("Error counting tokens: ", error);
-      new Notice("An error occurred while counting tokens.");
+      new Notice(t("An error occurred while counting tokens."));
     }
   });
 
@@ -159,12 +165,12 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
     }
 
     if (isSourceModeOn(plugin.app)) {
-      new Notice("Quick command is not available in source mode.");
+      new Notice(t("Quick command is not available in source mode."));
       return false;
     }
 
     if (!activeView || !activeView.editor) {
-      new Notice("No active editor found.");
+      new Notice(t("No active editor found."));
       return false;
     }
 
@@ -172,7 +178,7 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
     const selectedText = editor.getSelection();
 
     if (!selectedText.trim()) {
-      new Notice("Please select some text first. Selected text is required for quick commands.");
+      new Notice(t("Please select some text first. Selected text is required for quick commands."));
       return false;
     }
 
@@ -193,7 +199,7 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       behaviorConfig: {
         autoExecuteOnOpen: false,
         hideContentAreaOnIdle: true,
-        commandLabel: "Quick Command",
+        commandLabel: t("Quick Command"),
         commandIcon: null,
         showIncludeNoteContext: true,
         firstSubmitTransform: (input, includeNoteContext) =>
@@ -212,7 +218,7 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
     addCommand(plugin, COMMAND_IDS.REFRESH_MIYO_INDEX, async () => {
       const settings = getSettings();
       if (!settings.enableMiyo) {
-        new Notice("Miyo is disconnected. Connect it in Copilot settings, then retry.");
+        new Notice(t("Miyo is disconnected. Connect it in Copilot settings, then retry."));
         return;
       }
       const customUrl = getMiyoCustomUrl(settings);
@@ -220,19 +226,19 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       // concrete recovery action instead of the generic unavailable message.
       // https://github.com/Brevilabs/obsidian-copilot-private/issues/282
       if (!isDesktopRuntime() && !customUrl) {
-        new Notice("A remote Miyo connection is required on mobile.");
+        new Notice(t("A remote Miyo connection is required on mobile."));
         return;
       }
       try {
         await requestMiyoIndexRefresh(plugin.app);
-        new Notice("Miyo vault scan started. Open Miyo to check indexing progress.");
+        new Notice(t("Miyo vault scan started. Open Miyo to check indexing progress."));
       } catch (error) {
         logError("Failed to refresh the Miyo index:", error);
         if (error instanceof MiyoRequestError && error.status === 404) {
-          new Notice("This vault is not registered with Miyo. Register it in Miyo, then retry.");
+          new Notice(t("This vault is not registered with Miyo. Register it in Miyo, then retry."));
           return;
         }
-        new Notice("Miyo is unavailable. Open Miyo, then retry the refresh.");
+        new Notice(t("Miyo is unavailable. Open Miyo, then retry the refresh."));
       }
     });
   }
@@ -246,10 +252,10 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       await FileCache.getInstance<string>().clear(plugin.app.vault);
       await clearLegacyCaches(plugin.app);
 
-      new Notice("All Copilot caches cleared successfully");
+      new Notice(t("All Copilot caches cleared successfully"));
     } catch (error) {
       logError("Error clearing Copilot caches:", error);
-      new Notice("Failed to clear Copilot caches");
+      new Notice(t("Failed to clear Copilot caches"));
     }
   });
 
@@ -259,30 +265,30 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       await logFileManager.openLogFile();
     } catch (error) {
       logError("Error creating Copilot log file:", error);
-      new Notice("Failed to create Copilot log file.");
+      new Notice(t("Failed to create Copilot log file."));
     }
   });
 
   addCommand(plugin, COMMAND_IDS.CLEAR_LOG_FILE, async () => {
     try {
       await logFileManager.clear();
-      new Notice("Copilot log cleared.");
+      new Notice(t("Copilot log cleared."));
     } catch (error) {
       logError("Error clearing Copilot log file:", error);
-      new Notice("Failed to clear Copilot log file.");
+      new Notice(t("Failed to clear Copilot log file."));
     }
   });
 
   addEditorCommand(plugin, COMMAND_IDS.ADD_SELECTION_TO_CHAT_CONTEXT, async (editor: Editor) => {
     const file = plugin.app.workspace.getActiveFile();
     if (!file) {
-      new Notice("No active file");
+      new Notice(t("No active file"));
       return;
     }
 
     const report = editorSelectionReport({ editor, file });
     if (!report?.context) {
-      new Notice("No text selected");
+      new Notice(t("No text selected"));
       return;
     }
 
@@ -293,7 +299,7 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
 
   addCommand(plugin, COMMAND_IDS.ADD_WEB_SELECTION_TO_CHAT_CONTEXT, async () => {
     if (!isDesktopRuntime()) {
-      new Notice("Web selection is only available on desktop");
+      new Notice(t("Web selection is only available on desktop"));
       return;
     }
 
@@ -305,13 +311,13 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       const leaf = service.getActiveLeaf() ?? service.getLastActiveLeaf();
 
       if (!leaf) {
-        new Notice("No active web tab found");
+        new Notice(t("No active web tab found"));
         return;
       }
 
       const selectedMarkdown = await service.getSelectedMarkdown(leaf);
       if (!selectedMarkdown.trim()) {
-        new Notice("No text selected in the web tab");
+        new Notice(t("No text selected in the web tab"));
         return;
       }
 
@@ -331,7 +337,7 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
       await plugin.activateChatViewForContext();
     } catch (error) {
       logError("Error adding web selection to context:", error);
-      new Notice("Failed to get web selection");
+      new Notice(t("Failed to get web selection"));
     }
   });
 
@@ -357,7 +363,7 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
   addCommand(plugin, COMMAND_IDS.DOWNLOAD_YOUTUBE_SCRIPT, async () => {
     const isPaidUser = await checkIsPaidUser(plugin.app, { trigger: "tool_call" });
     if (!isPaidUser) {
-      new Notice("Download YouTube transcript is a Copilot Plus feature");
+      new Notice(t("Download YouTube transcript is a Copilot Plus feature"));
       return;
     }
 
@@ -373,18 +379,18 @@ export function registerCommands(plugin: CopilotPlugin, publish: PublishFile) {
     }
 
     if (isSourceModeOn(plugin.app)) {
-      new Notice("Quick Ask is not available in source mode.");
+      new Notice(t("Quick Ask is not available in source mode."));
       return false;
     }
 
     if (!activeView || !activeView.editor) {
-      new Notice("No active editor found.");
+      new Notice(t("No active editor found."));
       return false;
     }
 
     const view = activeView.editor.cm;
     if (!view) {
-      new Notice("Could not access CodeMirror editor.");
+      new Notice(t("Could not access CodeMirror editor."));
       return false;
     }
 

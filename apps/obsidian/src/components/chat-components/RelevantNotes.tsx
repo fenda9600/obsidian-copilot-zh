@@ -31,6 +31,7 @@ import { sha256 } from "@/utils/hash";
 import { openFileInTab } from "@/utils/openVaultPath";
 import { Platform, TFile } from "obsidian";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import { t } from "@/lib/i18n";
 
 const EMPTY_RELEVANT_NOTES: readonly RelevantNoteEntry[] = Object.freeze([]);
 const IDLE_RELEVANT_NOTES_RESULT = Object.freeze({
@@ -233,7 +234,7 @@ export const RelevantNotes = memo(
     const result = chat.context ? chat.result : noteResult;
     const refresh = chat.context ? chat.refresh : noteRefresh;
     const activeFileName = chat.context
-      ? "Chat context"
+      ? t("Chat context")
       : activeFile?.extension === "md"
         ? activeFile.basename
         : undefined;

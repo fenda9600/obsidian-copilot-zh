@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
@@ -150,24 +151,24 @@ function DetailsPage({
   return (
     <>
       {error && (
-        <Callout tone="error" title="Could not prepare the report">
+        <Callout tone="error" title={t("Could not prepare the report")}>
           {error}
         </Callout>
       )}
 
       <div className="tw-flex tw-flex-col tw-gap-1">
-        <span className="tw-text-sm tw-font-medium">What went wrong?</span>
+        <span className="tw-text-sm tw-font-medium">{t("What went wrong?")}</span>
         <Textarea
           autoFocus
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
-          placeholder="Describe what you were doing and what happened…"
+          placeholder={t("Describe what you were doing and what happened…")}
           className="tw-min-h-24"
         />
       </div>
 
       <div className="tw-flex tw-flex-col tw-gap-2">
-        <span className="tw-text-sm tw-font-medium">Attachments — bundled into one zip</span>
+        <span className="tw-text-sm tw-font-medium">{t("Attachments — bundled into one zip")}</span>
         {sources.map((source) => (
           <label key={source.id} className="tw-flex tw-items-start tw-gap-2 tw-text-sm">
             <Checkbox
@@ -185,18 +186,18 @@ function DetailsPage({
         ))}
       </div>
 
-      <Callout tone="warning" title="Before you upload">
-        Copilot redacts common sensitive data from diagnostic text on your device before upload.
-        Review it before sending; screenshots are not automatically redacted. Reports are private
-        and deleted after 60 days.
+      <Callout tone="warning" title={t("Before you upload")}>
+        {t(
+          "Copilot redacts common sensitive data from diagnostic text on your device before upload. Review it before sending; screenshots are not automatically redacted. Reports are private and deleted after 60 days."
+        )}
       </Callout>
 
       <div className="tw-flex tw-justify-end tw-gap-2">
         <Button variant="secondary" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="default" onClick={onSubmit}>
-          Prepare report
+          {t("Prepare report")}
         </Button>
       </div>
     </>
@@ -278,7 +279,7 @@ function ReviewPage({
   return (
     <>
       <div className="tw-flex tw-flex-col tw-gap-2">
-        <span className="tw-text-sm tw-font-medium">Report contents</span>
+        <span className="tw-text-sm tw-font-medium">{t("Report contents")}</span>
         {report ? (
           <ul className="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-1 tw-p-0 tw-text-sm">
             {report.attachments.map((attachment) => (
@@ -300,16 +301,21 @@ function ReviewPage({
           </ul>
         ) : (
           <span role="status" className="tw-text-sm tw-text-muted">
-            Preparing report…
+            {t("Preparing report…")}
           </span>
         )}
       </div>
 
       {failure !== null && (
-        <Callout tone="error" title="Could not upload the report">
-          {failure} The zip is still on your machine; retrying sends the same report and stores it
-          at most once. Or use <span className="tw-font-medium">Open issue anyway</span> — that
-          issue carries no report ID, so you would have to attach the zip to it yourself.
+        <Callout tone="error" title={t("Could not upload the report")}>
+          {failure}{" "}
+          {t(
+            "The zip is still on your machine; retrying sends the same report and stores it at most once. Or use"
+          )}{" "}
+          <span className="tw-font-medium">{t("Open issue anyway")}</span>{" "}
+          {t(
+            "— that issue carries no report ID, so you would have to attach the zip to it yourself."
+          )}
         </Callout>
       )}
 
@@ -319,26 +325,26 @@ function ReviewPage({
           role="status"
         >
           <Loader2 className="tw-size-4 tw-animate-spin" aria-hidden="true" />
-          Uploading — this can&apos;t be canceled…
+          {t("Uploading — this can't be canceled…")}
         </span>
       ) : (
         <div className="tw-flex tw-flex-wrap tw-justify-end tw-gap-2">
           <Button variant="secondary" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             variant="secondary"
             disabled={report === null}
             onClick={() => report && revealFile(report.zipPath)}
           >
-            Show zip
+            {t("Show zip")}
           </Button>
           {failure !== null && (
             <Button
               variant="secondary"
               onClick={() => report && openIssuePage(report.manualIssueUrl)}
             >
-              Open issue anyway
+              {t("Open issue anyway")}
             </Button>
           )}
           <Button
@@ -346,7 +352,7 @@ function ReviewPage({
             disabled={report === null}
             onClick={() => report && void runUpload(report)}
           >
-            {failure !== null ? "Retry upload" : "Upload & open issue"}
+            {failure !== null ? t("Retry upload") : t("Upload & open issue")}
           </Button>
         </div>
       )}

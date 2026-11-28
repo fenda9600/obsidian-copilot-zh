@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ProjectConfig } from "@/aiParams";
 import { logError, logInfo, logWarn } from "@/logger";
 import { COPILOT_PROJECT_ID, PROJECTS_UNSUPPORTED_FOLDER_NAME } from "@/projects/constants";
@@ -345,10 +346,13 @@ async function migrateProjectsFromSettingsToVault(app: App): Promise<StartupMigr
     );
     return {
       id: "projects",
-      title: "Projects",
+      title: t("Projects"),
       status: "success",
-      summary: `All ${successCount} project${successCount === 1 ? " was" : "s were"} migrated to note files.`,
-      details: [`Stored in ${projectsFolder}.`],
+      summary:
+        successCount === 1
+          ? t("All 1 project was migrated to note files.")
+          : t("All {count} projects were migrated to note files.", { count: successCount }),
+      details: [t("Stored in {folder}.", { folder: projectsFolder })],
     };
   } else if (successCount > 0) {
     logWarn(
@@ -356,22 +360,28 @@ async function migrateProjectsFromSettingsToVault(app: App): Promise<StartupMigr
     );
     return {
       id: "projects",
-      title: "Projects",
+      title: t("Projects"),
       status: "action-required",
-      summary: `${successCount} project${successCount === 1 ? " was" : "s were"} migrated; ${failedCount} could not be migrated.`,
+      summary:
+        successCount === 1
+          ? t("1 project was migrated; {failed} could not be migrated.", { failed: failedCount })
+          : t("{count} projects were migrated; {failed} could not be migrated.", {
+              count: successCount,
+              failed: failedCount,
+            }),
       details: [
-        `Migrated projects are in ${projectsFolder}.`,
-        `Recover the remaining projects from ${unsupportedFolder}.`,
+        t("Migrated projects are in {folder}.", { folder: projectsFolder }),
+        t("Recover the remaining projects from {folder}.", { folder: unsupportedFolder }),
       ],
     };
   } else {
     logWarn("[Projects] Migration failed: no projects were migrated");
     return {
       id: "projects",
-      title: "Projects",
+      title: t("Projects"),
       status: "error",
-      summary: "No projects could be migrated, but recovery copies were created.",
-      details: [`Recover the projects from ${unsupportedFolder}.`],
+      summary: t("No projects could be migrated, but recovery copies were created."),
+      details: [t("Recover the projects from {folder}.", { folder: unsupportedFolder })],
     };
   }
 }

@@ -14,6 +14,7 @@ import type { QuickAskPanelProps } from "./types";
 import type { ReplaceInvalidReason } from "@/editor/replaceGuard";
 import { Button } from "@/components/ui/button";
 import { safeAsyncHandler } from "@/utils/safeAsyncHandler";
+import { t } from "@/lib/i18n";
 
 export function QuickAskPanel({
   host,
@@ -89,7 +90,7 @@ export function QuickAskPanel({
     if (!inputText.trim() || isStreaming) return;
     // Keep the draft until a model is selected. https://github.com/Brevilabs/obsidian-copilot-private/issues/616
     if (!hasModel) {
-      new Notice("Select a model to continue.");
+      new Notice(t("Select a model to continue."));
       return;
     }
     const text = inputText;
@@ -148,9 +149,9 @@ export function QuickAskPanel({
         const cleaned = cleanMessageForCopy(message.content);
         try {
           await navigator.clipboard.writeText(cleaned);
-          new Notice("Copied to clipboard");
+          new Notice(t("Copied to clipboard"));
         } catch {
-          new Notice("Failed to copy to clipboard");
+          new Notice(t("Failed to copy to clipboard"));
         }
       }
     },
@@ -174,10 +175,10 @@ export function QuickAskPanel({
         });
         view.focus();
 
-        new Notice("Inserted");
+        new Notice(t("Inserted"));
         onClose();
       } catch {
-        new Notice("Failed to insert. Editor may have changed.");
+        new Notice(t("Failed to insert. Editor may have changed."));
       }
     },
     [messages, view, onClose]
@@ -192,11 +193,11 @@ export function QuickAskPanel({
       const result = replaceGuard.replace(cleaned);
 
       if (!result.ok) {
-        new Notice(result.message ?? "Cannot replace.");
+        new Notice(result.message ?? t("Cannot replace."));
         return;
       }
 
-      new Notice("Replaced");
+      new Notice(t("Replaced"));
       onClose();
     },
     [messages, replaceGuard, onClose]
@@ -243,7 +244,7 @@ export function QuickAskPanel({
           className="tw-absolute tw-right-2 tw-top-1 tw-rounded tw-p-1 tw-text-normal"
           variant="ghost2"
           onClick={onClose}
-          title="Close"
+          title={t("Close")}
         >
           <X className="tw-size-4" />
         </Button>
@@ -283,7 +284,7 @@ export function QuickAskPanel({
           onChange={setInputText}
           onSubmit={safeAsyncHandler(handleSubmit)}
           sendShortcut={settings.defaultSendShortcut}
-          placeholder={isStreaming ? "Generating..." : "Ask a question... "}
+          placeholder={isStreaming ? t("Generating...") : `${t("Ask a question...")} `}
           currentActiveFile={currentActiveFile}
         />
       </div>

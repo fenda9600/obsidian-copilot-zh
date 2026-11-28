@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { App, FuzzyMatch, TFile } from "obsidian";
 import { BaseNoteModal } from "@/components/modals/BaseNoteModal";
 
@@ -23,7 +24,7 @@ export class ProjectFileSelectModal extends BaseNoteModal<TFile> {
     this.availableNotes = this.getOrderedProjectFiles(excludeFilePaths);
     this.titleOnly = titleOnly;
     // @ts-ignore
-    this.setTitle("Select file");
+    this.setTitle(t("Select file"));
   }
 
   protected getOrderedProjectFiles(excludeFilePaths: string[] = []): TFile[] {
@@ -92,7 +93,7 @@ export class ProjectFileSelectModal extends BaseNoteModal<TFile> {
   protected formatNoteTitle(basename: string, isActive: boolean, extension?: string): string {
     let title = basename;
     if (isActive) {
-      title += " (current)";
+      title += t(" (current)");
     }
     if (extension) {
       title += ` (${extension.toUpperCase()})`;

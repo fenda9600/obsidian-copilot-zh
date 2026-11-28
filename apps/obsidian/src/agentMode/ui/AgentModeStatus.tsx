@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentStatusCard } from "@/agentMode/ui/AgentStatusCard";
 import { useBackendAuthState } from "@/agentMode/session/useBackendAuthState";
 import {
@@ -45,14 +46,16 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
   const handleUpgrade = React.useCallback(() => {
     const action = descriptor.managedInstall;
     if (!action || managedInstall.kind === "running") return;
-    new Notice(`Updating ${descriptor.displayName}…`);
+    new Notice(t("Updating {name}…", { name: descriptor.displayName }));
     action
       .run(plugin.app, plugin.manifest)
-      .then(() => new Notice(`${descriptor.displayName} updated.`))
+      .then(() => new Notice(t("{name} updated.", { name: descriptor.displayName })))
       .catch((e) => {
         logError("[AgentMode] upgrade failed", e);
         new Notice(
-          `Failed to update ${descriptor.displayName}. Check the Copilot log for details.`
+          t("Failed to update {name}. Check the Copilot log for details.", {
+            name: descriptor.displayName,
+          })
         );
       });
   }, [descriptor, plugin, managedInstall.kind]);
@@ -60,14 +63,19 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
   if (installState.kind === "absent") {
     return (
       <AgentStatusCard
-        message={`${descriptor.displayName} not installed`}
-        action={{ label: `Install ${descriptor.displayName}`, onClick: onInstallClick }}
+        message={t("{name} not installed", { name: descriptor.displayName })}
+        action={{
+          label: t("Install {name}", { name: descriptor.displayName }),
+          onClick: onInstallClick,
+        }}
       />
     );
   }
 
   if (installState.kind === "checking") {
-    return <AgentStatusCard message={`Checking ${descriptor.displayName} version…`} />;
+    return (
+      <AgentStatusCard message={t("Checking {name} version…", { name: descriptor.displayName })} />
+    );
   }
 
   if (installState.kind === "incompatible") {
@@ -81,10 +89,10 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
         // https://github.com/Brevilabs/obsidian-copilot-private/issues/410
         summary={
           upgrading
-            ? `Updating ${descriptor.displayName}…`
+            ? t("Updating {name}…", { name: descriptor.displayName })
             : failed
-              ? `${descriptor.displayName} update failed`
-              : `${descriptor.displayName} update required`
+              ? t("{name} update failed", { name: descriptor.displayName })
+              : t("{name} update required", { name: descriptor.displayName })
         }
         message={
           upgrading ? managedInstall.label : failed ? managedInstall.message : installState.message
@@ -92,11 +100,11 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
         action={{
           label: canUpgrade
             ? upgrading
-              ? "Updating…"
+              ? t("Updating…")
               : failed
-                ? "Retry"
-                : "Update"
-            : `Configure ${descriptor.displayName}`,
+                ? t("Retry")
+                : t("Update")
+            : t("Configure {name}", { name: descriptor.displayName }),
           disabled: canUpgrade && upgrading,
           onClick: canUpgrade
             ? handleUpgrade
@@ -110,10 +118,10 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
     return (
       <AgentStatusCard
         tone="error"
-        summary={`${descriptor.displayName} setup error`}
+        summary={t("{name} setup error", { name: descriptor.displayName })}
         message={installState.message}
         action={{
-          label: `Configure ${descriptor.displayName}`,
+          label: t("Configure {name}", { name: descriptor.displayName }),
           onClick: () => descriptor.openInstallUI(plugin.app, plugin.manifest),
         }}
       />
@@ -125,15 +133,15 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
       <AgentStatusCard
         message={
           auth.signingIn
-            ? `Signing in to ${descriptor.displayName}…`
-            : `${descriptor.displayName} not signed in`
+            ? t("Signing in to {name}…", { name: descriptor.displayName })
+            : t("{name} not signed in", { name: descriptor.displayName })
         }
         action={
           auth.signingIn
             ? auth.url
-              ? { label: "Open sign-in page", href: auth.url }
+              ? { label: t("Open sign-in page"), href: auth.url }
               : undefined
-            : { label: "Sign in", onClick: auth.signIn }
+            : { label: t("Sign in"), onClick: auth.signIn }
         }
       />
     );
@@ -154,9 +162,9 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
     return (
       <AgentStatusCard
         layout="row"
-        message={`${descriptor.displayName} settings changed`}
+        message={t("{name} settings changed", { name: descriptor.displayName })}
         action={{
-          label: reloading ? "Reloading…" : "Reload",
+          label: reloading ? t("Reloading…") : t("Reload"),
           disabled: reloading,
           onClick: handleReload,
         }}
@@ -179,9 +187,9 @@ export const AgentModeStatus: React.FC<Props> = ({ manager, plugin, onInstallCli
   return (
     <AgentStatusCard
       tone="error"
-      summary={`${descriptor.displayName} ran into a problem`}
+      summary={t("{name} ran into a problem", { name: descriptor.displayName })}
       message={bootError}
-      action={{ label: "Retry", onClick: handleRetry }}
+      action={{ label: t("Retry"), onClick: handleRetry }}
     />
   );
 };

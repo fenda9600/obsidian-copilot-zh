@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { assertBinaryCompatible } from "./binaryCompatibility";
 import {
   InstallProgressReporter,
@@ -65,14 +66,14 @@ export abstract class ManagedBinaryManager<
     if (state.kind === "installing") {
       return {
         kind: "running",
-        label: state.progress?.label ?? "Starting…",
+        label: state.progress?.label ?? t("Starting…"),
         percent: state.progress?.percent ?? 0,
       };
     }
     // Path validation holds the same lock; other windows must not start a competing update.
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/368
     if (state.kind === "busy" || state.kind === "detecting")
-      return { kind: "running", label: "Configuring…" };
+      return { kind: "running", label: t("Configuring…") };
     if (state.kind === "error" && state.operation === "install")
       return { kind: "error", message: state.message };
     return IDLE_ACTION_STATE;
@@ -197,12 +198,15 @@ export abstract class ManagedBinaryManager<
           this.automaticSelection = null;
         }
       });
-      if (attempted) notify(`${this.displayName} updated to ${pin}.`);
+      if (attempted)
+        notify(t("{name} updated to {version}.", { name: t(this.displayName), version: pin }));
     } catch (error) {
       if (!attempted) return;
       logWarn(`[AgentMode] Automatic ${this.displayName} update failed: ${error}`);
       notify(
-        `${this.displayName} could not update. Your runtime selection was kept; retry from Configure.`
+        t("{name} could not update. Your runtime selection was kept; retry from Configure.", {
+          name: t(this.displayName),
+        })
       );
     } finally {
       this.automaticSelection = null;
@@ -298,7 +302,10 @@ export abstract class ManagedBinaryManager<
       await this.removeManagedDownloads();
     } catch (error) {
       throw new Error(
-        `Your own binary is now in use, but Copilot could not remove its managed downloads: ${error instanceof Error ? error.message : String(error)}`
+        t(
+          "Your own binary is now in use, but Copilot could not remove its managed downloads: {message}",
+          { message: error instanceof Error ? error.message : String(error) }
+        )
       );
     }
   }

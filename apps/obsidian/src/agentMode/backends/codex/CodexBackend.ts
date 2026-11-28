@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { assertBinaryCompatible } from "@/agentMode/backends/shared/binaryCompatibility";
 import type { App } from "obsidian";
 import { getSettings } from "@/settings/model";
@@ -51,7 +52,7 @@ export class CodexBackend implements AcpBackend {
     const settings = getSettings();
     const descriptor = buildSimpleSpawnDescriptor(
       settings.agentMode?.backends?.codex?.binaryPath,
-      "Codex isn't set up. Install or detect it in Settings → Copilot → Basic → Agents.",
+      t("Codex isn't set up. Install or detect it in Settings → Copilot → Basic → Agents."),
       sanitizeBuiltinSkillEnvOverrides(settings.agentMode?.backends?.codex?.envOverrides),
       {
         ...pythonUtf8Env(),

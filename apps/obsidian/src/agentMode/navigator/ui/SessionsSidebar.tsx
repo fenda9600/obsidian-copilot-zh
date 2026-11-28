@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentSessionManager } from "@/agentMode/session/AgentSessionManager";
 import type { RecentChatActions } from "@/agentMode/ui/RecentChatMenu";
 import { useAgentChatIcon } from "@/agents/ui/useAgentRecentChats";
@@ -104,7 +105,7 @@ export const SessionsSidebar: React.FC<SessionsSidebarProps> = ({
       await plugin.activateAgentView();
     } catch (e) {
       logError("[AgentMode] sidebar new chat failed", e);
-      new Notice("Failed to start a new chat. Please try again.");
+      new Notice(t("Failed to start a new chat. Please try again."));
     }
   }, [manager, plugin]);
 
@@ -115,7 +116,7 @@ export const SessionsSidebar: React.FC<SessionsSidebarProps> = ({
         await plugin.activateAgentView();
       } catch (e) {
         logError("[AgentMode] sidebar open project failed", e);
-        new Notice("Failed to open project. Please try again.");
+        new Notice(t("Failed to open project. Please try again."));
       }
     },
     [manager, plugin]
@@ -136,7 +137,9 @@ export const SessionsSidebar: React.FC<SessionsSidebarProps> = ({
       } catch (error) {
         logError("[AgentMode] close chat session failed", error);
         new Notice(
-          `Could not shut down chat: ${error instanceof Error ? error.message : "Try again."}`
+          t("Could not shut down chat: {message}", {
+            message: error instanceof Error ? error.message : t("Try again."),
+          })
         );
       }
     },

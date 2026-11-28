@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { requestUrl, type App } from "obsidian";
 import type { ApprovedRuleStore } from "@/agentMode/session/types";
 import { assertBinaryCompatible } from "@/agentMode/backends/shared/binaryCompatibility";
@@ -34,7 +35,13 @@ function firstStdoutLine(server: ChildProcess): Promise<string> {
     });
     server.once("error", reject);
     server.once("exit", (code: number | null) =>
-      reject(new Error(`OpenCode's server stopped before it was ready (exit code ${code}).`))
+      reject(
+        new Error(
+          t("OpenCode's server stopped before it was ready (exit code {code}).", {
+            code: String(code),
+          })
+        )
+      )
     );
   });
 }
@@ -57,7 +64,7 @@ async function withOpencodeServer<T>(app: App, work: (callApi: CallApi) => Promi
   const install = computeInstallState(opencode);
   // Missing or pre-API OpenCode must read as "can't read", never as an empty list.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/867
-  if (install.kind === "absent") throw new Error("OpenCode isn't installed.");
+  if (install.kind === "absent") throw new Error(t("OpenCode isn't installed."));
   assertBinaryCompatible(install, OPENCODE_MIN_VERSION, "OpenCode");
 
   const { spawn } = requireNodeModule<typeof import("node:child_process")>("child_process");
@@ -106,7 +113,11 @@ async function withOpencodeServer<T>(app: App, work: (callApi: CallApi) => Promi
         deadline = window.setTimeout(
           () =>
             reject(
-              new Error(`OpenCode didn't answer within ${SERVER_DEADLINE_MS / 1000} seconds.`)
+              new Error(
+                t("OpenCode didn't answer within {seconds} seconds.", {
+                  seconds: SERVER_DEADLINE_MS / 1000,
+                })
+              )
             ),
           SERVER_DEADLINE_MS
         );

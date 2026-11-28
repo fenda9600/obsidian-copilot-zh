@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AI_SENDER } from "@/constants";
 import { logError, logWarn } from "@/logger";
 import type { AgentMessageStore } from "@/agentMode/session/AgentMessageStore";
@@ -184,7 +185,7 @@ export class TurnTracker {
         // A message the agent refused goes back to the composer, and the user is told why it came back. https://github.com/Brevilabs/obsidian-copilot-private/issues/747
         if (this.isQueued(prompt.id)) {
           this.withdrawPrompts([prompt.id]);
-          new Notice("Failed to send message. Please try again.");
+          new Notice(t("Failed to send message. Please try again."));
         }
         throw err;
       } finally {

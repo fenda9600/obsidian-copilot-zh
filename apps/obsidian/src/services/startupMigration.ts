@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 export type StartupMigrationStatus = "success" | "action-required" | "error";
 
 export interface StartupMigrationItem {
@@ -38,12 +39,12 @@ const STATUS_LABELS: Record<StartupMigrationStatus, string> = {
 export function formatStartupMigrationSummary(items: readonly StartupMigrationItem[]): string {
   const sections = items.map((item) =>
     [
-      `${item.title} — ${STATUS_LABELS[item.status]}`,
+      `${t(item.title)} — ${t(STATUS_LABELS[item.status])}`,
       item.summary,
       ...(item.details ?? []).map((detail) => `• ${detail}`),
     ].join("\n")
   );
-  return ["Copilot finished updating this vault.", ...sections].join("\n\n");
+  return [t("Copilot finished updating this vault."), ...sections].join("\n\n");
 }
 
 export function shouldClearCredentialRecovery(

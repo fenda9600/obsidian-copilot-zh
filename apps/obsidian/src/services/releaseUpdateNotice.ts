@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { buttonVariants } from "@/components/ui/button";
 import { ReleaseNotesModal } from "@/components/release-update/ReleaseNotesDialog";
 import { requestLatestRelease } from "@/hooks/useLatestVersion";
@@ -25,9 +26,11 @@ export function startReleaseUpdateCheck(
         return;
       const fragment = app.workspace.containerEl.doc.win.createFragment();
       const content = fragment.createDiv({ cls: "copilot-release-notice" });
-      content.createDiv({ text: `Copilot ${release.version} is available` });
+      content.createDiv({
+        text: t("Copilot {version} is available", { version: release.version }),
+      });
       const button = content.createEl("button", {
-        text: "View release notes",
+        text: t("View release notes"),
         cls: cn(
           buttonVariants({ variant: "secondary", size: "sm" }),
           "tw-max-w-full tw-whitespace-normal"

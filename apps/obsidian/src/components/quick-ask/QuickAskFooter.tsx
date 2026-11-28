@@ -4,6 +4,7 @@ import { ModelSelector, type ModelSelectorEntry } from "@/components/ui/ModelSel
 import { Checkbox } from "@/components/ui/checkbox";
 import { HelpTooltip } from "@/components/ui/help-tooltip";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 export interface QuickAskFooterProps {
   models: ModelSelectorEntry[];
@@ -54,9 +55,9 @@ export function QuickAskFooter({
             htmlFor="quickAskIncludeContext"
             className="tw-cursor-pointer tw-text-xs tw-text-muted"
           >
-            Note
+            {t("Note")}
           </label>
-          <HelpTooltip content="Include the active note's content as context" side="top" />
+          <HelpTooltip content={t("Include the active note's content as context")} side="top" />
         </div>
       </div>
 
@@ -67,14 +68,14 @@ export function QuickAskFooter({
             size="icon"
             className="hover:tw-bg-modifier-hover"
             onClick={onClear}
-            title="Clear conversation"
+            title={t("Clear conversation")}
           >
             <MessageSquareX className="tw-size-4" />
           </Button>
         )}
 
         {isStreaming ? (
-          <Button variant="destructive" size="icon" onClick={onStop} title="Stop generating">
+          <Button variant="destructive" size="icon" onClick={onStop} title={t("Stop generating")}>
             <Square className="tw-size-4" />
           </Button>
         ) : (
@@ -83,7 +84,7 @@ export function QuickAskFooter({
             size="icon"
             onClick={onSubmit}
             disabled={!canSubmit}
-            title="Send message"
+            title={t("Send message")}
           >
             <Send className="tw-size-4" />
           </Button>

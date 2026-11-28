@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { NEUTRAL_FACE_SRC } from "@/agents/customAgentFiles";
 import { loadPresetFaces } from "@/agents/presetFaces";
 import { AgentFace } from "@/agents/ui/AgentFace";
@@ -84,18 +85,18 @@ export function FirstAgentBannerView({
       </div>
       <div className="tw-min-w-0 tw-flex-1">
         <div className="tw-text-ui-small tw-font-semibold tw-text-normal">
-          Give each job its own teammate
+          {t("Give each job its own teammate")}
         </div>
         <div className="tw-mb-2.5 tw-mt-1 tw-text-ui-smaller tw-text-muted">
-          A teammate has its own instructions and remembers the rules you give it.
+          {t("A teammate has its own instructions and remembers the rules you give it.")}
         </div>
         <Button size="sm" onClick={onCreate}>
-          Create your first teammate
+          {t("Create your first teammate")}
         </Button>
       </div>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={t("Dismiss")}
         onClick={onDismiss}
         className="clickable-icon tw-absolute tw-right-1.5 tw-top-1.5 tw-size-6 tw-p-1"
       >

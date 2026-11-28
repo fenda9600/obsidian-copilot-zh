@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React, { useId } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export const ExcalidrawToolCard: React.FC<ExcalidrawToolCardProps> = ({
               : "tw-text-normal"
           )}
         >
-          {LABELS[action][state]}
+          {t(LABELS[action][state])}
         </span>
         {path && state === "completed" ? (
           <Button
@@ -79,12 +80,14 @@ export const ExcalidrawToolCard: React.FC<ExcalidrawToolCardProps> = ({
         ) : null}
         <span className="tw-flex-1" />
         {failed > 0 ? (
-          <span className="tw-shrink-0 tw-text-xs tw-text-muted">{failed} failed</span>
+          <span className="tw-shrink-0 tw-text-xs tw-text-muted">
+            {t("{count} failed", { count: failed })}
+          </span>
         ) : null}
         <Button
           variant="ghost2"
           size="fit"
-          aria-label={open ? "Hide Excalidraw steps" : "Show Excalidraw steps"}
+          aria-label={open ? t("Hide Excalidraw steps") : t("Show Excalidraw steps")}
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={onToggle}

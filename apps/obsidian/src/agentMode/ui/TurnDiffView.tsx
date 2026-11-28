@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { buildTurnFileChange } from "@/agentMode/session/turnFileChanges";
 import type { TurnFileChange } from "@/agentMode/session/types";
 import {
@@ -46,7 +47,7 @@ export function registerTurnDiffCommands(plugin: Plugin): void {
   for (const [id, direction] of steps) {
     plugin.addCommand({
       id,
-      name: COMMAND_NAMES[id],
+      name: t(COMMAND_NAMES[id]),
       repeatable: true,
       checkCallback: (checking) =>
         plugin.app.workspace.getActiveViewOfType(TurnDiffView)?.stepChange(direction, checking) ??
@@ -107,7 +108,7 @@ export class TurnDiffView extends ItemView {
   }
 
   getDisplayText(): string {
-    return this.state ? basename(this.state.path) : "File diff";
+    return this.state ? basename(this.state.path) : t("File diff");
   }
 
   stepChange(direction: ChangeStep, checking: boolean): boolean {
@@ -156,7 +157,7 @@ export class TurnDiffView extends ItemView {
   private readonly revoke = (state: TurnDiffViewState, run: DiffRun): Promise<void> =>
     this.rewrite(
       state,
-      "This text changed in the note after the turn, so it was not revoked.",
+      t("This text changed in the note after the turn, so it was not revoked."),
       async () => {
         const file = this.app.vault.getAbstractFileByPath(state.path);
         const { before, after } = state;
@@ -172,7 +173,7 @@ export class TurnDiffView extends ItemView {
     );
 
   private readonly revokeAll = (state: TurnDiffViewState): Promise<void> =>
-    this.rewrite(state, "This note changed after the turn, so it was not revoked.", () =>
+    this.rewrite(state, t("This note changed after the turn, so it was not revoked."), () =>
       restoreBefore(this.app, state)
     );
 

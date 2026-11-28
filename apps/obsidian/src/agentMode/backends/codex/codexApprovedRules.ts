@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ApprovedRule, ApprovedRuleStore } from "@/agentMode/session/types";
 import { sanitizeBuiltinSkillEnvOverrides } from "@/agentMode/backends/shared/builtinSkillEnv";
 import { getSettings } from "@/settings/model";
@@ -66,7 +67,7 @@ function describeGrant(line: string): string | null {
   const host = parseJson(network[1]);
   const protocol = parseJson(network[2]);
   return typeof host === "string" && typeof protocol === "string"
-    ? `Network access to ${host} (${protocol})`
+    ? t("Network access to {host} ({protocol})", { host, protocol })
     : null;
 }
 
@@ -85,7 +86,10 @@ async function checkRules(codex: CodexAcpInvocation, text: string, file: string)
           error
             ? reject(
                 new Error(
-                  `Codex couldn't validate the changed rules, so the file was left as it was. ${String(stderr).trim().replaceAll(copy, file) || error.message}`
+                  t(
+                    "Codex couldn't validate the changed rules, so the file was left as it was. {detail}",
+                    { detail: String(stderr).trim().replaceAll(copy, file) || error.message }
+                  )
                 )
               )
             : resolve()
@@ -120,12 +124,14 @@ async function writeRuleMarkers(
       const bytes = new Uint8Array(Buffer.byteLength(expected));
       const { bytesRead } = await handle.read(bytes, 0, bytes.length, position);
       if (bytesRead !== bytes.length || Buffer.from(bytes).toString() !== expected) {
-        throw new Error("The rules file changed. Reload approved rules before changing this rule.");
+        throw new Error(
+          t("The rules file changed. Reload approved rules before changing this rule.")
+        );
       }
     }
     for (const position of offsets) {
       const { bytesWritten } = await handle.write(new Uint8Array([marker]), 0, 1, position);
-      if (bytesWritten !== 1) throw new Error("Codex's rule marker could not be written.");
+      if (bytesWritten !== 1) throw new Error(t("Codex's rule marker could not be written."));
     }
     await handle.sync();
   } finally {
@@ -154,7 +160,7 @@ export const codexApprovedRules: ApprovedRuleStore = {
     const file = (rule.appliesTo as { path: string }).path;
     const codex = await codexCliInvocation(
       getSettings(),
-      "Install Codex before removing its approved rules."
+      t("Install Codex before removing its approved rules.")
     );
     const before = await fs().readFile(file, "utf8");
     const positions = ruleOffsets(before, rule.id);
@@ -177,7 +183,9 @@ export const codexApprovedRules: ApprovedRuleStore = {
             restored.subarray(position, position + Buffer.byteLength(disabled)).toString() !==
             disabled
           ) {
-            throw new Error("The removed rule changed. Reload approved rules before restoring it.");
+            throw new Error(
+              t("The removed rule changed. Reload approved rules before restoring it.")
+            );
           }
           restored[position] = rule.id.charCodeAt(0);
         }

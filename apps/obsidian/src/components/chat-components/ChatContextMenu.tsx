@@ -18,6 +18,7 @@ import { openFileInTab } from "@/utils/openVaultPath";
 import { mergeWebTabContexts } from "@/utils/urlNormalization";
 import { AtMentionTypeahead } from "./AtMentionTypeahead";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { t } from "@/lib/i18n";
 
 const EMPTY_SELECTED_TEXT_CONTEXTS: SelectedTextContext[] = [];
 
@@ -123,7 +124,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
               >
                 <span className="tw-text-base tw-font-medium tw-leading-none">@</span>
                 {!hasContext && (
-                  <span className="tw-pr-1 tw-text-sm tw-leading-4">Add context</span>
+                  <span className="tw-pr-1 tw-text-sm tw-leading-4">{t("Add context")}</span>
                 )}
               </Button>
             </PopoverTrigger>

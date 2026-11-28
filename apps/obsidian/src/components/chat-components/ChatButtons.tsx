@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Menu, Platform } from "obsidian";
 import React from "react";
+import { t } from "@/lib/i18n";
 
 interface ChatButtonsProps {
   message: ChatMessage;
@@ -54,14 +55,14 @@ export const ChatButtons: React.FC<ChatButtonsProps> = ({
   const isUserMessage = message.sender === USER_SENDER;
   const copyText = cleanMessageForCopy(text);
   const copyAction: MessageAction = {
-    label: "Copy",
+    label: t("Copy"),
     icon: Copy,
     menuIcon: "copy",
     onClick: () => copy(copyText),
     copyText,
   };
   const deleteAction: MessageAction | false = !!onDelete && {
-    label: "Delete",
+    label: t("Delete"),
     icon: Trash2,
     menuIcon: "trash-2",
     onClick: onDelete,
@@ -70,31 +71,36 @@ export const ChatButtons: React.FC<ChatButtonsProps> = ({
     isUserMessage
       ? [
           copyAction,
-          !!onEdit && { label: "Edit", icon: PenSquare, menuIcon: "square-pen", onClick: onEdit },
+          !!onEdit && {
+            label: t("Edit"),
+            icon: PenSquare,
+            menuIcon: "square-pen",
+            onClick: onEdit,
+          },
           deleteAction,
         ]
       : [
           hasSources && {
-            label: "Show sources",
+            label: t("Show sources"),
             icon: LibraryBig,
             menuIcon: "library-big",
             onClick: onShowSources,
           },
           {
-            label: "Insert / Replace at cursor",
+            label: t("Insert / Replace at cursor"),
             icon: TextCursorInput,
             menuIcon: "text-cursor-input",
             onClick: onInsertIntoEditor,
           },
           copyAction,
           !!onContinue && {
-            label: "Continue from here in a new chat",
+            label: t("Continue from here in a new chat"),
             icon: GitBranchPlus,
             menuIcon: "git-branch-plus",
             onClick: onContinue,
           },
           !!onRegenerate && {
-            label: "Regenerate",
+            label: t("Regenerate"),
             icon: RotateCw,
             menuIcon: "rotate-cw",
             onClick: onRegenerate,
@@ -107,7 +113,7 @@ export const ChatButtons: React.FC<ChatButtonsProps> = ({
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/971
   if (Platform.isMobile) {
     return (
-      <MessageActionsMenuButton speaker={isUserMessage ? "You" : "Copilot"} actions={actions} />
+      <MessageActionsMenuButton speaker={isUserMessage ? t("You") : "Copilot"} actions={actions} />
     );
   }
 
@@ -158,8 +164,8 @@ export const MessageActionsMenuButton: React.FC<MessageActionsMenuButtonProps> =
     <Button
       variant="ghost2"
       size="fit"
-      aria-label="Message actions"
-      title="Message actions"
+      aria-label={t("Message actions")}
+      title={t("Message actions")}
       onClick={openMenu}
       className="-tw-my-2.5 -tw-mr-2.5 tw-size-11"
     >

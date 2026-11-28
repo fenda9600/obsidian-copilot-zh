@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useCustomAgentsGate } from "@/agents/customAgentsGate";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import { Button } from "@/components/ui/button";
@@ -29,13 +30,15 @@ export function LockedProfileBanner({
 }: LockedProfileBannerProps): React.ReactElement {
   return (
     <div className={BANNER_CLASS}>
-      <span className="tw-min-w-0 tw-flex-1">{`${name} can't chat without a valid Supporter license.`}</span>
+      <span className="tw-min-w-0 tw-flex-1">
+        {t("{name} can't chat without a valid Supporter license.", { name })}
+      </span>
       <button
         type="button"
         onClick={(event) => onUnlock(event.currentTarget.win)}
         className={BANNER_ACTION_CLASS}
       >
-        Enter license key
+        {t("Enter license key")}
       </button>
     </div>
   );
@@ -95,21 +98,27 @@ export function LockedAgentChat({
         <Lock className="tw-mt-0.5 tw-size-3.5 tw-shrink-0" />
         <span>
           {setup
-            ? `You can read this chat, but ${name} can't reply. ${setup.reason}`
-            : `You can read this chat, but ${name} can't reply without a valid Supporter license.`}
+            ? t("You can read this chat, but {name} can't reply. {reason}", {
+                name,
+                reason: setup.reason,
+              })
+            : t(
+                "You can read this chat, but {name} can't reply without a valid Supporter license.",
+                { name }
+              )}
         </span>
       </div>
       <div className="tw-flex tw-flex-wrap tw-justify-end tw-gap-2">
         <Button variant="ghost" size="sm" onClick={onNewChat}>
-          New Copilot chat
+          {t("New Copilot chat")}
         </Button>
         {setup ? (
           <Button size="sm" onClick={setup.onOpenProfile}>
-            Open {name}&apos;s profile
+            {t("Open {name}'s profile", { name })}
           </Button>
         ) : (
           <Button size="sm" onClick={(event) => onUnlock(event.currentTarget.win)}>
-            Enter license key
+            {t("Enter license key")}
           </Button>
         )}
       </div>
@@ -120,13 +129,13 @@ export function LockedAgentChat({
 export function LockedHomeNote({ onUnlock }: LockedProfile): React.ReactElement {
   return (
     <>
-      Your teammates need a valid Supporter license to chat.{" "}
+      {t("Your teammates need a valid Supporter license to chat.")}{" "}
       <button
         type="button"
         onClick={(event) => onUnlock(event.currentTarget.win)}
         className="clickable-icon tw-inline-flex tw-h-auto tw-gap-1 tw-bg-transparent tw-p-0 tw-align-baseline tw-text-ui-small tw-text-accent tw-shadow-none"
       >
-        Enter license key
+        {t("Enter license key")}
       </button>
     </>
   );

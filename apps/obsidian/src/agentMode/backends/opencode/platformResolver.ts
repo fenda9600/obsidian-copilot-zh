@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logInfo } from "@/logger";
 import { requireNodeModule } from "@/utils/desktopRuntime";
 
@@ -112,7 +113,10 @@ export async function resolveOpencodeTarget(): Promise<ResolvedTarget> {
   const arch = mapNodeArch(process.arch);
   if (!platform || !arch) {
     throw new Error(
-      `Unsupported platform/arch: ${process.platform}/${process.arch}. Copilot Chat runs on macOS, Linux, and Windows (x64 or Arm64).`
+      t(
+        "Unsupported platform/arch: {platform}/{arch}. Copilot Chat runs on macOS, Linux, and Windows (x64 or Arm64).",
+        { platform: process.platform, arch: process.arch }
+      )
     );
   }
   const [muslIsh, avx2] = await Promise.all([

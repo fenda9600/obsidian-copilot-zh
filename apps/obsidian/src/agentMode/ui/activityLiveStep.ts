@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ActivityMember } from "@/agentMode/ui/activityGroups";
 import { lookupToolSummary, type ToolSummaryContext } from "@/agentMode/ui/toolSummaries";
 
@@ -21,7 +22,7 @@ export function activityLiveStep(
   ctx?: ToolSummaryContext
 ): string | null {
   if (!atLiveEdge) return null;
-  if (isReasoningActive(members, atLiveEdge)) return REASONING_LABEL;
+  if (isReasoningActive(members, atLiveEdge)) return t(REASONING_LABEL);
   for (let i = members.length - 1; i >= 0; i--) {
     const member = members[i];
     if (member.type !== "action") continue;

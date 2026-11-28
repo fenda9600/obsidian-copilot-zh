@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { DebuggingSupportSection } from "@/settings/v2/components/DebuggingSupportSection";
 import { LegacyChatPromptsNotice } from "@/settings/v2/components/LegacyChatPromptsNotice";
 import { usePlugin } from "@/contexts/PluginContext";
@@ -31,7 +32,7 @@ export const AdvancedSettings: React.FC = () => {
 
   const handleReportIssue = useCallback(() => {
     if (!isDesktopRuntime()) {
-      new Notice("Reporting an issue is available on desktop only.");
+      new Notice(t("Reporting an issue is available on desktop only."));
       return;
     }
     void (async () => {
@@ -46,7 +47,7 @@ export const AdvancedSettings: React.FC = () => {
 
   const handleOpenFrameLog = useCallback(async () => {
     if (!isDesktopRuntime()) {
-      new Notice("The agent activity log is available on desktop only.");
+      new Notice(t("The agent activity log is available on desktop only."));
       return;
     }
     try {
@@ -54,22 +55,22 @@ export const AdvancedSettings: React.FC = () => {
       await acpFrameSink.open();
       setFrameLogPath(acpFrameSink.getPath());
     } catch {
-      new Notice("Failed to open the agent activity log.");
+      new Notice(t("Failed to open the agent activity log."));
     }
   }, []);
 
   const handleClearFrameLog = useCallback(async () => {
     if (!isDesktopRuntime()) {
-      new Notice("The agent activity log is available on desktop only.");
+      new Notice(t("The agent activity log is available on desktop only."));
       return;
     }
     try {
       const { acpFrameSink } = await import("@/agentMode");
       await acpFrameSink.clear();
       setFrameLogPath(acpFrameSink.getPath());
-      new Notice("Agent activity log cleared.");
+      new Notice(t("Agent activity log cleared."));
     } catch {
-      new Notice("Failed to clear the agent activity log.");
+      new Notice(t("Failed to clear the agent activity log."));
     }
   }, []);
 

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { err2String } from "@/errorFormat";
 import { App, Notice, TFile } from "obsidian";
 import { ensureFolderExists } from "@/utils";
@@ -198,7 +199,7 @@ class LogFileManager {
       }
     } catch (error) {
       // The log file is the logger's own sink, so a write failure can only surface as a Notice. https://github.com/Brevilabs/obsidian-copilot-private/issues/647
-      new Notice(`Could not write the Copilot log file: ${String(error)}`);
+      new Notice(t("Could not write the Copilot log file: {error}", { error: String(error) }));
     }
 
     const abstract = app.vault.getAbstractFileByPath(path);

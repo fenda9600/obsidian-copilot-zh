@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { SettingItem } from "@/components/ui/setting-item";
 import type { ClaudeAutoModePermission } from "@/settings/model";
 import React from "react";
@@ -19,10 +20,12 @@ export const ClaudeAutoModePermissionSetting: React.FC<ClaudeAutoModePermissionS
 }) => (
   <SettingItem
     type="select"
-    title="Auto mode permissions"
-    description="Auto lets Claude judge each request and still ask about risky ones, Accept edits auto-approves file edits only, and Bypass permissions skips every check."
+    title={t("Auto mode permissions")}
+    description={t(
+      "Auto lets Claude judge each request and still ask about risky ones, Accept edits auto-approves file edits only, and Bypass permissions skips every check."
+    )}
     value={value}
-    options={AUTO_MODE_OPTIONS}
+    options={AUTO_MODE_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
     onChange={(next) => onChange(next as ClaudeAutoModePermission)}
   />
 );

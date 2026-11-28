@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { BrevilabsClient } from "@/LLMProviders/brevilabsClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
       return { isValid: true, videoId: validation.videoId };
     } else {
       if (updateState) {
-        setError(validation.error || "Invalid URL");
+        setError(validation.error || t("Invalid URL"));
         setIsValidUrl(false);
       }
       return { isValid: false };
@@ -68,7 +69,9 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
 
       if (!response.response.transcript) {
         throw new Error(
-          "Transcript not available. Only English videos with auto transcript enabled are supported."
+          t(
+            "Transcript not available. Only English videos with auto transcript enabled are supported."
+          )
         );
       }
 
@@ -85,7 +88,7 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
       const errorMessage =
         error instanceof Error
           ? error.message
-          : "An error occurred while downloading the transcript";
+          : t("An error occurred while downloading the transcript");
       setError(errorMessage);
     } finally {
       setIsLoading(false);
@@ -98,10 +101,10 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
     try {
       const textToCopy = `# YouTube Video Transcript\n\nSource: ${transcriptData.url}\n\n${transcriptData.transcript}`;
       await navigator.clipboard.writeText(textToCopy);
-      new Notice("Transcript copied to clipboard!");
+      new Notice(t("Transcript copied to clipboard!"));
     } catch (error) {
       logError("Failed to copy to clipboard:", error);
-      new Notice("Failed to copy to clipboard");
+      new Notice(t("Failed to copy to clipboard"));
     }
   };
 
@@ -114,7 +117,7 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
       onClose();
     } catch (error) {
       logError("Failed to insert to note:", error);
-      new Notice("Failed to insert to note");
+      new Notice(t("Failed to insert to note"));
     }
   };
 
@@ -153,16 +156,16 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
 
         <div className="tw-flex tw-justify-end tw-gap-2">
           <Button variant="ghost" onClick={handleDownloadAnother}>
-            Download another
+            {t("Download another")}
           </Button>
           <Button variant="default" onClick={() => void handleCopyToClipboard()}>
-            Copy to clipboard
+            {t("Copy to clipboard")}
           </Button>
           <Button variant="default" onClick={() => void handleInsertToNote()}>
-            Insert at cursor
+            {t("Insert at cursor")}
           </Button>
           <Button variant="secondary" onClick={onClose}>
-            Close
+            {t("Close")}
           </Button>
         </div>
       </div>
@@ -172,7 +175,7 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
   return (
     <div className="tw-flex tw-flex-col tw-gap-4">
       <div className="tw-flex tw-flex-col tw-gap-2">
-        <div className="tw-text-sm tw-text-muted">Enter a valid YouTube video URL</div>
+        <div className="tw-text-sm tw-text-muted">{t("Enter a valid YouTube video URL")}</div>
         <Input
           placeholder="https://www.youtube.com/watch?v=..."
           value={url}
@@ -185,14 +188,14 @@ function YoutubeTranscriptModalContent({ onClose }: { onClose: () => void }) {
 
       <div className="tw-flex tw-justify-end tw-gap-2">
         <Button variant="secondary" onClick={onClose} disabled={isLoading}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           variant="default"
           onClick={() => void handleDownload()}
           disabled={isLoading || !isValidUrl}
         >
-          {isLoading ? "Downloading..." : "Download Transcript"}
+          {isLoading ? t("Downloading...") : t("Download Transcript")}
         </Button>
       </div>
     </div>
@@ -205,7 +208,7 @@ export class YoutubeTranscriptModal extends Modal {
   constructor(app: App) {
     super(app);
     // @ts-ignore
-    this.setTitle("Download YouTube transcript");
+    this.setTitle(t("Download YouTube transcript"));
   }
 
   onOpen() {

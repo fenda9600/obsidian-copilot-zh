@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type {
   PermissionMode,
   Query,
@@ -220,11 +221,11 @@ export class ClaudeLiveQuery {
   // interrupt either. https://github.com/Brevilabs/obsidian-copilot-private/issues/175
   private handleStall(): void {
     logSdkError("←", "stream:stalled", { idleMs: this.stallTimeoutMs }, this.opts.sessionId);
-    this.endTurn({ stopReason: "end_turn", error: new Error(SDK_STREAM_STALL_MESSAGE) });
+    this.endTurn({ stopReason: "end_turn", error: new Error(t(SDK_STREAM_STALL_MESSAGE)) });
     this.query.interrupt().catch((e: unknown) => logWarn("[AgentMode] stalled turn interrupt", e));
     this.resultWatch = window.setTimeout(() => {
       this.resultWatch = undefined;
-      this.stallError = new Error(SDK_STREAM_STALL_MESSAGE);
+      this.stallError = new Error(t(SDK_STREAM_STALL_MESSAGE));
       this.query.close();
     }, this.stallTimeoutMs);
   }
@@ -234,7 +235,7 @@ export class ClaudeLiveQuery {
       failure instanceof Error
         ? failure
         : (this.stallError ??
-          new Error(failure === null ? CLAUDE_DISCONNECTED_MESSAGE : err2String(failure)));
+          new Error(failure === null ? t(CLAUDE_DISCONNECTED_MESSAGE) : err2String(failure)));
     logSdkError("←", "query:ended", { error: err2String(error) }, this.opts.sessionId);
     this.endTurn({ stopReason: "end_turn", error });
     this.withdraw([...this.undelivered]);

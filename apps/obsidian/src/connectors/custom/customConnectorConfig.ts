@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 interface CustomConnectorIdentity {
   readonly id: string;
   readonly name: string;
@@ -39,7 +40,7 @@ export function parseCustomConnectors(
   try {
     json = JSON.parse(text);
   } catch {
-    return { ok: false, error: "This isn't valid JSON." };
+    return { ok: false, error: t("This isn't valid JSON.") };
   }
   try {
     const taken = new Set(takenIds);
@@ -71,7 +72,7 @@ export function secretNames(config: CustomConnectorConfig): readonly string[] {
 
 export function requireOneServer(parsed: CustomConnectorParse): CustomConnectorParse {
   return parsed.ok && parsed.connectors.length !== 1
-    ? { ok: false, error: "Paste one server to edit this connector." }
+    ? { ok: false, error: t("Paste one server to edit this connector.") }
     : parsed;
 }
 
@@ -85,29 +86,32 @@ export function editableConfigText(config: CustomConnectorConfig): string {
 }
 
 function namedServers(json: unknown): [string, unknown][] {
-  if (!isRecord(json)) throw new ConfigError(UNKNOWN_SHAPE);
+  if (!isRecord(json)) throw new ConfigError(t(UNKNOWN_SHAPE));
   if (isRecord(json.mcpServers)) {
     const servers = Object.entries(json.mcpServers);
-    if (servers.length === 0) throw new ConfigError('The "mcpServers" block has no servers.');
+    if (servers.length === 0) throw new ConfigError(t('The "mcpServers" block has no servers.'));
     return servers;
   }
-  if (!("command" in json) && !("url" in json)) throw new ConfigError(UNKNOWN_SHAPE);
+  if (!("command" in json) && !("url" in json)) throw new ConfigError(t(UNKNOWN_SHAPE));
   if (typeof json.name !== "string" || !json.name.trim()) {
-    throw new ConfigError('Add a "name" to the server, or paste it inside an "mcpServers" block.');
+    throw new ConfigError(
+      t('Add a "name" to the server, or paste it inside an "mcpServers" block.')
+    );
   }
   return [[json.name.trim(), json]];
 }
 
 function readServer(id: string, name: string, server: unknown): ParsedCustomConnector {
-  if (!isRecord(server)) throw new ConfigError(`"${name}" needs a "command" or a "url".`);
+  if (!isRecord(server))
+    throw new ConfigError(t('"{name}" needs a "command" or a "url".', { name }));
   const { command, url } = server;
   if (command !== undefined && url !== undefined) {
-    throw new ConfigError(`"${name}" has both a "command" and a "url". Keep one.`);
+    throw new ConfigError(t('"{name}" has both a "command" and a "url". Keep one.', { name }));
   }
   if (typeof command === "string" && command.trim()) {
     const args = server.args ?? [];
     if (!isStringList(args)) {
-      throw new ConfigError(`"${name}": "args" must be a list of text values.`);
+      throw new ConfigError(t('"{name}": "args" must be a list of text values.', { name }));
     }
     const env = readValues(name, "env", server.env);
     return {
@@ -117,7 +121,7 @@ function readServer(id: string, name: string, server: unknown): ParsedCustomConn
   }
   if (typeof url === "string" && url.trim()) {
     if (!/^https?:\/\//i.test(url.trim())) {
-      throw new ConfigError(`"${name}": "url" must start with http:// or https://.`);
+      throw new ConfigError(t('"{name}": "url" must start with http:// or https://.', { name }));
     }
     const headers = readValues(name, "headers", server.headers);
     return {
@@ -125,13 +129,13 @@ function readServer(id: string, name: string, server: unknown): ParsedCustomConn
       secrets: headers,
     };
   }
-  throw new ConfigError(`"${name}" needs a "command" or a "url".`);
+  throw new ConfigError(t('"{name}" needs a "command" or a "url".', { name }));
 }
 
 function readValues(name: string, field: string, value: unknown): Record<string, string> {
   if (value === undefined) return {};
   if (!isRecord(value) || Object.values(value).some((entry) => typeof entry !== "string")) {
-    throw new ConfigError(`"${name}": "${field}" values must be text.`);
+    throw new ConfigError(t('"{name}": "{field}" values must be text.', { name, field }));
   }
   return value as Record<string, string>;
 }

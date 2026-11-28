@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logError } from "@/logger";
 import { App, Modal, Setting, TFile } from "obsidian";
 
@@ -20,7 +21,7 @@ export class SourcesModal extends Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.empty();
-    new Setting(contentEl).setName("Sources").setHeading();
+    new Setting(contentEl).setName(t("Sources")).setHeading();
 
     this.createSourceList(contentEl, this.sources);
   }
@@ -131,18 +132,29 @@ export class SourcesModal extends Modal {
       const fields = new Set(lexicalMatches.map((m) => m.field));
       const queries = new Set(lexicalMatches.map((m) => m.query));
       details.push(
-        `Lexical: matched "${Array.from(queries).join('", "')}" in ${Array.from(fields).join(", ")}`
+        t('Lexical: matched "{queries}" in {fields}', {
+          queries: Array.from(queries).join('", "'),
+          fields: Array.from(fields).join(", "),
+        })
       );
     }
 
     if (exp.semanticScore !== undefined && (exp.semanticScore as number) > 0) {
-      details.push(`Semantic: ${((exp.semanticScore as number) * 100).toFixed(1)}% similarity`);
+      details.push(
+        t("Semantic: {percent}% similarity", {
+          percent: ((exp.semanticScore as number) * 100).toFixed(1),
+        })
+      );
     }
 
     if (exp.folderBoost) {
       const fb = exp.folderBoost as { boostFactor: number; documentCount: number; folder?: string };
       details.push(
-        `Folder boost: ${fb.boostFactor.toFixed(2)}x (${fb.documentCount} docs in ${fb.folder || "root"})`
+        t("Folder boost: {factor}x ({count} docs in {folder})", {
+          factor: fb.boostFactor.toFixed(2),
+          count: fb.documentCount,
+          folder: fb.folder || t("root"),
+        })
       );
     }
 
@@ -154,25 +166,38 @@ export class SourcesModal extends Modal {
         score: number;
       };
       const connectionParts: string[] = [];
-      if (gc.backlinks > 0) connectionParts.push(`${gc.backlinks} backlinks`);
-      if (gc.coCitations > 0) connectionParts.push(`${gc.coCitations} co-citations`);
-      if (gc.sharedTags > 0) connectionParts.push(`${gc.sharedTags} shared tags`);
+      if (gc.backlinks > 0) connectionParts.push(t("{count} backlinks", { count: gc.backlinks }));
+      if (gc.coCitations > 0)
+        connectionParts.push(t("{count} co-citations", { count: gc.coCitations }));
+      if (gc.sharedTags > 0)
+        connectionParts.push(t("{count} shared tags", { count: gc.sharedTags }));
 
       if (connectionParts.length > 0) {
         details.push(
-          `Graph connections: ${gc.score.toFixed(1)} score (${connectionParts.join(", ")})`
+          t("Graph connections: {score} score ({parts})", {
+            score: gc.score.toFixed(1),
+            parts: connectionParts.join(", "),
+          })
         );
       }
     }
 
     if (exp.graphBoost && !exp.graphConnections) {
       const gb = exp.graphBoost as { boostFactor: number; connections: number };
-      details.push(`Graph boost: ${gb.boostFactor.toFixed(2)}x (${gb.connections} connections)`);
+      details.push(
+        t("Graph boost: {factor}x ({count} connections)", {
+          factor: gb.boostFactor.toFixed(2),
+          count: gb.connections,
+        })
+      );
     }
 
     if (exp.baseScore !== exp.finalScore) {
       details.push(
-        `Score: ${(exp.baseScore as number).toFixed(4)} → ${(exp.finalScore as number).toFixed(4)}`
+        t("Score: {base} → {final}", {
+          base: (exp.baseScore as number).toFixed(4),
+          final: (exp.finalScore as number).toFixed(4),
+        })
       );
     }
 

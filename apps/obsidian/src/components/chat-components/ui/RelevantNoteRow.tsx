@@ -9,6 +9,7 @@ import { parentDir } from "@/utils/pathUtils";
 import { ArrowRight, FileInput, FileOutput, FileText, PlusCircle } from "lucide-react";
 import { TFile } from "obsidian";
 import React, { useCallback, useEffect, useState } from "react";
+import { t } from "@/lib/i18n";
 
 function meterWidth(score: number): string {
   return `${Math.max(0, Math.min(100, score * 100))}%`;
@@ -138,7 +139,7 @@ function RelevantNoteHoverCard({
         )}
 
         <div className="tw-flex tw-items-center tw-gap-2">
-          <span className="tw-shrink-0 tw-text-xs tw-text-faint">Similarity</span>
+          <span className="tw-shrink-0 tw-text-xs tw-text-faint">{t("Similarity")}</span>
           <RelevanceMeter score={similarity} animated={animated} className="tw-h-1 tw-flex-1" />
           <span className="tw-shrink-0 tw-text-xs tw-font-medium tw-tabular-nums tw-text-normal">
             {(similarity * 100).toFixed(1)}%
@@ -150,13 +151,13 @@ function RelevantNoteHoverCard({
             {note.metadata.hasOutgoingLinks && (
               <span className="tw-flex tw-items-center tw-gap-1">
                 <FileOutput className="tw-size-3.5" />
-                Outgoing links
+                {t("Outgoing links")}
               </span>
             )}
             {note.metadata.hasBacklinks && (
               <span className="tw-flex tw-items-center tw-gap-1">
                 <FileInput className="tw-size-3.5" />
-                Backlinks
+                {t("Backlinks")}
               </span>
             )}
           </div>
@@ -170,7 +171,7 @@ function RelevantNoteHoverCard({
             className="tw-flex-1 tw-gap-1.5"
           >
             <PlusCircle className="tw-size-4" />
-            Add to chat
+            {t("Add to chat")}
           </Button>
           <Button
             variant="default"
@@ -178,7 +179,7 @@ function RelevantNoteHoverCard({
             onClick={onNavigateToNote}
             className="tw-flex-1 tw-gap-1.5"
           >
-            Open note
+            {t("Open note")}
             <ArrowRight className="tw-size-4" />
           </Button>
         </div>
@@ -252,10 +253,10 @@ export function RelevantNoteRow({
 
           <div className="tw-flex tw-shrink-0 tw-items-center tw-gap-1.5 group-hover:tw-hidden">
             {note.metadata.hasOutgoingLinks && (
-              <LinkBadge icon={<FileOutput className="tw-size-3" />} label="Outgoing link" />
+              <LinkBadge icon={<FileOutput className="tw-size-3" />} label={t("Outgoing link")} />
             )}
             {note.metadata.hasBacklinks && (
-              <LinkBadge icon={<FileInput className="tw-size-3" />} label="Backlink" />
+              <LinkBadge icon={<FileInput className="tw-size-3" />} label={t("Backlink")} />
             )}
             <span className="tw-text-xs tw-font-medium tw-tabular-nums tw-text-muted">
               {Math.round(similarity * 100)}%
@@ -266,7 +267,7 @@ export function RelevantNoteRow({
             <Button
               variant="ghost2"
               size="icon"
-              title="Add to chat"
+              title={t("Add to chat")}
               className="tw-size-6 tw-p-0"
               onClick={(e) => {
                 e.stopPropagation();
@@ -278,7 +279,7 @@ export function RelevantNoteRow({
             <Button
               variant="ghost2"
               size="icon"
-              title="Open note"
+              title={t("Open note")}
               className="tw-size-6 tw-p-0"
               onClick={(e) => {
                 e.stopPropagation();

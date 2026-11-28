@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -66,7 +67,7 @@ export const ModelChecklist: React.FC<ModelChecklistProps> = ({
 
   return (
     <div className="tw-flex tw-flex-col tw-gap-2">
-      <FormField label="Model ID">
+      <FormField label={t("Model ID")}>
         <div className="tw-flex tw-gap-2">
           <Input
             className="tw-flex-1"
@@ -78,28 +79,32 @@ export const ModelChecklist: React.FC<ModelChecklistProps> = ({
                 handleManualAdd();
               }
             }}
-            placeholder={modelInputHint ?? "Enter a model ID"}
+            placeholder={modelInputHint ? t(modelInputHint) : t("Enter a model ID")}
             data-testid="model-checklist-manual-input"
           />
           <Button variant="secondary" onClick={handleManualAdd} disabled={!manualId.trim()}>
-            Add
+            {t("Add")}
           </Button>
         </div>
       </FormField>
 
-      <SearchBar value={query} onChange={onQueryChange} placeholder="Search available models…" />
+      <SearchBar
+        value={query}
+        onChange={onQueryChange}
+        placeholder={t("Search available models…")}
+      />
 
       {fetching && (
         <div className="tw-flex tw-items-center tw-gap-2 tw-text-xs tw-text-muted">
           <Loader2 className="tw-size-3.5 tw-shrink-0 tw-animate-spin" />
-          <span>Loading models…</span>
+          <span>{t("Loading models…")}</span>
         </div>
       )}
 
       {fetchError && (
         <div className="tw-flex tw-items-center tw-gap-1.5 tw-text-xs tw-text-error">
           <XCircle className="tw-size-3.5 tw-shrink-0" />
-          <span>{fetchError}</span>
+          <span>{t(fetchError)}</span>
         </div>
       )}
 
@@ -141,7 +146,7 @@ export const ModelChecklist: React.FC<ModelChecklistProps> = ({
                   <span className="tw-truncate tw-text-normal">{model.displayName}</span>
                   {model.isEmbedding && (
                     <Badge variant="secondary" className="tw-shrink-0 tw-text-ui-smaller">
-                      Embedding
+                      {t("Embedding")}
                     </Badge>
                   )}
                   {hasCapabilityIcons(capabilities) && (
@@ -158,7 +163,7 @@ export const ModelChecklist: React.FC<ModelChecklistProps> = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Remove ${model.id}`}
+                    aria-label={t("Remove {name}", { name: model.id })}
                     data-testid={`model-row-remove-${model.id}`}
                     onClick={(e) => {
                       e.preventDefault();
@@ -182,10 +187,10 @@ export const ModelChecklist: React.FC<ModelChecklistProps> = ({
           data-testid="model-checklist-empty"
         >
           {fetching
-            ? "Loading models…"
+            ? t("Loading models…")
             : query.trim()
-              ? "No models match the current filters."
-              : "No models discovered — enter a model ID above or test your credentials."}
+              ? t("No models match the current filters.")
+              : t("No models discovered — enter a model ID above or test your credentials.")}
         </div>
       )}
     </div>

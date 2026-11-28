@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { parseVersionFromStdout, verifyOpencodeBinary } from "./OpencodeBinaryManager";
 import { assertBinaryCompatible } from "@/agentMode/backends/shared/binaryCompatibility";
 import { OPENCODE_MIN_VERSION } from "./ui/opencodeVersion";
@@ -115,7 +116,9 @@ export class OpencodeBackend implements AcpBackend {
     const binaryPath = settings.agentMode?.backends?.opencode?.binaryPath;
     if (!binaryPath) {
       throw new Error(
-        "OpenCode isn't installed. Install it in Settings → Copilot → Basic → Agents, then start a new chat."
+        t(
+          "OpenCode isn't installed. Install it in Settings → Copilot → Basic → Agents, then start a new chat."
+        )
       );
     }
 
@@ -244,7 +247,7 @@ export class OpencodeBackend implements AcpBackend {
     }
     const target = this.#customAgents;
     if (!target) {
-      throw new Error("Copilot Teammates can't run on OpenCode while OPENCODE_CONFIG is set.");
+      throw new Error(t("Copilot Teammates can't run on OpenCode while OPENCODE_CONFIG is set."));
     }
     const spawnAgents = (JSON.parse(target.configContent) as OpencodeConfig).agents ?? {};
     const define = (baseId: string, auto: boolean): [string, unknown] => {

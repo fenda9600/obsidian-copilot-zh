@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   getCustomAgentsGate,
   useCustomAgentsGate,
@@ -99,11 +100,6 @@ export interface LockedAgentMention {
   choose: () => void;
 }
 
-const LOCKED_AGENTS_MENTION_CATEGORY: CategoryOption = {
-  ...AGENTS_MENTION_CATEGORY,
-  lockedNote: "Supporter preview",
-};
-
 export function useLockedAgentMention(enabled: boolean): LockedAgentMention | null {
   const app = useApp();
   const gate = useCustomAgentsGate();
@@ -112,7 +108,7 @@ export function useLockedAgentMention(enabled: boolean): LockedAgentMention | nu
     () =>
       enabled && gate === "locked"
         ? {
-            option: LOCKED_AGENTS_MENTION_CATEGORY,
+            option: { ...AGENTS_MENTION_CATEGORY, lockedNote: t("Supporter preview") },
             agents,
             choose: () => void openLockedCustomAgents(app, "custom_agent_mention", agents),
           }
