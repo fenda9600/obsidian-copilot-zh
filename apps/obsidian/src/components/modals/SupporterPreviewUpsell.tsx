@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/context";
 import type { ProductUtmMedium } from "@/lib/productLinks";
@@ -15,7 +16,7 @@ interface EnterLicenseKeyButtonProps {
 export function EnterLicenseKeyButton({
   onOpenSettings,
   primary,
-  children = "Already a Supporter? Enter your license key",
+  children,
 }: EnterLicenseKeyButtonProps): React.ReactElement {
   const app = useApp();
   return (
@@ -28,7 +29,7 @@ export function EnterLicenseKeyButton({
         openCopilotSettings(app, ownerWindow, "basic");
       }}
     >
-      {children}
+      {children ?? t("Already a Supporter? Enter your license key")}
     </Button>
   );
 }
@@ -50,10 +51,10 @@ export function SupporterPreviewUpsell({
 }: SupporterPreviewUpsellProps): React.ReactElement {
   return (
     <div className="tw-flex tw-flex-col tw-gap-4 tw-text-sm">
-      <p className="tw-m-0">{description}</p>
+      <p className="tw-m-0">{t(description)}</p>
       <ul className="tw-m-0 tw-flex tw-flex-col tw-gap-1 tw-pl-5">
         {points.map((point) => (
-          <li key={point}>{point}</li>
+          <li key={point}>{t(point)}</li>
         ))}
       </ul>
       {media}
@@ -65,7 +66,7 @@ export function SupporterPreviewUpsell({
             onClose();
           }}
         >
-          See plans <ExternalLink className="tw-size-4" />
+          {t("See plans")} <ExternalLink className="tw-size-4" />
         </Button>
       </div>
     </div>

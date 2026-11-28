@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentSession } from "@/agentMode/session/AgentSession";
 import type { AgentChatMessage } from "@/agentMode/session/types";
 import { AgentTrail } from "@/agentMode/ui/AgentTrailView";
@@ -51,9 +52,9 @@ export const AskedAgentView: React.FC<AskedAgentViewProps> = ({
   const messages = useChatMessages(chat?.session ?? null);
   const waitsOn =
     run.status === "question"
-      ? `${run.name} asked a question in ${from}'s chat.`
+      ? t("{name} asked a question in {from}'s chat.", { name: run.name, from })
       : run.status === "permission"
-        ? `${run.name} needs your OK in ${from}'s chat.`
+        ? t("{name} needs your OK in {from}'s chat.", { name: run.name, from })
         : null;
   // The view takes the chat's place, header included, and its one row names the two agents whose conversation it is.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/967
@@ -77,8 +78,8 @@ export const AskedAgentView: React.FC<AskedAgentViewProps> = ({
         </span>
       }
       onBack={onBack}
-      backLabel={`Back to ${from}`}
-      banner={waitsOn ? { text: waitsOn, action: "Answer there" } : null}
+      backLabel={t("Back to {from}", { from })}
+      banner={waitsOn ? { text: waitsOn, action: t("Answer there") } : null}
     >
       <AskedAgentSteps
         run={run}
@@ -89,7 +90,10 @@ export const AskedAgentView: React.FC<AskedAgentViewProps> = ({
         app={app}
       />
       <div className="copilot-divider-t tw-px-3 tw-py-2 tw-text-xs tw-text-muted">
-        You can only watch here. To tell {run.name} something, tell {from}.
+        {t("You can only watch here. To tell {name} something, tell {from}.", {
+          name: run.name,
+          from,
+        })}
       </div>
     </TaskDetailFrame>
   );
@@ -160,7 +164,7 @@ const AskedAgentSteps: React.FC<AskedAgentStepsProps> = ({
         {!chat && run.status !== "working" ? (
           <>
             <div className="tw-px-3 tw-text-sm tw-text-muted">
-              {run.name}&apos;s steps from this run are no longer available.
+              {t("{name}'s steps from this run are no longer available.", { name: run.name })}
             </div>
             {/* The asked agent's chat lives only while Obsidian keeps it open, but the asking chat saved its words in the relay, so they stay readable after a restart. https://github.com/Brevilabs/obsidian-copilot-private/issues/967 */}
             {[...replies].map(([id, reply]) => (
@@ -170,7 +174,7 @@ const AskedAgentSteps: React.FC<AskedAgentStepsProps> = ({
             ))}
           </>
         ) : !chat || messages.length === 0 ? (
-          <div className="tw-px-3 tw-text-sm tw-text-muted">Starting…</div>
+          <div className="tw-px-3 tw-text-sm tw-text-muted">{t("Starting…")}</div>
         ) : (
           messages.map((message, index) =>
             message.sender === USER_SENDER ? (
@@ -221,7 +225,9 @@ const AskedMessage: React.FC<{ message: AgentChatMessage; from: string; app: App
   return (
     <div>
       {asked?.answer ? (
-        <div className="tw-px-3 tw-text-xs tw-text-muted">{from} passed on your answer</div>
+        <div className="tw-px-3 tw-text-xs tw-text-muted">
+          {t("{from} passed on your answer", { from })}
+        </div>
       ) : null}
       <ChatSingleMessage
         message={{
@@ -247,7 +253,7 @@ const ContinuedAt: React.FC<{ at: number; endRef?: React.Ref<HTMLDivElement> }> 
     className="tw-flex tw-items-center tw-gap-2 tw-px-3 tw-text-xs tw-text-faint"
   >
     <span className="copilot-divider-b tw-flex-1" />
-    Continued at {formatMessageClock(at)}
+    {t("Continued at {time}", { time: formatMessageClock(at) })}
     <span className="copilot-divider-b tw-flex-1" />
   </div>
 );

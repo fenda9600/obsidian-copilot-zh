@@ -23,6 +23,7 @@ import { ActiveFileProvider } from "@/components/chat-components/context/ActiveF
 import { cn } from "@/lib/utils";
 import { logError } from "@/logger";
 import { SEND_SHORTCUT } from "@/constants";
+import { t } from "@/lib/i18n";
 
 interface QuickAskInputProps {
   value: string;
@@ -43,7 +44,7 @@ export const QuickAskInput = React.memo(function QuickAskInput({
   onChange,
   onSubmit,
   sendShortcut = SEND_SHORTCUT.ENTER,
-  placeholder = "Ask a question...",
+  placeholder,
   disabled = false,
   className = "",
   onNotesChange,
@@ -114,12 +115,12 @@ export const QuickAskInput = React.memo(function QuickAskInput({
             contentEditable={
               <ContentEditable
                 className="tw-max-h-48 tw-min-h-12 tw-w-full tw-resize-none tw-overflow-y-auto tw-border-none tw-bg-transparent tw-px-1 tw-py-2 tw-pr-8 tw-text-sm tw-text-normal tw-outline-none"
-                aria-label="Quick Ask input"
+                aria-label={t("Quick Ask input")}
               />
             }
             placeholder={
               <div className="tw-pointer-events-none tw-absolute tw-left-1 tw-top-2 tw-select-none tw-text-sm tw-text-muted/60">
-                {placeholder}
+                {placeholder ?? t("Ask a question...")}
               </div>
             }
             ErrorBoundary={LexicalErrorBoundary}

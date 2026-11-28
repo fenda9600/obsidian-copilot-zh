@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { CONNECTOR_SERVICES } from "@/connectors/catalog";
 import type { ConnectionManager, WaitingLogin } from "@/connectors/connectionManager";
 import type { ConnectorTools, ServiceToolInfo } from "@/connectors/connectorTools";
@@ -31,7 +32,7 @@ import { DesktopOnlySettingsPanel } from "./DesktopOnlySettingsPanel";
 export const ConnectorsSettings: React.FC = () => {
   const { connectionManager, connectorTools, customConnectors } = usePlugin();
   if (!connectionManager || !connectorTools || !customConnectors) {
-    return <DesktopOnlySettingsPanel message="Connectors are available on desktop." />;
+    return <DesktopOnlySettingsPanel message={t("Connectors are available on desktop.")} />;
   }
   return (
     <ConnectorsPanel manager={connectionManager} tools={connectorTools} custom={customConnectors} />
@@ -104,10 +105,11 @@ function ConnectorsPanel({
   const reconnect = (connectionId: string) => runLogin(() => manager.reconnect(connectionId));
   const addCustom = async () => {
     if (!(await ensureConnectorsEntitlement(app))) return;
-    new CustomConnectorModal(app, "Add custom connector", {
-      helper:
-        "Paste the MCP server config from its README. Values in env and headers stay in this device's keychain.",
-      submitLabel: "Add",
+    new CustomConnectorModal(app, t("Add custom connector"), {
+      helper: t(
+        "Paste the MCP server config from its README. Values in env and headers stay in this device's keychain."
+      ),
+      submitLabel: t("Add"),
       parse: (text) => custom.parse(text),
       onSubmit: (_text, connectors) => custom.add(connectors),
     }).open();
@@ -118,11 +120,11 @@ function ConnectorsPanel({
     onEdit: (id: string) => {
       const config = customConfigOf(id);
       if (!config) return;
-      new CustomConnectorModal(app, `Edit ${config.name}`, {
-        helper: "Leave a value blank to keep the one stored on this device.",
+      new CustomConnectorModal(app, t("Edit {name}", { name: config.name }), {
+        helper: t("Leave a value blank to keep the one stored on this device."),
         initialText: editableConfigText(config),
         storedValueNames: custom.storedValueNames(id),
-        submitLabel: "Save",
+        submitLabel: t("Save"),
         parse: (text) => requireOneServer(custom.parse(text)),
         onSubmit: (text) => custom.edit(id, text),
       }).open();
@@ -159,10 +161,12 @@ function ConnectorsPanel({
       new ConfirmModal(
         app,
         () => custom.remove(id),
-        `Agents lose access to ${config.name} on all your devices. You can add it again anytime.`,
-        `Remove ${config.name}?`,
-        "Remove",
-        "Cancel",
+        t("Agents lose access to {name} on all your devices. You can add it again anytime.", {
+          name: config.name,
+        }),
+        t("Remove {name}?", { name: config.name }),
+        t("Remove"),
+        t("Cancel"),
         undefined,
         "destructive"
       ).open();
@@ -222,10 +226,13 @@ function ConnectorsPanel({
         new ConfirmModal(
           app,
           () => manager.disconnect(connectionId),
-          `Agents lose access to ${service.name} on all your devices, and Copilot signs out of it. You can connect it again anytime.`,
-          `Disconnect ${service.name}?`,
-          "Disconnect",
-          "Cancel",
+          t(
+            "Agents lose access to {name} on all your devices, and Copilot signs out of it. You can connect it again anytime.",
+            { name: service.name }
+          ),
+          t("Disconnect {name}?", { name: service.name }),
+          t("Disconnect"),
+          t("Cancel"),
           undefined,
           "destructive"
         ).open();

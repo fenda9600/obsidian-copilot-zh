@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 const LANDING_GREETINGS: readonly string[] = Object.freeze([
   "What can I help with?",
   "Where should we start?",
@@ -17,5 +18,5 @@ const LANDING_GREETINGS: readonly string[] = Object.freeze([
 
 export function pickRandomGreeting(): string {
   const index = Math.floor(Math.random() * LANDING_GREETINGS.length);
-  return LANDING_GREETINGS[index];
+  return t(LANDING_GREETINGS[index]);
 }

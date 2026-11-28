@@ -12,6 +12,7 @@ import { ActionButtons } from "./action-buttons";
 import { ModelSettingsButton } from "./model-settings-button";
 import { MODAL_MIN_HEIGHT_COMPACT, MODAL_MIN_HEIGHT_EXPANDED } from "./constants";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 interface MenuCommandModalProps {
   open: boolean;
@@ -146,9 +147,9 @@ export function MenuCommandModal({
             if (!isBusy) onFollowUpSubmit();
           }}
           onClear={() => onFollowUpChange("")}
-          placeholder="Enter follow-up instructions..."
+          placeholder={t("Enter follow-up instructions...")}
           className={!showContentArea ? "tw-mt-auto" : undefined}
-          hint={isBusy ? "Generating..." : undefined}
+          hint={isBusy ? t("Generating...") : undefined}
           autoFocus
         />
 
@@ -184,9 +185,12 @@ export function MenuCommandModal({
                   htmlFor="menuCommandIncludeContext"
                   className="tw-cursor-pointer tw-text-xs tw-text-muted"
                 >
-                  Note
+                  {t("Note")}
                 </label>
-                <HelpTooltip content="Include the active note's content as context" side="top" />
+                <HelpTooltip
+                  content={t("Include the active note's content as context")}
+                  side="top"
+                />
               </div>
             )}
           </div>
@@ -197,10 +201,10 @@ export function MenuCommandModal({
                 size="sm"
                 onClick={onFollowUpSubmit}
                 disabled={!followUpValue.trim() || isBusy}
-                title="Send message"
+                title={t("Send message")}
               >
                 <Send className="tw-mr-1 tw-size-4" />
-                Send
+                {t("Send")}
               </Button>
             )}
             <ActionButtons

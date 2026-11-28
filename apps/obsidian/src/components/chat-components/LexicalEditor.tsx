@@ -36,6 +36,7 @@ import { logError } from "@/logger";
 import { ActiveFileProvider } from "./context/ActiveFileContext";
 import { ChainType } from "@/chainType";
 import { useSettingsValue } from "@/settings/model";
+import { t } from "@/lib/i18n";
 
 interface LexicalEditorProps {
   value: string;
@@ -62,7 +63,7 @@ const LexicalEditor: React.FC<LexicalEditorProps> = ({
   value,
   onChange,
   onSubmit,
-  placeholder = "Type a message...",
+  placeholder,
   onNotesChange,
   onURLsChange,
   onToolsChange,
@@ -152,7 +153,7 @@ const LexicalEditor: React.FC<LexicalEditorProps> = ({
       <ActiveFileProvider currentActiveFile={currentActiveFile}>
         <div className="tw-relative">
           <span id={editorLabelId} className="tw-sr-only">
-            Chat input
+            {t("Chat input")}
           </span>
           <PlainTextPlugin
             contentEditable={
@@ -165,7 +166,7 @@ const LexicalEditor: React.FC<LexicalEditorProps> = ({
               // A hint naming a long agent cuts its end instead of running under the toolbar.
               // https://github.com/Brevilabs/obsidian-copilot-private/issues/588
               <div className="tw-pointer-events-none tw-absolute tw-left-2 tw-top-0 tw-line-clamp-3 tw-select-none tw-text-sm tw-text-muted/60">
-                {placeholder}
+                {placeholder ?? t("Type a message...")}
               </div>
             }
             ErrorBoundary={LexicalErrorBoundary}

@@ -16,6 +16,7 @@ import { getFileIdentityKey } from "@/utils/fileListUtils";
 import { CornerDownLeft, Square, X } from "lucide-react";
 import { App, TFile, TFolder } from "obsidian";
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { t } from "@/lib/i18n";
 import {
   $getRoot,
   $createTextNode,
@@ -144,7 +145,7 @@ export interface ChatInputHandle {
 
 const ChatInput = React.forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput(
   {
-    placeholder = DEFAULT_PLACEHOLDER,
+    placeholder,
     inputMessage,
     setInputMessage,
     handleSendMessage,
@@ -547,7 +548,7 @@ const ChatInput = React.forwardRef<ChatInputHandle, ChatInputProps>(function Cha
                     type="button"
                     className="remove-image-button"
                     onClick={() => setSelectedImages((prev) => prev.filter((_, i) => i !== index))}
-                    title="Remove image"
+                    title={t("Remove image")}
                   >
                     <X className="tw-size-4" />
                   </button>
@@ -569,7 +570,7 @@ const ChatInput = React.forwardRef<ChatInputHandle, ChatInputProps>(function Cha
               onEditorReady={onEditorReady}
               onImagePaste={onAddImage}
               onTagSelected={onTagSelected}
-              placeholder={placeholder}
+              placeholder={placeholder ?? t(DEFAULT_PLACEHOLDER)}
               showTools={showAtMentionTools}
               currentActiveFile={currentActiveNote}
               currentChain={currentChain}
@@ -627,7 +628,7 @@ const ChatInput = React.forwardRef<ChatInputHandle, ChatInputProps>(function Cha
             <Button
               size="icon"
               className={cn(ACCENT_CIRCLE_BUTTON_CLASS)}
-              aria-label="Stop generating"
+              aria-label={t("Stop generating")}
               onClick={() => onStopGenerating()}
             >
               <Square className="tw-size-3 tw-fill-current" />
@@ -641,7 +642,7 @@ const ChatInput = React.forwardRef<ChatInputHandle, ChatInputProps>(function Cha
                   className="tw-text-muted"
                   onClick={onEditCancel}
                 >
-                  <span>Cancel</span>
+                  <span>{t("Cancel")}</span>
                 </Button>
               )}
               {editMode ? (
@@ -652,7 +653,7 @@ const ChatInput = React.forwardRef<ChatInputHandle, ChatInputProps>(function Cha
                   onClick={() => onSendMessage()}
                 >
                   <CornerDownLeft className="!tw-size-3" />
-                  <span>Save</span>
+                  <span>{t("Save")}</span>
                 </Button>
               ) : (
                 <ChatSendButton canSend={hasDraft} onSend={() => onSendMessage()} />

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentHomePreviewList } from "@/agentMode/ui/AgentHomeSection";
 import { FileStatusLabel } from "@/agentMode/ui/FileChangeSummary";
 import { RowActionButton } from "@/agentMode/ui/RecentChatMenu";
@@ -403,9 +404,9 @@ export function ProjectFolderSection({
   ...handlers
 }: ProjectFolderSectionProps): React.ReactElement {
   return (
-    <ProjectFilesSection title="Project folder" detail={folderPath}>
+    <ProjectFilesSection title={t("Project folder")} detail={folderPath}>
       {nodes.length === 0 ? (
-        <div className="tw-px-1.5 tw-py-1 tw-text-ui-small tw-text-faint">No files yet.</div>
+        <div className="tw-px-1.5 tw-py-1 tw-text-ui-small tw-text-faint">{t("No files yet.")}</div>
       ) : (
         <ProjectTreeRows nodes={nodes} {...handlers} />
       )}
@@ -461,7 +462,7 @@ function UnlinkableRow({ name, onUnlink, children }: UnlinkableRowProps): React.
     <div className="tw-group tw-flex tw-min-w-0 tw-items-start">
       <div className="tw-min-w-0 tw-flex-1">{children}</div>
       <div className="tw-flex tw-shrink-0 tw-py-1 tw-opacity-0 focus-within:tw-opacity-100 group-hover:tw-opacity-100">
-        <RowActionButton label={`Unlink ${name}`} onClick={onUnlink}>
+        <RowActionButton label={t("Unlink {name}", { name })} onClick={onUnlink}>
           <X className="tw-size-3.5" />
         </RowActionButton>
       </div>
@@ -499,14 +500,14 @@ function LinkContextMenu({ onLink }: { onLink: (kind: LinkKind) => void }): Reac
           className="tw-mt-1 tw-w-full tw-shrink-0 tw-text-muted"
         >
           <Plus className="tw-size-3" aria-hidden="true" />
-          Link context
+          {t("Link context")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         {LINK_KINDS.map(({ kind, label, icon: Icon }) => (
           <DropdownMenuItem key={kind} onSelect={() => onLink(kind)}>
             <Icon />
-            {label}
+            {t(label)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -524,9 +525,11 @@ export function LinkedSection({
   ...handlers
 }: LinkedSectionProps): React.ReactElement {
   return (
-    <ProjectFilesSection title="Linked">
+    <ProjectFilesSection title={t("Linked")}>
       {rows.length + matches.length + urls.length === 0 && (
-        <div className="tw-px-1.5 tw-py-1 tw-text-ui-small tw-text-faint">Nothing linked yet.</div>
+        <div className="tw-px-1.5 tw-py-1 tw-text-ui-small tw-text-faint">
+          {t("Nothing linked yet.")}
+        </div>
       )}
       {rows.map((row) => (
         <UnlinkableRow
@@ -536,7 +539,7 @@ export function LinkedSection({
         >
           <ProjectTreeRow
             node={row.node}
-            detail={row.missing ? "Not found" : row.parent}
+            detail={row.missing ? t("Not found") : row.parent}
             {...handlers}
           />
         </UnlinkableRow>
@@ -552,7 +555,7 @@ export function LinkedSection({
             <RowLabel
               icon={row.kind === "tag" ? Tag : SlidersHorizontal}
               name={row.label}
-              detail={`${row.count} ${row.count === 1 ? "note" : "notes"}`}
+              detail={row.count === 1 ? t("1 note") : t("{count} notes", { count: row.count })}
               expanded={row.notes !== null}
             />
           </ProjectRow>
@@ -592,7 +595,7 @@ export function FilesDropOverlay(): React.ReactElement {
   return (
     <div className="tw-pointer-events-none tw-absolute tw-inset-0 tw-flex tw-items-center tw-justify-center tw-rounded-md tw-bg-interactive-accent-hsl/10 tw-ring-2 tw-ring-inset tw-ring-ring">
       <span className="tw-rounded-md tw-bg-interactive-accent tw-px-3 tw-py-1 tw-text-ui-small tw-text-on-accent tw-shadow">
-        Link files to this project
+        {t("Link files to this project")}
       </span>
     </div>
   );
@@ -673,14 +676,14 @@ export function ProjectFilesView({
     if (file instanceof TFile) {
       menu.addItem((item) =>
         item
-          .setTitle("Rename...")
+          .setTitle(t("Rename..."))
           .setIcon("pencil")
           .onClick(() => prompts.promptForFileRename(file).catch(logFailure))
       );
     }
     menu.addItem((item) =>
       item
-        .setTitle("Delete")
+        .setTitle(t("Delete"))
         .setIcon("trash-2")
         .onClick(() => prompts.promptForDeletion(file).catch(logFailure))
     );
@@ -695,13 +698,15 @@ export function ProjectFilesView({
 
   const reportFailure = (message: string) => (error: unknown) => {
     logError(`[ProjectFilesView] ${message}`, error);
-    new Notice(`Could not ${message}.`);
+    new Notice(t("Could not {action}.", { action: t(message) }));
   };
 
   const announceLink = (linking: Promise<boolean>, names: string): void => {
     linking
       .then((linked) => {
-        new Notice(linked ? `Linked ${names} to the project` : "Already in this project");
+        new Notice(
+          linked ? t("Linked {names} to the project", { names }) : t("Already in this project")
+        );
       })
       .catch(reportFailure("link to the project"));
   };
@@ -770,14 +775,19 @@ export function ProjectFilesView({
       // Outside folders are usually large or live, so a drop never copies or links one; linking stays an explicit action.
       // https://github.com/Brevilabs/obsidian-copilot-private/issues/897
       new Notice(
-        `Folders from outside the vault can't be added: ${outsideFolderNames.join(", ")}. Move the folder into your vault, or drop the files you need.`
+        t(
+          "Folders from outside the vault can't be added: {names}. Move the folder into your vault, or drop the files you need.",
+          { names: outsideFolderNames.join(", ") }
+        )
       );
     }
     if (outsideFiles.length === 0) return;
     copyIntoProjectSources(app, folderPath, outsideFiles)
       .then((copies) => {
         const names = copies.map((copy) => copy.name).join(", ");
-        new Notice(`Copied ${names} into ${PROJECT_SOURCES_FOLDER_NAME}/`);
+        new Notice(
+          t("Copied {names} into {folder}/", { names, folder: PROJECT_SOURCES_FOLDER_NAME })
+        );
       })
       .catch(reportFailure(`copy into ${PROJECT_SOURCES_FOLDER_NAME}/`));
   };

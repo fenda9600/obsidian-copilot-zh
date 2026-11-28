@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { customAgentsFolderPath, type CustomAgentStore } from "@/agents/CustomAgentStore";
 import { FIRST_AGENT_TEMPLATE } from "@/agents/ui/firstAgentTemplate";
 import {
@@ -39,7 +40,7 @@ export class CreateAgentModal extends Modal {
     private readonly options: CreateAgentDialogOptions
   ) {
     super(app);
-    this.titleEl.setText("New teammate");
+    this.titleEl.setText(t("New teammate"));
   }
 
   onOpen(): void {
@@ -85,9 +86,11 @@ export class CreateAgentModal extends Modal {
       this.app,
       () => this.closeForGood(),
       "",
-      `Discard ${this.closeGuard.name || "this teammate"}?`,
-      "Discard",
-      "Keep editing",
+      this.closeGuard.name
+        ? t("Discard {name}?", { name: this.closeGuard.name })
+        : t("Discard this teammate?"),
+      t("Discard"),
+      t("Keep editing"),
       () => {
         this.afterClose = null;
       },

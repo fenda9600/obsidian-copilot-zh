@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React from "react";
 import type { CustomModel } from "@/aiParams";
 import { getProviderLabel } from "@/lib/model-display-utils";
@@ -29,7 +30,7 @@ export const ModelCapabilityIcons: React.FC<ModelCapabilityIconsProps> = ({
   if (capabilities === undefined) return null;
   if (capabilities.includes(ModelCapability.VISION)) return null;
   return (
-    <HelpTooltip content={NO_VISION_LABEL} side="top">
+    <HelpTooltip content={t(NO_VISION_LABEL)} side="top">
       <EyeOff
         className="tw-text-muted"
         style={{ width: iconSize, height: iconSize }}

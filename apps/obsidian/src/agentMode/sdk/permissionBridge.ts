@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type {
   CanUseTool,
   PermissionMode,
@@ -171,10 +172,15 @@ const SAVED_DESTINATIONS: ReadonlyArray<[PermissionUpdate["destination"], string
 ];
 
 function describeSuggestionScope(suggestions: PermissionUpdate[]): string {
-  const covers = suggestions.flatMap(describeUpdate).join(", ") || "Claude Code's suggested rule";
+  const covers =
+    suggestions.flatMap(describeUpdate).join(", ") || t("Claude Code's suggested rule");
   const saved = SAVED_DESTINATIONS.find(([d]) => suggestions.some((s) => s.destination === d));
-  if (!saved) return `Covers ${covers} until this chat ends. Start a new chat to undo.`;
-  return `Covers ${covers}. Saved to ${saved[1]}. Remove it there to undo.`;
+  if (!saved)
+    return t("Covers {covers} until this chat ends. Start a new chat to undo.", { covers });
+  return t("Covers {covers}. Saved to {destination}. Remove it there to undo.", {
+    covers,
+    destination: t(saved[1]),
+  });
 }
 
 function describeUpdate(update: PermissionUpdate): string[] {
@@ -185,9 +191,13 @@ function describeUpdate(update: PermissionUpdate): string[] {
         r.ruleContent ? `${r.toolName}(${r.ruleContent})` : r.toolName
       );
     case "setMode":
-      return [update.mode === "acceptEdits" ? "all file edits" : `${update.mode} mode`];
+      return [
+        update.mode === "acceptEdits"
+          ? t("all file edits")
+          : t("{mode} mode", { mode: update.mode }),
+      ];
     case "addDirectories":
-      return update.directories.map((d) => `access to ${d}`);
+      return update.directories.map((d) => t("access to {path}", { path: d }));
     case "removeRules":
     case "removeDirectories":
       return [];

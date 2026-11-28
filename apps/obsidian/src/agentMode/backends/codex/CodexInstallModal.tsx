@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useBackendAuthState } from "@/agentMode/session/useBackendAuthState";
 import type { CodexBinaryManager } from "@/agentMode/backends/codex/CodexBinaryManager";
 import { CODEX_PINNED_VERSION, codexSignInCommand } from "@/agentMode/backends/codex/cliSetup";
@@ -70,7 +71,7 @@ export const CodexConfigContainer: React.FC<CodexConfigContainerProps> = ({ mana
   try {
     destination = formatBinaryPathForDisplay(manager.getDataDir());
   } catch {
-    destination = "Unavailable";
+    destination = t("Unavailable");
   }
 
   const install = (): void => {
@@ -84,7 +85,7 @@ export const CodexConfigContainer: React.FC<CodexConfigContainerProps> = ({ mana
   const saveCustomPath = async (path: string): Promise<string | null> => {
     try {
       await manager.setCustomBinaryPath(path);
-      new Notice("Codex adapter path saved.");
+      new Notice(t("Codex adapter path saved."));
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
@@ -94,10 +95,12 @@ export const CodexConfigContainer: React.FC<CodexConfigContainerProps> = ({ mana
   const clearCustomPath = async (): Promise<void> => {
     try {
       await manager.setCustomBinaryPath(null);
-      new Notice("Codex adapter path cleared.");
+      new Notice(t("Codex adapter path cleared."));
     } catch (error) {
       new Notice(
-        `Couldn't clear the custom path: ${error instanceof Error ? error.message : String(error)}`
+        t("Couldn't clear the custom path: {message}", {
+          message: error instanceof Error ? error.message : String(error),
+        })
       );
     }
   };
@@ -110,20 +113,27 @@ export const CodexConfigContainer: React.FC<CodexConfigContainerProps> = ({ mana
         async () => {
           try {
             await manager.uninstall();
-            new Notice(`Codex adapter uninstalled (freed ${size}).`);
+            new Notice(t("Codex adapter uninstalled (freed {size}).", { size }));
           } catch (error) {
             new Notice(
-              `Couldn't uninstall the Codex adapter: ${error instanceof Error ? error.message : String(error)}`
+              t("Couldn't uninstall the Codex adapter: {message}", {
+                message: error instanceof Error ? error.message : String(error),
+              })
             );
           }
         },
-        `Remove all Copilot-managed Codex adapter downloads (${size})? Your own binary and Codex login are kept.`,
-        "Uninstall Codex adapter",
-        "Uninstall"
+        t(
+          "Remove all Copilot-managed Codex adapter downloads ({size})? Your own binary and Codex login are kept.",
+          { size }
+        ),
+        t("Uninstall Codex adapter"),
+        t("Uninstall")
       ).open();
     } catch (error) {
       new Notice(
-        `Couldn't inspect Codex downloads: ${error instanceof Error ? error.message : String(error)}`
+        t("Couldn't inspect Codex downloads: {message}", {
+          message: error instanceof Error ? error.message : String(error),
+        })
       );
     }
   };

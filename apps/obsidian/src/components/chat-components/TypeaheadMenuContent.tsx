@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import { ChevronRight, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export interface TypeaheadOption {
   key: string;
@@ -99,7 +100,7 @@ export function TypeaheadMenuContent({
             ...(width && { width }),
           }}
         >
-          <div className="tw-mb-1 tw-text-xs tw-text-muted">Preview</div>
+          <div className="tw-mb-1 tw-text-xs tw-text-muted">{t("Preview")}</div>
           {options[selectedIndex].subtitle && (
             <div className="tw-mb-2 tw-text-xs tw-text-muted">
               {options[selectedIndex].subtitle}
@@ -166,7 +167,7 @@ export function TypeaheadMenuContent({
                         {option.icon}
                         <span className="tw-font-medium">{option.title}</span>
                         {option.lockedNote && !("data" in option) && (
-                          <span className="tw-text-xs">{option.lockedNote}</span>
+                          <span className="tw-text-xs">{t(option.lockedNote)}</span>
                         )}
                       </div>
                       {option.lockedNote ? (
@@ -194,7 +195,7 @@ export function TypeaheadMenuContent({
                       </div>
                       {option.lockedNote && (
                         <Lock
-                          aria-label={option.lockedNote}
+                          aria-label={t(option.lockedNote)}
                           className="tw-size-4 tw-shrink-0 tw-text-faint"
                         />
                       )}
@@ -214,7 +215,7 @@ export function TypeaheadMenuContent({
               value={searchQuery}
               onChange={handleSearchChange}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Search..."
+              placeholder={t("Search...")}
               autoFocus
               className="tw-w-full tw-rounded-md !tw-border-none !tw-bg-transparent tw-px-1 tw-py-0 tw-text-sm tw-text-normal placeholder:tw-text-muted focus:!tw-shadow-none"
             />

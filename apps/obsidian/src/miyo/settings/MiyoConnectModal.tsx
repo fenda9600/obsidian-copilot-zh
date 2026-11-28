@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MIYO_ADD_FOLDER_DEEPLINK_URL, MIYO_DEEPLINK_URL } from "@/miyo/miyoUtils";
@@ -66,11 +67,12 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
               <CircleAlert className="tw-size-5" />
             </IconTile>
             <div className="tw-text-lg tw-font-semibold tw-text-normal">
-              Miyo isn&apos;t running
+              {t("Miyo isn't running")}
             </div>
             <div className="tw-text-sm tw-text-muted">
-              Copilot couldn&apos;t reach a local Miyo instance. If you haven&apos;t installed Miyo
-              yet, download it; if it&apos;s installed, open the app, then retry.
+              {t(
+                "Copilot couldn't reach a local Miyo instance. If you haven't installed Miyo yet, download it; if it's installed, open the app, then retry."
+              )}
             </div>
           </div>
           <div className="tw-flex tw-gap-2">
@@ -79,19 +81,19 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
               className="tw-flex-1 tw-justify-center"
               onClick={() => window.open(downloadUrl, "_blank")}
             >
-              Download Miyo <ArrowUpRight className="tw-size-3.5" />
+              {t("Download Miyo")} <ArrowUpRight className="tw-size-3.5" />
             </Button>
             <Button
               variant="secondary"
               className="tw-flex-1 tw-justify-center tw-border-none tw-shadow-none"
               onClick={() => window.open(MIYO_DEEPLINK_URL, "_blank")}
             >
-              <MonitorDown className="tw-size-3.5" /> Open Miyo
+              <MonitorDown className="tw-size-3.5" /> {t("Open Miyo")}
             </Button>
           </div>
           <div className="tw-flex tw-items-center tw-justify-between">
             <Button variant="ghost2" size="sm" onClick={onClose}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="link"
@@ -99,7 +101,7 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
               className="tw-border-none tw-bg-transparent tw-shadow-none"
               onClick={onRetry}
             >
-              <RefreshCw className="tw-size-3.5" /> Retry connection
+              <RefreshCw className="tw-size-3.5" /> {t("Retry connection")}
             </Button>
           </div>
         </>
@@ -112,37 +114,37 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
               <CheckSquare className="tw-size-5" />
             </IconTile>
             <div className="tw-text-lg tw-font-semibold tw-text-normal">
-              Register this vault with Miyo
+              {t("Register this vault with Miyo")}
             </div>
             <div className="tw-text-sm tw-text-muted">
               {canAutoAdd ? (
                 <>
-                  Miyo is running. Copilot will register{" "}
-                  <span className="tw-font-semibold tw-text-normal">this vault</span> so Miyo can
-                  index it locally for search and chat — unlimited, no credits. The folders you
-                  register are the boundary Miyo works within; if you turn on Miyo&apos;s Relay
-                  connector, ChatGPT and Claude can reach this vault too.
+                  {t("Miyo is running. Copilot will register")}{" "}
+                  <span className="tw-font-semibold tw-text-normal">{t("this vault")}</span>{" "}
+                  {t(
+                    "so Miyo can index it locally for search and chat — unlimited, no credits. The folders you register are the boundary Miyo works within; if you turn on Miyo's Relay connector, ChatGPT and Claude can reach this vault too."
+                  )}
                 </>
               ) : (
                 <>
-                  Miyo is running, but{" "}
-                  <span className="tw-font-semibold tw-text-normal">this vault</span> isn&apos;t
-                  added to it yet. Open Miyo, add this vault as a folder, then retry — Miyo indexes
-                  it locally for search and chat, unlimited and no credits. If you turn on
-                  Miyo&apos;s Relay connector, ChatGPT and Claude can reach it too.
+                  {t("Miyo is running, but")}{" "}
+                  <span className="tw-font-semibold tw-text-normal">{t("this vault")}</span>{" "}
+                  {t(
+                    "isn't added to it yet. Open Miyo, add this vault as a folder, then retry — Miyo indexes it locally for search and chat, unlimited and no credits. If you turn on Miyo's Relay connector, ChatGPT and Claude can reach it too."
+                  )}
                 </>
               )}
             </div>
             {addError && (
               <div className="tw-text-sm tw-text-error">
-                Couldn&apos;t register this vault with Miyo. Please try again.
+                {t("Couldn't register this vault with Miyo. Please try again.")}
               </div>
             )}
           </div>
           {canAutoAdd ? (
             <div className="tw-flex tw-items-center tw-justify-end tw-gap-2">
               <Button variant="secondary" size="sm" onClick={onClose}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="default"
@@ -152,10 +154,10 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
               >
                 {adding ? (
                   <>
-                    <RefreshCw className="tw-size-3.5 tw-animate-spin" /> Registering…
+                    <RefreshCw className="tw-size-3.5 tw-animate-spin" /> {t("Registering…")}
                   </>
                 ) : (
-                  "Register & connect"
+                  t("Register & connect")
                 )}
               </Button>
             </div>
@@ -167,12 +169,12 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
                   className="tw-flex-1 tw-justify-center"
                   onClick={() => window.open(MIYO_ADD_FOLDER_DEEPLINK_URL, "_blank")}
                 >
-                  <MonitorDown className="tw-size-3.5" /> Open Miyo
+                  <MonitorDown className="tw-size-3.5" /> {t("Open Miyo")}
                 </Button>
               </div>
               <div className="tw-flex tw-items-center tw-justify-between">
                 <Button variant="ghost2" size="sm" onClick={onClose}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button
                   variant="link"
@@ -180,7 +182,7 @@ export const MiyoConnectContent: React.FC<MiyoConnectContentProps> = ({
                   className="tw-border-none tw-bg-transparent tw-shadow-none"
                   onClick={onRetry}
                 >
-                  <RefreshCw className="tw-size-3.5" /> Retry
+                  <RefreshCw className="tw-size-3.5" /> {t("Retry")}
                 </Button>
               </div>
             </>

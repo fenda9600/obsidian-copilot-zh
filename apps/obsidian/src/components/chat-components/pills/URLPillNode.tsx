@@ -9,6 +9,7 @@ import {
 } from "lexical";
 import { BasePillNode, getEditorDocument, SerializedBasePillNode } from "./BasePillNode";
 import { PillBadge } from "./PillBadge";
+import { t } from "@/lib/i18n";
 
 export interface SerializedURLPillNode extends SerializedBasePillNode {
   url: string;
@@ -123,7 +124,7 @@ export class URLPillNode extends BasePillNode {
       <PillBadge className="tw-whitespace-nowrap">
         <div className="tw-flex tw-items-center tw-gap-1">
           <span className="tw-max-w-40 tw-truncate">{displayText}</span>
-          {this.__isActive && <span className="tw-text-xs tw-text-faint">Active</span>}
+          {this.__isActive && <span className="tw-text-xs tw-text-faint">{t("Active")}</span>}
         </div>
       </PillBadge>
     );

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { BackendDescriptor, BackendId, InstallState } from "@/agentMode/session/types";
 
 export type AgentSelectStatus =
@@ -57,7 +58,7 @@ export function buildAgentSelectRows(
     return {
       id: descriptor.id,
       name: descriptor.displayName,
-      description: descriptor.setupDescription,
+      description: t(descriptor.setupDescription),
       status: toSelectStatus(state.kind),
       recommended: descriptor.id === recommendedId,
       statusMessage: statusMessageOf(state),
@@ -68,17 +69,17 @@ export function buildAgentSelectRows(
 export function resolveAgentSelectCta(row: AgentSelectRow): AgentSelectCta {
   if (row.status === "checking") {
     return {
-      label: "Checking…",
-      note: `Checking ${row.name} setup…`,
+      label: t("Checking…"),
+      note: t("Checking {name} setup…", { name: row.name }),
       action: "wait",
     };
   }
   if (row.status === "installed") {
-    return { label: "Start chat", note: null, action: "start" };
+    return { label: t("Start chat"), note: null, action: "start" };
   }
   return {
-    label: "Configure",
-    note: row.statusMessage ?? `${row.name} isn't set up on this machine yet.`,
+    label: t("Configure"),
+    note: row.statusMessage ?? t("{name} isn't set up on this machine yet.", { name: row.name }),
     action: "configure",
   };
 }

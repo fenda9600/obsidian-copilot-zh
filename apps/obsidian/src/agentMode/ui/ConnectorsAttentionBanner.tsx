@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentStatusCard } from "@/agentMode/ui/AgentStatusCard";
 import type { ConnectionManager } from "@/connectors/connectionManager";
 import { useIsConnectorsEnabled } from "@/connectors/connectorsEntitlement";
@@ -23,9 +24,9 @@ export function ConnectorsAttentionBanner({
   return (
     <AgentStatusCard
       layout="row"
-      message="You have connectors that need your attention"
+      message={t("You have connectors that need your attention")}
       action={{
-        label: "Manage",
+        label: t("Manage"),
         onClick: (event) => openCopilotSettings(app, event.currentTarget.win, "connectors"),
       }}
     />

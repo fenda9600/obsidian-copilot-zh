@@ -4,6 +4,7 @@ import { isDesktopRuntime } from "@/utils/desktopRuntime";
 import { FileText, Wrench, Folder, Globe, Paperclip } from "lucide-react";
 import { TypeaheadOption } from "@/components/chat-components/TypeaheadMenuContent";
 import type { WebTabContext } from "@/types/message";
+import { t } from "@/lib/i18n";
 
 export type AtMentionCategory =
   | "customAgent"
@@ -84,6 +85,10 @@ export function useAtMentionCategories(showTools: boolean = false): CategoryOpti
         return isDesktopRuntime();
       }
       return true;
-    });
+    }).map((cat) => ({
+      ...cat,
+      title: t(cat.title),
+      subtitle: cat.subtitle ? t(cat.subtitle) : cat.subtitle,
+    }));
   }, [showTools]);
 }

@@ -1,6 +1,7 @@
 import { Coins } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import React from "react";
+import { t } from "@/lib/i18n";
 
 interface TokenCounterProps {
   tokenCount: number | null;
@@ -26,7 +27,9 @@ export const TokenCounter: React.FC<TokenCounterProps> = ({ tokenCount }) => {
           <span>{formatTokenCount(tokenCount)}</span>
         </div>
       </TooltipTrigger>
-      <TooltipContent>Context used: {tokenCount.toLocaleString()}</TooltipContent>
+      <TooltipContent>
+        {t("Context used: {count}", { count: tokenCount.toLocaleString() })}
+      </TooltipContent>
     </Tooltip>
   );
 };

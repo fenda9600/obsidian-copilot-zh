@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { QueuedAgentMessage } from "@/agentMode/session/AgentInputDraftStore";
 import type { QueuedPrompt } from "@/agentMode/session/types";
 import { Button } from "@/components/ui/button";
@@ -40,8 +41,8 @@ const QueuedMessageRow: React.FC<QueuedMessageRowProps> = ({ message, children }
   const label =
     message.text ||
     (message.promptContent?.some((block) => block.type === "image")
-      ? "Image attachment"
-      : "Empty message");
+      ? t("Image attachment")
+      : t("Empty message"));
   return (
     <div
       className="tw-flex tw-min-w-0 tw-items-center tw-gap-2 tw-rounded-md tw-bg-secondary-alt tw-px-2 tw-py-1 tw-text-ui-smaller"
@@ -76,7 +77,7 @@ export const QueuedMessageList: React.FC<QueuedMessageListProps> = ({
       {delivering.length > 0 && (
         <div className="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
           <div className="tw-min-w-0 tw-flex-1 tw-truncate tw-px-1 tw-text-ui-smaller tw-text-muted">
-            The agent reads these at its next step
+            {t("The agent reads these at its next step")}
           </div>
           {/* Interrupting hands Claude every waiting message at once, so Send now belongs to the section, not to a row. https://github.com/Brevilabs/obsidian-copilot-private/issues/789 */}
           {onSendNow && (
@@ -84,11 +85,11 @@ export const QueuedMessageList: React.FC<QueuedMessageListProps> = ({
               variant="ghost2"
               size="fit"
               className="tw-shrink-0 tw-whitespace-nowrap tw-text-ui-smaller tw-text-muted"
-              aria-label="Send waiting messages now"
-              title="Stop the agent's current reply and have it read these now"
+              aria-label={t("Send waiting messages now")}
+              title={t("Stop the agent's current reply and have it read these now")}
               onClick={onSendNow}
             >
-              Send now
+              {t("Send now")}
             </Button>
           )}
         </div>
@@ -96,14 +97,14 @@ export const QueuedMessageList: React.FC<QueuedMessageListProps> = ({
       {delivering.map((m) => (
         <QueuedMessageRow key={m.id} message={m}>
           {onWithdraw && (
-            <RemoveButton label="Withdraw queued message" onClick={() => onWithdraw(m.id)} />
+            <RemoveButton label={t("Withdraw queued message")} onClick={() => onWithdraw(m.id)} />
           )}
         </QueuedMessageRow>
       ))}
-      {held.length > 0 && <GroupCaption>Sends when the agent finishes</GroupCaption>}
+      {held.length > 0 && <GroupCaption>{t("Sends when the agent finishes")}</GroupCaption>}
       {held.map((m) => (
         <QueuedMessageRow key={m.id} message={m}>
-          <RemoveButton label="Remove queued message" onClick={() => onRemove(m.id)} />
+          <RemoveButton label={t("Remove queued message")} onClick={() => onRemove(m.id)} />
         </QueuedMessageRow>
       ))}
     </div>

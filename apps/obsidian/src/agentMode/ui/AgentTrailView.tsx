@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React, { useMemo } from "react";
 import { agentResponseText, buildAgentTrail } from "@/agentMode/ui/agentTrail";
 import type {
@@ -70,11 +71,14 @@ function stopReasonNotice(
   stopReason: StopReason | undefined,
   agentCancelCause: AgentCancelCause | undefined
 ): string | undefined {
-  if (agentCancelCause) return AGENT_CANCEL_NOTICES[agentCancelCause];
+  if (agentCancelCause) return t(AGENT_CANCEL_NOTICES[agentCancelCause]);
   const cause = stopReason && EARLY_STOP_CAUSES[stopReason];
   return (
     cause &&
-    `**Stopped early:** ${cause}, so its last step may not have run. Send another message to continue.`
+    t(
+      "**Stopped early:** {cause}, so its last step may not have run. Send another message to continue.",
+      { cause: t(cause) }
+    )
   );
 }
 
@@ -344,7 +348,7 @@ interface PlanPillProps {
 const PlanPill: React.FC<PlanPillProps> = ({ entries }) =>
   entries.length === 0 ? null : (
     <div className="tw-my-1 tw-rounded tw-border tw-border-border tw-bg-secondary tw-px-2 tw-py-1">
-      <p className="tw-mb-1 tw-text-xs tw-text-muted">Plan</p>
+      <p className="tw-mb-1 tw-text-xs tw-text-muted">{t("Plan")}</p>
       <ul className="tw-flex tw-flex-col tw-gap-0.5 tw-text-sm">
         {entries.map((e, i) => (
           // eslint-disable-next-line @eslint-react/no-array-index-key -- plan entries are positional and may share content

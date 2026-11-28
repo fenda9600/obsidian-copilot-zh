@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import type { CapabilityStatus } from "@/miyo/miyoStatusStore";
 import { Input } from "@/components/ui/input";
@@ -36,13 +37,13 @@ export function MiyoConnectionPanel({
 }: MiyoConnectionPanelProps) {
   const groupId = React.useId();
   const connected = enabled && (status === "available" || status === "stale");
-  const statusLabel = checking ? "Checking…" : connected ? "Connected" : "Offline";
+  const statusLabel = checking ? t("Checking…") : connected ? t("Connected") : t("Offline");
   return (
-    <SettingSection label="Connection">
+    <SettingSection label={t("Connection")}>
       <div className="tw-space-y-3 tw-py-4">
         <div
           role="radiogroup"
-          aria-label="Miyo connection"
+          aria-label={t("Miyo connection")}
           className="tw-flex tw-flex-wrap tw-gap-3"
         >
           {(["local", "remote"] as const).map((value) => {
@@ -71,7 +72,7 @@ export function MiyoConnectionPanel({
                       onChange={() => onModeChange(value)}
                     />
                     <span className="tw-text-sm tw-font-medium">
-                      {value === "local" ? "Local" : "Remote server"}
+                      {value === "local" ? t("Local") : t("Remote server")}
                     </span>
                   </span>
                   {activeMode === value && !unavailable && (
@@ -86,10 +87,10 @@ export function MiyoConnectionPanel({
                 </div>
                 <span className="tw-block tw-text-xs tw-text-muted">
                   {value === "remote"
-                    ? "Connect using a server address."
+                    ? t("Connect using a server address.")
                     : unavailable
-                      ? "Needs Miyo running on this device. Use Remote server instead."
-                      : "Connect to Miyo running locally."}
+                      ? t("Needs Miyo running on this device. Use Remote server instead.")
+                      : t("Connect to Miyo running locally.")}
                 </span>
               </label>
             );
@@ -98,7 +99,7 @@ export function MiyoConnectionPanel({
         {mode === "remote" ? (
           <div className="tw-space-y-2">
             <label htmlFor={`${groupId}-address`} className="tw-block tw-text-xs tw-font-medium">
-              Server address
+              {t("Server address")}
             </label>
             <Input
               id={`${groupId}-address`}
@@ -110,20 +111,20 @@ export function MiyoConnectionPanel({
           </div>
         ) : (
           <div className="tw-text-xs tw-text-muted">
-            Open Miyo on this computer, then connect. Don&apos;t have it yet?{" "}
+            {t("Open Miyo on this computer, then connect. Don't have it yet?")}{" "}
             <a
               href={downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="tw-text-accent"
             >
-              Download
+              {t("Download")}
             </a>
           </div>
         )}
         {error && (
           <div role="alert" className="tw-text-xs tw-text-error">
-            {error}
+            {t(error)}
           </div>
         )}
         {children}

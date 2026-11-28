@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,12 +39,12 @@ const MODE_DISPLAY: Record<CopilotMode, { label: string; description: string }> 
 };
 
 function getModeLabel(value: CopilotMode): string {
-  return MODE_DISPLAY[value]?.label ?? value;
+  return t(MODE_DISPLAY[value]?.label ?? value);
 }
 
 export function ModePicker({ override, className }: ModePickerProps) {
   const { options, value, onChange, disabled } = override;
-  const triggerLabel = value ? getModeLabel(value) : "Mode";
+  const triggerLabel = value ? getModeLabel(value) : t("Mode");
 
   return (
     <DropdownMenu>
@@ -60,7 +61,7 @@ export function ModePicker({ override, className }: ModePickerProps) {
               "tw-text-red/70 hover:tw-text-red/100 focus-visible:tw-text-red/100",
             className
           )}
-          title="Mode"
+          title={t("Mode")}
         >
           <span className="tw-truncate">{triggerLabel}</span>
           {!disabled && <ChevronDown className="tw-mt-0.5 tw-size-4 tw-shrink-0" />}
@@ -81,11 +82,11 @@ export function ModePicker({ override, className }: ModePickerProps) {
               </div>
               <div className="tw-flex tw-flex-col tw-gap-0.5">
                 <span className="tw-text-sm tw-font-medium tw-text-normal">
-                  {display?.label ?? opt.label}
+                  {t(display?.label ?? opt.label)}
                 </span>
                 {display?.description && (
                   <span className="tw-text-xs tw-leading-snug tw-text-muted">
-                    {display.description}
+                    {t(display.description)}
                   </span>
                 )}
               </div>

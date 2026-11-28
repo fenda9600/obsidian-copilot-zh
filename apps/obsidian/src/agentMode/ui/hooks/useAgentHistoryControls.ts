@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { backendRegistry } from "@/agentMode/backends/registry";
 import { formatChatDeleteNotice, formatChatsResultNotice } from "@/lib/chatDeleteText";
 import type { AgentSessionManager } from "@/agentMode/session/AgentSessionManager";
@@ -102,7 +103,7 @@ export function useAgentHistoryControls(
         return await action();
       } catch (error) {
         logError(`[AgentMode] ${label} failed`, error);
-        new Notice(`Failed to ${label}.`);
+        new Notice(t("Failed to {action}.", { action: t(label) }));
         if (rethrow) throw error;
       }
     },
@@ -191,7 +192,7 @@ export function useAgentHistoryControls(
             new Notice(
               formatChatDeleteNotice(item?.backendId ? backendRegistry[item.backendId] : undefined)
             );
-            if (!bookmarkRemoved) new Notice("Failed to remove chat bookmark.");
+            if (!bookmarkRemoved) new Notice(t("Failed to remove chat bookmark."));
           },
           true
         );
@@ -375,10 +376,10 @@ export function useAgentHistoryControls(
         if (!link) throw new Error(`No chat link for "${notePath}".`);
         if (bookmarked) {
           bookmarks.add(link, title);
-          new Notice("Bookmarked.");
+          new Notice(t("Bookmarked."));
         } else {
           bookmarks.remove(link);
-          new Notice("Removed from bookmarks.");
+          new Notice(t("Removed from bookmarks."));
         }
         replaceChatRowId(id, notePath);
       });

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentTrail } from "@/agentMode/ui/AgentTrailView";
 import { AskUserQuestionCard } from "@/agentMode/ui/AskUserQuestionCard";
 import { PlanProposalCard } from "@/agentMode/ui/PlanProposalCard";
@@ -401,7 +402,7 @@ const AgentChatMessages = memo(
         {pendingActionId ? (
           <div
             role="region"
-            aria-label="Pending actions"
+            aria-label={t("Pending actions")}
             data-testid="agent-action-rail"
             // max-h + overflow-y: a verbose question can exceed a short chat pane, and its
             // resolution controls must stay reachable.

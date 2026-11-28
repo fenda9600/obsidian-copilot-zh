@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { BREVILABS_API_BASE_URL } from "@/constants";
 import { logError } from "@/logger";
 import {
@@ -45,12 +46,16 @@ function readServerReason(text: string): string | undefined {
 function readUploadResult(status: number, text: string): ReportUploadResult {
   if (status < 200 || status >= 300) {
     const reason = readServerReason(text);
-    throw new ReportUploadError(`Upload failed (HTTP ${status})${reason ? `: ${reason}` : ""}`);
+    throw new ReportUploadError(
+      reason
+        ? t("Upload failed (HTTP {status}): {reason}", { status, reason })
+        : t("Upload failed (HTTP {status})", { status })
+    );
   }
 
   const malformed = () =>
     new ReportUploadError(
-      "The report server's response could not be read, so the upload is unconfirmed."
+      t("The report server's response could not be read, so the upload is unconfirmed.")
     );
   let payload: unknown;
   try {
@@ -80,17 +85,17 @@ export function createReportUploader(deps: ReportUploaderDeps): ReportUploader {
       installId = deps.installId();
     } catch {
       throw new ReportUploadError(
-        "Copilot could not get a valid saved device ID, so nothing was uploaded."
+        t("Copilot could not get a valid saved device ID, so nothing was uploaded.")
       );
     }
     if (!CLIENT_VERSION_PATTERN.test(deps.clientVersion) || deps.clientVersion === "unknown") {
       throw new ReportUploadError(
-        "Copilot could not determine its own version, so nothing was uploaded."
+        t("Copilot could not determine its own version, so nothing was uploaded.")
       );
     }
 
     const deadlineError = new ReportUploadError(
-      "The upload timed out, so the outcome is unconfirmed."
+      t("The upload timed out, so the outcome is unconfirmed.")
     );
     let deadlineTimer: number | undefined;
     const deadline = new Promise<never>((_, reject) => {
@@ -117,7 +122,7 @@ export function createReportUploader(deps: ReportUploaderDeps): ReportUploader {
     } catch (err) {
       if (err === deadlineError) throw err;
       logError("[reportUpload] the transport failed without returning a response:", err);
-      throw new ReportUploadError("The upload did not complete, so its outcome is unconfirmed.");
+      throw new ReportUploadError(t("The upload did not complete, so its outcome is unconfirmed."));
     } finally {
       window.clearTimeout(deadlineTimer);
     }

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ChatStateHost } from "@/agentMode/session/chatExtension";
 import { listBackendDescriptors } from "@/agentMode/backends/registry";
 import { buildAgentModelChoices } from "@/agentMode/ui/agentModelPickerHelpers";
@@ -44,7 +45,7 @@ export function AgentDraftCard({
     >
       <div className="tw-flex tw-items-center tw-gap-2 tw-font-semibold">
         <UserPlus className="tw-size-4 tw-shrink-0" />
-        New teammate draft
+        {t("New teammate draft")}
       </div>
       <div className="tw-flex tw-items-center tw-gap-2">
         <AgentFace src={NEUTRAL_FACE_SRC} size="m" />
@@ -64,10 +65,10 @@ export function AgentDraftCard({
       )}
       <div className="tw-flex tw-flex-wrap tw-justify-end tw-gap-2">
         <Button variant="ghost" size="sm" onClick={onDismiss}>
-          Not now
+          {t("Not now")}
         </Button>
         <Button variant="default" size="sm" onClick={onReview}>
-          Review and create…
+          {t("Review and create…")}
         </Button>
       </div>
     </div>
@@ -122,7 +123,9 @@ function openAgentDraft(
         .then(focusInput)
         .catch((error: unknown) => {
           logError("[Custom agents] new chat with a drafted agent failed", error);
-          new Notice(`Couldn't start a chat with ${agent.name}. Please try again.`);
+          new Notice(
+            t("Couldn't start a chat with {name}. Please try again.", { name: agent.name })
+          );
         });
     },
   }).open();

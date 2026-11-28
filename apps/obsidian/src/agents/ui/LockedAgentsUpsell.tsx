@@ -1,3 +1,4 @@
+import { getActiveLocale, t } from "@/lib/i18n";
 import { joinNames } from "@/agents/agentReply";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import { AgentFace } from "@/agents/ui/AgentFace";
@@ -22,6 +23,8 @@ export function LockedAgentsUpsellContent({
   onClose,
 }: LockedAgentsUpsellContentProps): React.ReactElement {
   const one = agents.length === 1;
+  const agentNames = agents.map((agent) => agent.name);
+  const names = getActiveLocale() === "zh" ? agentNames.join("、") : joinNames(agentNames);
   return (
     <div className="tw-flex tw-flex-col tw-gap-4 tw-text-sm">
       <div className="tw-flex tw-flex-wrap tw-justify-center tw-gap-3.5">
@@ -36,7 +39,15 @@ export function LockedAgentsUpsellContent({
         ))}
       </div>
       <p className="tw-m-0">
-        {`${joinNames(agents.map((agent) => agent.name))} ${one ? "keeps its" : "keep their"} instructions and memory. You need a valid Supporter license to activate ${one ? "it" : "them"} again.`}
+        {one
+          ? t(
+              "{names} keeps its instructions and memory. You need a valid Supporter license to activate it again.",
+              { names }
+            )
+          : t(
+              "{names} keep their instructions and memory. You need a valid Supporter license to activate them again.",
+              { names }
+            )}
       </p>
       <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2">
         <Button
@@ -46,10 +57,10 @@ export function LockedAgentsUpsellContent({
             onClose();
           }}
         >
-          See plans <ExternalLink className="tw-size-4" />
+          {t("See plans")} <ExternalLink className="tw-size-4" />
         </Button>
         <EnterLicenseKeyButton primary onOpenSettings={onClose}>
-          Enter license key
+          {t("Enter license key")}
         </EnterLicenseKeyButton>
       </div>
     </div>
@@ -62,7 +73,9 @@ export class LockedAgentsUpsellModal extends ReactModal {
     private readonly agents: readonly LockedAgent[]
   ) {
     super(app);
-    this.titleEl.setText(`This vault has ${countOf(agents.length, "teammate")}`);
+    this.titleEl.setText(
+      t("This vault has {teammates}", { teammates: countOf(agents.length, "teammate") })
+    );
   }
 
   protected renderContent(close: () => void): React.ReactElement {

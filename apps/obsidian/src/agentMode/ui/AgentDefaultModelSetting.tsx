@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { resolveEffort } from "@/lib/model-effort";
 import { SettingItem } from "@/components/ui/setting-item";
 import { logError } from "@/logger";
@@ -74,18 +75,21 @@ export const AgentDefaultModelSetting: React.FC<Props> = ({ descriptor, manager 
     hasExplicitDefault && !enabledOptions.some((o) => o.value === selectedBaseId);
   const modelOptions = defaultMissingFromEnabled
     ? [
-        { label: AGENT_DEFAULT_LABEL, value: AGENT_DEFAULT_VALUE },
-        { label: `${current?.baseModelId} (disabled)`, value: selectedBaseId },
+        { label: t(AGENT_DEFAULT_LABEL), value: AGENT_DEFAULT_VALUE },
+        {
+          label: t("{model} (disabled)", { model: current?.baseModelId ?? "" }),
+          value: selectedBaseId,
+        },
         ...enabledOptions,
       ]
-    : [{ label: AGENT_DEFAULT_LABEL, value: AGENT_DEFAULT_VALUE }, ...enabledOptions];
+    : [{ label: t(AGENT_DEFAULT_LABEL), value: AGENT_DEFAULT_VALUE }, ...enabledOptions];
 
   return (
     <>
       <SettingItem
         type="select"
-        title="Default model"
-        description="Used for new chats on this agent. Open chats switch on their next turn."
+        title={t("Default model")}
+        description={t("Used for new chats on this agent. Open chats switch on their next turn.")}
         value={selectedBaseId}
         onChange={onModelChange}
         options={modelOptions}
@@ -93,7 +97,7 @@ export const AgentDefaultModelSetting: React.FC<Props> = ({ descriptor, manager 
       <AgentDefaultEffortSetting
         value={current?.effort ?? null}
         options={effortOptions}
-        disabledLabel={hasExplicitDefault ? EFFORT_NOT_SUPPORTED_LABEL : AGENT_DEFAULT_LABEL}
+        disabledLabel={t(hasExplicitDefault ? EFFORT_NOT_SUPPORTED_LABEL : AGENT_DEFAULT_LABEL)}
         onChange={onEffortChange}
       />
     </>
@@ -102,5 +106,5 @@ export const AgentDefaultModelSetting: React.FC<Props> = ({ descriptor, manager 
 
 function modelOptionLabel(entry: EnabledModelEntry): string {
   const base = entry.name || entry.baseModelId;
-  return entry.credentialState === "missing_key" ? `${base} (${MISSING_KEY_LABEL})` : base;
+  return entry.credentialState === "missing_key" ? `${base} (${t(MISSING_KEY_LABEL)})` : base;
 }

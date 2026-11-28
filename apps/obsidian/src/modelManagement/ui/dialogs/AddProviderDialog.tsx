@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ReactModal } from "@/components/modals/ReactModal";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { cn } from "@/lib/utils";
@@ -59,7 +60,7 @@ export const AddProviderContent: React.FC<AddProviderContentProps> = ({
     const recommended = RECOMMENDED_IDS.map((id) => byId.get(id)).filter(
       (p): p is CatalogProvider => p !== undefined && matchesQuery(p, query)
     );
-    const local = localTemplates.filter((t) => matchesQuery(t, query));
+    const local = localTemplates.filter((template) => matchesQuery(template, query));
     const more = catalogProviders
       .filter((p) => !RECOMMENDED_IDS.includes(p.id) && matchesQuery(p, query))
       .sort((a, b) => a.displayName.localeCompare(b.displayName));
@@ -70,22 +71,24 @@ export const AddProviderContent: React.FC<AddProviderContentProps> = ({
 
   return (
     <div className="tw-flex tw-h-full tw-min-h-0 tw-flex-col tw-gap-4 tw-overflow-hidden tw-px-2">
-      <div className="tw-text-sm tw-text-muted">Pick a provider to configure.</div>
+      <div className="tw-text-sm tw-text-muted">{t("Pick a provider to configure.")}</div>
 
-      <SearchBar value={query} onChange={setQuery} placeholder="Search providers…" />
+      <SearchBar value={query} onChange={setQuery} placeholder={t("Search providers…")} />
 
       <div className="tw-flex tw-min-h-0 tw-flex-1 tw-flex-col tw-gap-4 tw-overflow-y-auto">
         {recommended.length > 0 && (
           <section data-testid="add-provider-recommended">
             <div className="tw-mb-2 tw-text-ui-smaller tw-font-medium tw-uppercase tw-tracking-wide tw-text-muted">
-              Recommended
+              {t("Recommended")}
             </div>
             <div className="tw-flex tw-flex-col tw-gap-0.5">
               {recommended.map((p) => (
                 <ProviderRow
                   key={p.id}
                   provider={p}
-                  description={RECOMMENDED_DESCRIPTIONS[p.id]}
+                  description={
+                    RECOMMENDED_DESCRIPTIONS[p.id] ? t(RECOMMENDED_DESCRIPTIONS[p.id]) : undefined
+                  }
                   onClick={() => onPick(catalogToDefinition(p))}
                 />
               ))}
@@ -96,11 +99,15 @@ export const AddProviderContent: React.FC<AddProviderContentProps> = ({
         {local.length > 0 && (
           <section data-testid="add-provider-local">
             <div className="tw-mb-2 tw-text-ui-smaller tw-font-medium tw-uppercase tw-tracking-wide tw-text-muted">
-              Self-host
+              {t("Self-host")}
             </div>
             <div className="tw-flex tw-flex-col tw-gap-0.5">
-              {local.map((t) => (
-                <TemplateRow key={t.id} template={t} onClick={() => onPick(t)} />
+              {local.map((template) => (
+                <TemplateRow
+                  key={template.id}
+                  template={template}
+                  onClick={() => onPick(template)}
+                />
               ))}
             </div>
           </section>
@@ -109,7 +116,7 @@ export const AddProviderContent: React.FC<AddProviderContentProps> = ({
         {more.length > 0 && (
           <section data-testid="add-provider-more">
             <div className="tw-mb-2 tw-text-ui-smaller tw-font-medium tw-uppercase tw-tracking-wide tw-text-muted">
-              More providers
+              {t("More providers")}
             </div>
             <div className="tw-flex tw-flex-col tw-gap-0.5">
               {more.map((p) => (
@@ -125,7 +132,7 @@ export const AddProviderContent: React.FC<AddProviderContentProps> = ({
 
         {noMatches && (
           <div className="tw-rounded-md tw-border tw-border-dashed tw-border-border tw-px-4 tw-py-6 tw-text-center tw-text-sm tw-text-muted">
-            No providers match your search.
+            {t("No providers match your search.")}
           </div>
         )}
       </div>
@@ -182,12 +189,12 @@ interface TemplateRowProps {
 const TemplateRow: React.FC<TemplateRowProps> = ({ template, onClick }) => {
   const descriptor = template.defaultBaseUrl
     ? template.defaultBaseUrl.replace(/^https?:\/\//, "")
-    : "custom endpoint";
+    : t("custom endpoint");
   return (
     <KeyboardButton
       onClick={onClick}
       testId={`add-provider-template-${template.id}`}
-      ariaLabel={`Add ${template.displayName} provider`}
+      ariaLabel={t("Add {name} provider", { name: template.displayName })}
       className={ROW_CLASS}
     >
       <span className="tw-flex tw-min-w-0 tw-flex-1 tw-items-baseline tw-gap-1.5 tw-truncate">
@@ -209,7 +216,7 @@ const ProviderRow: React.FC<ProviderRowProps> = ({ provider, onClick, descriptio
   <KeyboardButton
     onClick={onClick}
     testId={`add-provider-card-${provider.id}`}
-    ariaLabel={`Add ${provider.displayName} provider`}
+    ariaLabel={t("Add {name} provider", { name: provider.displayName })}
     className={ROW_CLASS}
   >
     <span className="tw-flex tw-min-w-0 tw-flex-1 tw-items-baseline tw-gap-1.5 tw-truncate">
@@ -226,7 +233,7 @@ const CustomProviderCta: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <KeyboardButton
     onClick={onClick}
     testId="add-provider-custom-cta"
-    ariaLabel="Add a custom provider"
+    ariaLabel={t("Add a custom provider")}
     className={cn(
       "tw-mt-2 tw-flex tw-w-full tw-items-center tw-justify-center tw-gap-1.5 tw-rounded-md tw-px-4 tw-py-5",
       "tw-border tw-border-solid tw-bg-interactive-accent/10 tw-border-interactive-accent/40",
@@ -234,7 +241,7 @@ const CustomProviderCta: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     )}
   >
     <Plus className="tw-size-4" />
-    Add a custom provider
+    {t("Add a custom provider")}
   </KeyboardButton>
 );
 
@@ -250,7 +257,7 @@ export class AddProviderModal extends ReactModal {
     app: App,
     private readonly opts: AddProviderModalOptions
   ) {
-    super(app, "Add a provider");
+    super(app, t("Add a provider"));
   }
 
   onOpen(): void {

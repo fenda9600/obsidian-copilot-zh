@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ABORT_REASON, AI_SENDER } from "@/constants";
 import { logError, logInfo } from "@/logger";
 import { ChatMessage, ResponseMetadata } from "@/types/message";
@@ -127,10 +128,13 @@ export abstract class BaseChainRunner implements ChainRunner {
     let errorMessage = "";
 
     if ((error as { message?: string })?.message?.includes("Invalid license key")) {
-      errorMessage = "Invalid Copilot Plus license key. Please check your license key in settings.";
+      errorMessage = t(
+        "Invalid Copilot Plus license key. Please check your license key in settings."
+      );
     } else if (errorCode === "model_not_found") {
-      errorMessage =
-        "You do not have access to this model or the model does not exist, please check with your API provider.";
+      errorMessage = t(
+        "You do not have access to this model or the model does not exist, please check with your API provider."
+      );
     } else {
       errorMessage = `${errorCode}`;
     }
@@ -144,12 +148,12 @@ export abstract class BaseChainRunner implements ChainRunner {
     errorMessage = ignoreEndIndex !== -1 ? errorMessage.slice(0, ignoreEndIndex) : errorMessage;
 
     if (this.isAuthenticationError(error, msg)) {
-      errorMessage =
-        "Something went wrong. Please check if you have set your API key." +
-        "\nPath: Settings > Copilot > BYOK." +
-        "\nOr check model config" +
-        "\nError Details: " +
-        errorMessage;
+      errorMessage = t(
+        "Something went wrong. Please check if you have set your API key.\nPath: Settings > Copilot > BYOK.\nOr check model config\nError Details: {details}",
+        {
+          details: errorMessage,
+        }
+      );
     }
     return errorMessage;
   }

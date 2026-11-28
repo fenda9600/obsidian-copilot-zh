@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import { AgentFace } from "@/agents/ui/AgentFace";
 import type { ChatHistoryItem } from "@/components/chat-components/ChatHistoryPopover";
@@ -24,8 +25,10 @@ function NoChatsWithAgent({ agent }: { agent: CustomAgent }) {
   return (
     <div className="tw-flex tw-flex-col tw-items-center tw-gap-1 tw-py-4 tw-text-center">
       <AgentFace src={agent.faceSrc} size="m" className="tw-mb-1 tw-opacity-80" />
-      <div className="tw-text-ui-small tw-text-muted">No chats with {agent.name} yet.</div>
-      <div className="tw-text-ui-smaller tw-text-faint">Your first message starts one.</div>
+      <div className="tw-text-ui-small tw-text-muted">
+        {t("No chats with {name} yet.", { name: agent.name })}
+      </div>
+      <div className="tw-text-ui-smaller tw-text-faint">{t("Your first message starts one.")}</div>
     </div>
   );
 }
@@ -55,7 +58,7 @@ export function useAgentRecentChats(
     return {
       items: shown.length === 0 ? NO_CHATS : shown,
       getIcon,
-      searchPlaceholder: `Search chats with ${selected.name}...`,
+      searchPlaceholder: t("Search chats with {name}...", { name: selected.name }),
       emptyState: <NoChatsWithAgent agent={selected} />,
     };
   }, [items, getIcon, selected]);

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { TruncatedText } from "@/components/TruncatedText";
 import { Button } from "@/components/ui/button";
 import { ProjectFolderIcon } from "@/projects/ui/ProjectFolderIcon";
@@ -39,8 +40,8 @@ export const AgentProjectHeader = memo(
           variant="ghost2"
           size="sm"
           onClick={onExit}
-          aria-label="Leave project"
-          title="Leave project"
+          aria-label={t("Leave project")}
+          title={t("Leave project")}
           className="tw-flex tw-shrink-0 tw-items-center tw-px-1.5 tw-text-muted hover:tw-text-normal"
         >
           <ChevronLeft className="tw-size-4" />
@@ -48,7 +49,7 @@ export const AgentProjectHeader = memo(
       )}
       {orphaned ? (
         <span className="tw-min-w-0 tw-flex-1 tw-text-ui-small tw-text-muted">
-          This project no longer exists
+          {t("This project no longer exists")}
         </span>
       ) : (
         <>
@@ -57,7 +58,7 @@ export const AgentProjectHeader = memo(
               variant="ghost2"
               size="sm"
               onClick={onOpenHome}
-              aria-label={`Go to ${projectName} home`}
+              aria-label={t("Go to {name} home", { name: projectName })}
               className="tw-group tw-min-w-0 tw-cursor-pointer tw-justify-start tw-gap-1.5 tw-px-1.5 tw-text-normal"
             >
               <ProjectFolderIcon />
@@ -85,7 +86,7 @@ export const AgentProjectHeader = memo(
             <Button
               variant="ghost2"
               size="icon"
-              aria-label="Project settings"
+              aria-label={t("Project settings")}
               className="tw-size-7 tw-text-muted hover:tw-text-normal"
               onClick={onOpenSettings}
             >
@@ -96,7 +97,7 @@ export const AgentProjectHeader = memo(
             <Button
               variant="ghost2"
               size="icon"
-              aria-label="Reveal project folder in vault"
+              aria-label={t("Reveal project folder in vault")}
               className="tw-size-7 tw-text-muted hover:tw-text-normal"
               onClick={onRevealFolder}
             >

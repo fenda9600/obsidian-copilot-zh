@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ConnectorCatalogEntry } from "@/connectors/catalog";
 import type { ServiceToolInfo } from "@/connectors/connectorTools";
 import { ConnectorLogo } from "@/connectors/ui/ConnectorLogo";
@@ -48,16 +49,16 @@ export function ConnectorToolsPage({
       title={
         <span className="tw-flex tw-items-center tw-gap-2">
           <ConnectorLogo service={service} />
-          {service.name} tools
+          {t("{name} tools", { name: service.name })}
         </span>
       }
-      description={`What agents can do with ${service.name}.`}
+      description={t("What agents can do with {name}.", { name: service.name })}
       onBack={onBack}
       toolbar={
         // A list can shrink under an active search when its service restarts, and a hidden search would leave its filter stuck.
         // https://github.com/Brevilabs/obsidian-copilot-private/issues/878
         (readable.length > SEARCH_THRESHOLD || query !== "") && (
-          <SearchBar value={query} onChange={setQuery} placeholder="Search tools" />
+          <SearchBar value={query} onChange={setQuery} placeholder={t("Search tools")} />
         )
       }
     >
@@ -65,12 +66,12 @@ export function ConnectorToolsPage({
         <Unreachable serviceName={service.name} onTryAgain={onTryAgain} />
       ) : found.length === 0 ? (
         <p className="tw-m-0 tw-py-8 tw-text-center tw-text-sm tw-text-muted">
-          No tools match “{query.trim()}”
+          {t("No tools match “{query}”", { query: query.trim() })}
         </p>
       ) : (
         <>
-          <ToolGroup title="Read only" tools={found.filter(({ readOnly }) => readOnly)} />
-          <ToolGroup title="Write" tools={found.filter(({ readOnly }) => !readOnly)} />
+          <ToolGroup title={t("Read only")} tools={found.filter(({ readOnly }) => readOnly)} />
+          <ToolGroup title={t("Write")} tools={found.filter(({ readOnly }) => !readOnly)} />
         </>
       )}
     </SettingsSubPageLayout>
@@ -140,10 +141,10 @@ function Unreachable({ serviceName, onTryAgain }: UnreachableProps): React.React
     <section className="tw-flex tw-min-h-full tw-flex-col tw-items-center tw-justify-center tw-gap-2 tw-px-4 tw-py-10 tw-text-center">
       <CloudOff aria-hidden="true" className="tw-size-6 tw-text-muted" />
       <div role="heading" aria-level={3} className="tw-text-base tw-font-semibold">
-        Couldn&apos;t reach {serviceName}
+        {t("Couldn't reach {name}", { name: serviceName })}
       </div>
       <p className="tw-m-0 tw-max-w-sm tw-text-sm tw-text-muted">
-        Copilot couldn&apos;t get its tools just now.
+        {t("Copilot couldn't get its tools just now.")}
       </p>
       <Button
         size="sm"
@@ -155,7 +156,7 @@ function Unreachable({ serviceName, onTryAgain }: UnreachableProps): React.React
           void onTryAgain().finally(() => setChecking(false));
         }}
       >
-        Try again
+        {t("Try again")}
       </Button>
     </section>
   );

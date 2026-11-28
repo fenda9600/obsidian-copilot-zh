@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ReleaseVideo } from "@/components/release-update/releaseNotes";
 import { Button } from "@/components/ui/button";
 import { ArrowUpCircle, XIcon } from "lucide-react";
@@ -18,13 +19,13 @@ export function AgentHomeReleaseUpdatePrompt({
 }: AgentHomeReleaseUpdatePromptProps): React.ReactElement {
   return (
     <section
-      aria-label={`Copilot ${version} update available`}
+      aria-label={t("Copilot {version} update available", { version })}
       className="copilot-divider-t tw-absolute tw-inset-x-0 tw-bottom-0 tw-z-popover tw-bg-secondary tw-p-4 tw-text-normal tw-shadow-lg"
       data-agent-home-release-update="bottom-banner"
       role="status"
     >
       <Button
-        aria-label="Dismiss release update"
+        aria-label={t("Dismiss release update")}
         className="tw-absolute tw-right-2 tw-top-2"
         onClick={onDismiss}
         size="icon"
@@ -38,15 +39,17 @@ export function AgentHomeReleaseUpdatePrompt({
           <ArrowUpCircle aria-hidden="true" className="tw-size-4" />
         </span>
         <div className="tw-min-w-0">
-          <div className="tw-text-ui-medium tw-font-semibold">Copilot {version} is ready</div>
+          <div className="tw-text-ui-medium tw-font-semibold">
+            {t("Copilot {version} is ready", { version })}
+          </div>
           <p className="tw-mb-0 tw-mt-1 tw-text-ui-smaller tw-text-muted">
-            Review what changed before updating Copilot in this vault.
+            {t("Review what changed before updating Copilot in this vault.")}
           </p>
         </div>
       </div>
       {video && (
         <a
-          aria-label={`Watch demo video: ${video.title}`}
+          aria-label={t("Watch demo video: {title}", { title: video.title })}
           className="tw-mx-auto tw-mt-3 tw-block tw-max-w-sm tw-overflow-hidden tw-rounded-md tw-border tw-border-solid tw-border-border"
           href={video.url}
           rel="noreferrer"
@@ -60,7 +63,7 @@ export function AgentHomeReleaseUpdatePrompt({
         </a>
       )}
       <Button className="tw-mt-3 tw-w-full" onClick={onOpen} size="sm" type="button">
-        See what’s new
+        {t("See what’s new")}
       </Button>
     </section>
   );

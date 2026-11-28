@@ -1,7 +1,7 @@
+import { t } from "@/lib/i18n";
 import React from "react";
 import { MiyoLogo } from "@/miyo/ui/MiyoLogo";
 import type { MiyoNote } from "@/miyo/agentMode/miyoSearchRun";
-import { pluralize } from "@/agentMode/ui/toolSummaries";
 import type { AgentToolStatus } from "@/agentMode/session/types";
 import { ToolCard, ToolCardRowButton, toolCardRowClass } from "@/agentMode/ui/ToolCard";
 import { cn } from "@/lib/utils";
@@ -30,18 +30,20 @@ export const MiyoSearchCard: React.FC<MiyoSearchCardProps> = ({
   const failed = status === "failed";
   const stopped = status === "cancelled";
   const label = running
-    ? "Searching with Miyo"
+    ? t("Searching with Miyo")
     : failed
-      ? "Miyo search failed"
+      ? t("Miyo search failed")
       : stopped
-        ? "Miyo search stopped"
-        : "Searched with Miyo";
+        ? t("Miyo search stopped")
+        : t("Searched with Miyo");
   const outcome =
     running || failed || stopped || notes === null
       ? null
       : notes.length === 0
-        ? "No notes"
-        : pluralize(notes.length, "note");
+        ? t("No notes")
+        : notes.length === 1
+          ? t("1 note")
+          : t("{count} notes", { count: notes.length });
   const listed =
     !running && !failed && !stopped && notes !== null && notes.length > 0 ? notes : null;
 

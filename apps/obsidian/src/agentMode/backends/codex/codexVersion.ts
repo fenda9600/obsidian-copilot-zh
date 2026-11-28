@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { parseSemver } from "@/utils/semver";
 import { requireNodeModule } from "@/utils/desktopRuntime";
 import { assertBinaryCompatible } from "@/agentMode/backends/shared/binaryCompatibility";
@@ -40,7 +41,10 @@ function defaultPackageFs(): CodexAcpPackageFs {
 
 function unsupportedAdapter(): Error {
   return new Error(
-    `The configured Codex adapter is not supported. Install ${CURRENT_PACKAGE_NAME} ${CODEX_MIN_VERSION} or newer, then run Auto-detect again.`
+    t(
+      "The configured Codex adapter is not supported. Install {packageName} {minVersion} or newer, then run Auto-detect again.",
+      { packageName: CURRENT_PACKAGE_NAME, minVersion: CODEX_MIN_VERSION }
+    )
   );
 }
 
@@ -182,7 +186,10 @@ export function resolveCodexCommand(
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/686
   if (platform === "win32" && /\.(cmd|bat)$/i.test(codexPath)) {
     throw new Error(
-      `CODEX_PATH names ${codexPath}, which Copilot cannot run directly. Point CODEX_PATH at codex.exe or Codex's bin\\codex.js instead.`
+      t(
+        "CODEX_PATH names {path}, which Copilot cannot run directly. Point CODEX_PATH at codex.exe or Codex's bin\\codex.js instead.",
+        { path: codexPath }
+      )
     );
   }
   return codexPath;
@@ -211,7 +218,9 @@ export function buildCodexAcpInvocation(
     // https://github.com/logancyang/obsidian-copilot/issues/2916
     if (!nodePath) {
       throw new Error(
-        "Node.js was not found. Install Node.js, restart Obsidian, then run Codex Auto-detect again."
+        t(
+          "Node.js was not found. Install Node.js, restart Obsidian, then run Codex Auto-detect again."
+        )
       );
     }
     return { command: nodePath, args: [entryPath, ...args], env };

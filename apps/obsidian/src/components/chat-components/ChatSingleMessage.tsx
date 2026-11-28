@@ -53,6 +53,7 @@ import {
   getMessageCollapsibleStates,
   isEventWithinDetailsSummary,
 } from "@/components/chat-components/collapsibleStateUtils";
+import { t } from "@/lib/i18n";
 
 const FOOTNOTE_SUFFIX_PATTERN = /^\d+-\d+$/;
 
@@ -168,7 +169,7 @@ const linkInlineCitations = (root: HTMLElement): void => {
           }
           link.className = `copilot-citation-link${sourceAnchor.className ? ` ${sourceAnchor.className}` : ""}`;
           link.textContent = String(num);
-          link.setAttribute("aria-label", `Source ${num}`);
+          link.setAttribute("aria-label", t("Source {num}", { num }));
           span.appendChild(link);
         });
         span.appendChild(doc.createTextNode("]"));
@@ -411,7 +412,12 @@ const ChatSingleMessage: React.FC<ChatSingleMessageProps> = ({
       };
 
       const processThinkSection = (content: string): string => {
-        return processCollapsibleSection(content, "think", "Thought for a while", "Thinking...");
+        return processCollapsibleSection(
+          content,
+          "think",
+          t("Thought for a while"),
+          t("Thinking...")
+        );
       };
 
       const processWriteFileSection = (content: string): string => {
@@ -444,8 +450,8 @@ const ChatSingleMessage: React.FC<ChatSingleMessageProps> = ({
         return processCollapsibleSection(
           processedContent,
           "writeFile",
-          "Generated new content",
-          "Generating changes..."
+          t("Generated new content"),
+          t("Generating changes...")
         );
       };
 
@@ -499,7 +505,7 @@ const ChatSingleMessage: React.FC<ChatSingleMessageProps> = ({
           if (!videoId) {
             return match;
           }
-          const displayTitle = title || "YouTube Video";
+          const displayTitle = title || t("YouTube Video");
           const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
           return `[![${displayTitle}](${thumbnail})](${url})`;
         });
@@ -844,7 +850,7 @@ const ChatSingleMessage: React.FC<ChatSingleMessageProps> = ({
                   <div key={index} className="message-image-content">
                     <img
                       src={item.image_url!.url}
-                      alt="User uploaded image"
+                      alt={t("User uploaded image")}
                       className="chat-message-image"
                     />
                   </div>

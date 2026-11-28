@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { NEUTRAL_FACE_SRC } from "@/agents/customAgentFiles";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import { countOf } from "@/agents/ui/AgentProfileView";
@@ -31,15 +32,18 @@ export function AgentDeleteForm({
     <div className="tw-flex tw-flex-col tw-gap-3">
       <div className="tw-flex tw-items-start tw-gap-2.5 tw-rounded-md tw-border tw-border-solid tw-border-error tw-bg-modifier-error-rgb/10 tw-px-3 tw-py-2 tw-text-ui-small tw-text-normal">
         <AlertTriangle className="tw-mt-0.5 tw-size-3.5 tw-shrink-0 tw-text-error" />
-        <span>This deletes {name} and everything below. You can&apos;t undo it.</span>
+        <span>{t("This deletes {name} and everything below. You can't undo it.", { name })}</span>
       </div>
       {workingIn && (
         <p className="tw-m-0 tw-px-1 tw-text-ui-small tw-text-warning">
-          {name} is working in {workingIn}&apos;s chat. Deleting stops it.
+          {t("{name} is working in {workingIn}'s chat. Deleting stops it.", { name, workingIn })}
         </p>
       )}
       <ul className="tw-m-0 tw-list-none tw-divide-x-0 tw-divide-y tw-divide-solid tw-divide-border tw-rounded-md tw-border tw-border-solid tw-border-border tw-p-0">
-        <DeleteItem icon={<FileText className={ICON_CLASS} />} title={`What ${name} handles`}>
+        <DeleteItem
+          icon={<FileText className={ICON_CLASS} />}
+          title={t("What {name} handles", { name })}
+        >
           <FilePath>{agent.instructionsPath}</FilePath>
         </DeleteItem>
         {/* MEMORY.md exists only after the agent's first save, and the dialog lists only what it deletes.
@@ -47,7 +51,7 @@ export function AgentDeleteForm({
         {memoryRules !== null && (
           <DeleteItem
             icon={<Brain className={ICON_CLASS} />}
-            title={`Rules ${name} remembers`}
+            title={t("Rules {name} remembers", { name })}
             note={countOf(memoryRules, "rule")}
           >
             <FilePath>{agent.memoryPath}</FilePath>
@@ -56,24 +60,34 @@ export function AgentDeleteForm({
         {/* An agent wearing the placeholder has no face file to delete.
             https://github.com/Brevilabs/obsidian-copilot-private/issues/940 */}
         {agent.faceSrc !== NEUTRAL_FACE_SRC && (
-          <DeleteItem icon={<ImageIcon className={ICON_CLASS} />} title={`${name}'s face`} />
+          <DeleteItem
+            icon={<ImageIcon className={ICON_CLASS} />}
+            title={t("{name}'s face", { name })}
+          />
         )}
       </ul>
       {chatCount > 0 && (
         <p className="tw-m-0 tw-px-1 tw-text-ui-small tw-text-muted">
-          {countOf(chatCount, "chat")} with {name} will be archived, not deleted. You can find{" "}
-          {chatCount === 1 ? "it" : "them"} under View archived.
+          {chatCount === 1
+            ? t(
+                "{chats} with {name} will be archived, not deleted. You can find it under View archived.",
+                { chats: countOf(chatCount, "chat"), name }
+              )
+            : t(
+                "{chats} with {name} will be archived, not deleted. You can find them under View archived.",
+                { chats: countOf(chatCount, "chat"), name }
+              )}
         </p>
       )}
       <p className="tw-m-0 tw-px-1 tw-text-ui-small tw-text-muted">
-        What {name} said in chats with other teammates stays there.
+        {t("What {name} said in chats with other teammates stays there.", { name })}
       </p>
       <div className="tw-flex tw-justify-end tw-gap-2">
         <Button variant="secondary" autoFocus onClick={onCancel} className="tw-shrink-0">
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="destructive" onClick={onDelete} className="tw-min-w-0">
-          <span className="tw-truncate">Delete {name}</span>
+          <span className="tw-truncate">{t("Delete {name}", { name })}</span>
         </Button>
       </div>
     </div>
@@ -114,7 +128,7 @@ export class AgentDeleteModal extends ReactModal {
     private readonly details: Omit<AgentDeleteFormProps, "onDelete" | "onCancel">,
     private readonly onDelete: () => void
   ) {
-    super(app, `Delete ${details.agent.name}?`);
+    super(app, t("Delete {name}?", { name: details.agent.name }));
   }
 
   protected renderContent(close: () => void): React.ReactElement {

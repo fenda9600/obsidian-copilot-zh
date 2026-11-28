@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ToolCallPart } from "@/agentMode/ui/agentTrail";
 import { codeStringField, copilotToolCall } from "@/agentMode/ui/copilotToolCall";
 import { ASK_AGENT_TOOL_NAME } from "@/agents/agentMentionPrompt";
@@ -7,9 +8,9 @@ export const ANSWER_AGENT_TOOL_NAME = "answer_teammate";
 export const STOP_AGENT_TOOL_NAME = "stop_teammate";
 
 const TOOL_LINES: Readonly<Record<string, (name: string) => string>> = {
-  [CHECK_AGENT_TOOL_NAME]: (name) => `Checked ${name}'s progress`,
-  [ANSWER_AGENT_TOOL_NAME]: (name) => `Passed your answer to ${name}`,
-  [STOP_AGENT_TOOL_NAME]: (name) => `Stopped ${name}`,
+  [CHECK_AGENT_TOOL_NAME]: (name) => t("Checked {name}'s progress", { name }),
+  [ANSWER_AGENT_TOOL_NAME]: (name) => t("Passed your answer to {name}", { name }),
+  [STOP_AGENT_TOOL_NAME]: (name) => t("Stopped {name}", { name }),
 };
 
 const AGENT_TOOLS = [ASK_AGENT_TOOL_NAME, ...Object.keys(TOOL_LINES)];

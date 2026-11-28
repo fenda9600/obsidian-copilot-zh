@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logWarn } from "@/logger";
 import { requireNodeModule } from "@/utils/desktopRuntime";
 
@@ -87,7 +88,7 @@ export class FrameSink {
   constructor(private readonly options: FrameSinkOptions = {}) {}
 
   getPath(): string {
-    return this.resolvePaths()?.logPath ?? DESKTOP_UNAVAILABLE_PATH;
+    return this.resolvePaths()?.logPath ?? t(DESKTOP_UNAVAILABLE_PATH);
   }
 
   append(record: FrameRecord): void {

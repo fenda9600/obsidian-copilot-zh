@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   CONNECTOR_CATALOG,
   CONNECTOR_CATEGORIES,
@@ -60,13 +61,13 @@ export function BrowseConnectors({
 
   return (
     <SettingsSubPageLayout
-      title="Browse connectors"
+      title={t("Browse connectors")}
       onBack={onBack}
       titleAction={
         !searching && (
           <ObsidianNativeSelect
-            aria-label="Category"
-            options={CATEGORY_OPTIONS}
+            aria-label={t("Category")}
+            options={CATEGORY_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
             value={category ?? ""}
             onChange={(event) =>
               setCategory(CONNECTOR_CATEGORIES.find((c) => c === event.target.value) ?? null)
@@ -80,12 +81,16 @@ export function BrowseConnectors({
           <SearchBar
             value={query}
             onChange={setQuery}
-            placeholder="Search connectors, or what you want to do (tasks, meetings…)"
+            placeholder={t("Search connectors, or what you want to do (tasks, meetings…)")}
           />
           {searching && found.length > 0 && (
             <p className="tw-m-0 tw-text-ui-smaller tw-text-muted">
-              {found.length} {found.length === 1 ? "connector matches" : "connectors match"} “
-              {query.trim()}”
+              {found.length === 1
+                ? t("1 connector matches “{query}”", { query: query.trim() })
+                : t("{count} connectors match “{query}”", {
+                    count: found.length,
+                    query: query.trim(),
+                  })}
             </p>
           )}
         </>
@@ -99,16 +104,16 @@ export function BrowseConnectors({
           )}
           {found.length > 0 && (
             <p className="tw-m-0 tw-text-ui-smaller tw-text-muted">
-              Don&apos;t see your service?{" "}
+              {t("Don't see your service?")}{" "}
               <a href={connectorRequestUrl()} target="_blank" rel="noopener noreferrer">
-                Request a connector
+                {t("Request a connector")}
               </a>{" "}
-              or{" "}
+              {t("or")}{" "}
               <TextButton
                 className="tw-font-normal tw-underline tw-underline-offset-auto"
                 onClick={onAddCustom}
               >
-                add a custom connector
+                {t("add a custom connector")}
               </TextButton>
               .
             </p>
@@ -155,7 +160,7 @@ function CatalogRow({
         detail={<FailedLoginStatus service={service} failedLogin={failedLogin} />}
         actions={
           <LoginButton variant="secondary" blockedBy={blockedBy} onClick={login}>
-            Try again
+            {t("Try again")}
           </LoginButton>
         }
       />
@@ -166,15 +171,15 @@ function CatalogRow({
   if (!connection) {
     actions = (
       <LoginButton variant="secondary" blockedBy={blockedBy} onClick={login}>
-        Connect
+        {t("Connect")}
       </LoginButton>
     );
   } else if (connection.status === "needs-login") {
     actions = (
       <>
-        <StatusLine tone="attention">Needs login</StatusLine>
+        <StatusLine tone="attention">{t("Needs login")}</StatusLine>
         <LoginButton blockedBy={blockedBy} onClick={login}>
-          Reconnect
+          {t("Reconnect")}
         </LoginButton>
       </>
     );
@@ -182,14 +187,14 @@ function CatalogRow({
     actions = (
       <span className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-1 tw-text-success">
         <Check aria-hidden="true" className="tw-size-3.5" />
-        Connected
+        {t("Connected")}
       </span>
     );
   }
   return (
     <ConnectorRow
       service={service}
-      detail={service.description}
+      detail={t(service.description)}
       actions={
         <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 tw-text-ui-smaller">
           {actions}
@@ -209,10 +214,10 @@ function NoConnectorFound({ query }: NoConnectorFoundProps): React.ReactElement 
     <section className="tw-flex tw-min-h-full tw-flex-col tw-items-center tw-justify-center tw-gap-2 tw-px-4 tw-py-10 tw-text-center">
       <Search aria-hidden="true" className="tw-size-6 tw-text-muted" />
       <div role="heading" aria-level={3} className="tw-text-base tw-font-semibold">
-        No connector for “{query}” yet
+        {t("No connector for “{query}” yet", { query })}
       </div>
       <p className="tw-m-0 tw-max-w-sm tw-text-sm tw-text-muted">
-        Tell us which service you need. Requests decide what we add next.
+        {t("Tell us which service you need. Requests decide what we add next.")}
       </p>
       <Button asChild className="tw-mt-2">
         <a
@@ -221,7 +226,7 @@ function NoConnectorFound({ query }: NoConnectorFoundProps): React.ReactElement 
           rel="noopener noreferrer"
           className="tw-no-underline"
         >
-          Request {serviceName}
+          {t("Request {name}", { name: serviceName })}
           <ExternalLink aria-hidden="true" className="tw-size-4" />
         </a>
       </Button>

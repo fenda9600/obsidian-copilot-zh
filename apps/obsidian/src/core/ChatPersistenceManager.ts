@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { TAbstractFile } from "obsidian";
 import {
   prepareChatImagesForSave,
@@ -60,7 +61,7 @@ export class ChatPersistenceManager {
     try {
       const messages = this.messageRepo.getDisplayMessages();
       if (messages.length === 0) {
-        new Notice("No messages to save.");
+        new Notice(t("No messages to save."));
         return null;
       }
 
@@ -121,7 +122,7 @@ export class ChatPersistenceManager {
       } else {
         try {
           targetFile = await this.app.vault.create(preferredFileName, noteContent);
-          new Notice(`Chat saved as note: ${preferredFileName}`);
+          new Notice(t("Chat saved as note: {name}", { name: preferredFileName }));
           logInfo(`[ChatPersistenceManager] Created new chat file: ${preferredFileName}`);
         } catch (error) {
           if (isFileAlreadyExistsError(error)) {
@@ -144,13 +145,13 @@ export class ChatPersistenceManager {
               );
               await this.updateTranscript(conflictFile.path, updatedContent);
               targetFile = conflictFile;
-              new Notice("Existing chat note found - updating it now.");
+              new Notice(t("Existing chat note found - updating it now."));
               logInfo(
                 `[ChatPersistenceManager] Resolved save conflict by updating existing chat file: ${conflictFile.path}`
               );
             } else {
               await this.updateTranscript(preferredFileName, noteContent);
-              new Notice("Existing chat note found - updating it now.");
+              new Notice(t("Existing chat note found - updating it now."));
               logInfo(
                 `[ChatPersistenceManager] Resolved save conflict via adapter: ${preferredFileName}`
               );
@@ -160,7 +161,7 @@ export class ChatPersistenceManager {
 
             try {
               targetFile = await this.app.vault.create(fallbackName, noteContent);
-              new Notice(`Chat saved as note: ${fallbackName}`);
+              new Notice(t("Chat saved as note: {name}", { name: fallbackName }));
               logWarn(
                 `[ChatPersistenceManager] Used minimal filename due to length constraints: ${fallbackName}`
               );
@@ -184,14 +185,14 @@ export class ChatPersistenceManager {
                   );
                   await this.updateTranscript(conflictFile.path, updatedContent);
                   targetFile = conflictFile;
-                  new Notice("Existing chat note found - updating it now.");
+                  new Notice(t("Existing chat note found - updating it now."));
                   logInfo(
                     `[ChatPersistenceManager] Resolved fallback save conflict by updating existing chat file: ${conflictFile.path}`
                   );
                 } else {
                   await this.updateTranscript(fallbackName, noteContent);
                   savedPath = fallbackName;
-                  new Notice("Existing chat note found - updating it now.");
+                  new Notice(t("Existing chat note found - updating it now."));
                   logInfo(
                     `[ChatPersistenceManager] Resolved fallback save conflict via adapter: ${fallbackName}`
                   );
@@ -210,7 +211,7 @@ export class ChatPersistenceManager {
       return targetFile ?? { path: savedPath };
     } catch (error) {
       logError("[ChatPersistenceManager] Error saving chat:", error);
-      new Notice("Failed to save chat as note. Check the Copilot log for details.");
+      new Notice(t("Failed to save chat as note. Check the Copilot log for details."));
       return null;
     }
   }
@@ -225,7 +226,7 @@ export class ChatPersistenceManager {
       return messages;
     } catch (error) {
       logError("[ChatPersistenceManager] Error loading chat:", error);
-      new Notice("Failed to load chat history. Check the Copilot log for details.");
+      new Notice(t("Failed to load chat history. Check the Copilot log for details."));
       return [];
     }
   }

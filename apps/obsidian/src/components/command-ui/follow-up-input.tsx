@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 interface FollowUpInputProps {
   value: string;
@@ -20,7 +21,7 @@ export function FollowUpInput({
   onChange,
   onSubmit,
   onClear,
-  placeholder = "Enter follow-up instructions...",
+  placeholder,
   className,
   hint,
   autoFocus = false,
@@ -46,7 +47,7 @@ export function FollowUpInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("Enter follow-up instructions...")}
         autoFocus={autoFocus}
         className="tw-min-h-[36px] tw-resize-none tw-py-2 tw-pr-8"
       />
@@ -62,7 +63,7 @@ export function FollowUpInput({
           size="fit"
           onClick={onClear}
           className="tw-absolute tw-right-6 tw-top-4 tw-text-muted"
-          aria-label="Clear input"
+          aria-label={t("Clear input")}
         >
           <X className="tw-size-4" />
         </Button>

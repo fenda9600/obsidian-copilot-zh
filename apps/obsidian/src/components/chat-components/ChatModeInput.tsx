@@ -5,6 +5,7 @@ import { Notice } from "obsidian";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ChatInput, { type ChatInputHandle, type ChatInputProps } from "./ChatInput";
 import { ChatToolControls } from "./ChatToolControls";
+import { t } from "@/lib/i18n";
 
 type ChatModeInputProps = Omit<
   ChatInputProps,
@@ -57,7 +58,7 @@ const ChatModeInput: React.FC<ChatModeInputProps> = (props) => {
   const handleTagSelected = useCallback(() => {
     if (isCopilotPlus && !autonomousAgentToggle && !vaultToggle) {
       setVaultToggle(true);
-      new Notice("Vault search enabled for tag query");
+      new Notice(t("Vault search enabled for tag query"));
     }
   }, [isCopilotPlus, autonomousAgentToggle, vaultToggle]);
 

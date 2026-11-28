@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { backendRegistry } from "@/agentMode/backends/registry";
 import { ChatBookmarkMenuItem } from "@/agentMode/ui/ChatBookmarkMenuItem";
 import type { ChatBookmarkState } from "@/agentMode/ui/hooks/useAgentHistoryControls";
@@ -104,7 +105,7 @@ function SelectedChatsMenuItems({
 }: SelectedChatsMenuItemsProps): React.ReactElement {
   const app = useApp();
   const ids = items.map((item) => item.id);
-  const count = `${items.length} chats`;
+  const count = items.length;
   return (
     <>
       <DropdownMenuItem
@@ -112,15 +113,15 @@ function SelectedChatsMenuItems({
           new ConfirmModal(
             app,
             () => onArchiveChats(ids),
-            `Archive ${count}? You can find them under View archived.`,
-            `Archive ${count}`,
-            "Archive",
-            "Cancel"
+            t("Archive {count} chats? You can find them under View archived.", { count }),
+            t("Archive {count} chats", { count }),
+            t("Archive"),
+            t("Cancel")
           ).open()
         }
       >
         <Archive />
-        Archive {count}
+        {t("Archive {count} chats", { count })}
       </DropdownMenuItem>
       <DropdownMenuItem
         className="tw-text-error focus:tw-text-error"
@@ -129,14 +130,14 @@ function SelectedChatsMenuItems({
             app,
             () => onDeleteChats(ids),
             describeChatsDelete(items.map(agentOf)),
-            `Delete ${count}`,
-            "Delete",
-            "Cancel"
+            t("Delete {count} chats", { count }),
+            t("Delete"),
+            t("Cancel")
           ).open()
         }
       >
         <Trash2 />
-        Delete {count}
+        {t("Delete {count} chats", { count })}
       </DropdownMenuItem>
     </>
   );
@@ -177,7 +178,7 @@ export function RecentChatMenu({
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild>
-        <RowActionButton label="More actions" ref={trackRowBody}>
+        <RowActionButton label={t("More actions")} ref={trackRowBody}>
           <MoreHorizontal className="tw-size-4" />
         </RowActionButton>
       </DropdownMenuTrigger>
@@ -205,12 +206,12 @@ export function RecentChatMenu({
                 onSelect={() => safeAsyncHandler(onSetChatPinned)(item.id, !pinned)}
               >
                 {pinned ? <PinOff /> : <Pin />}
-                {pinned ? "Unpin chat" : "Pin chat"}
+                {pinned ? t("Unpin chat") : t("Pin chat")}
               </DropdownMenuItem>
               {isNoteBacked && (
                 <DropdownMenuItem onSelect={() => onOpenSourceFile(item.id)}>
                   <FileText />
-                  Open chat note
+                  {t("Open chat note")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
@@ -221,11 +222,11 @@ export function RecentChatMenu({
                 }
               >
                 <Pencil />
-                Rename
+                {t("Rename")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => safeAsyncHandler(onCopyChatLink)(item.id)}>
                 <Link />
-                Copy chat link
+                {t("Copy chat link")}
               </DropdownMenuItem>
               <ChatBookmarkMenuItem
                 getBookmarkState={readBookmarkState}
@@ -236,12 +237,12 @@ export function RecentChatMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => safeAsyncHandler(onSetChatArchived)(item.id, true)}>
                 <Archive />
-                Archive chat
+                {t("Archive chat")}
               </DropdownMenuItem>
               {isSessionOpen && onCloseSession && (
                 <DropdownMenuItem onSelect={() => safeAsyncHandler(onCloseSession)(item.id)}>
                   <Power />
-                  Shut down
+                  {t("Shut down")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
@@ -251,14 +252,14 @@ export function RecentChatMenu({
                     app,
                     () => onDeleteChat(item.id),
                     describeChatDelete(agentOf(item)),
-                    "Delete chat",
-                    "Delete",
-                    "Cancel"
+                    t("Delete chat"),
+                    t("Delete"),
+                    t("Cancel")
                   ).open()
                 }
               >
                 <Trash2 />
-                Delete
+                {t("Delete")}
               </DropdownMenuItem>
             </>
           )}

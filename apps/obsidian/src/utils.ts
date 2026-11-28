@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { compareSemver } from "@/utils/semver";
 
 import { ChainType } from "@/chainType";
@@ -603,7 +604,7 @@ export async function insertAtCursor(app: App, text: string) {
 export async function insertIntoEditor(app: App, message: string, replace: boolean = false) {
   let leaf = app.workspace.getMostRecentLeaf();
   if (!leaf) {
-    new Notice("No active leaf found.");
+    new Notice(t("No active leaf found."));
     return;
   }
 
@@ -613,7 +614,7 @@ export async function insertIntoEditor(app: App, message: string, replace: boole
   }
 
   if (!(leaf.view instanceof MarkdownView)) {
-    new Notice("Failed to open a markdown view.");
+    new Notice(t("Failed to open a markdown view."));
     return;
   }
 
@@ -643,7 +644,7 @@ export async function insertIntoEditor(app: App, message: string, replace: boole
 
   const finalizeInsertion = (): void => {
     editor.focus();
-    new Notice("Message inserted into the active note.");
+    new Notice(t("Message inserted into the active note."));
   };
 
   const view = editor.cm;

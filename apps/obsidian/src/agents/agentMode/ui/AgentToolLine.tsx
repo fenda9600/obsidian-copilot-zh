@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ToolCallPart } from "@/agentMode/ui/agentTrail";
 import { ASK_AGENT_TOOL_NAME } from "@/agents/agentMentionPrompt";
 import { agentToolLineText, type AgentToolCall } from "@/agents/agentMode/agentToolCalls";
@@ -26,12 +27,12 @@ export const AgentToolLine: React.FC<AgentToolLineProps> = ({ call, part, ordina
     if (call.tool !== ASK_AGENT_TOOL_NAME || !asking) return <>{ordinaryRow}</>;
     // A running ask that names no agent this chat can ask yet reads as the same card with a blank face, filled in once it names one, so the row never flips to the tool's name before it ends.
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/967
-    return <AgentMessageCard before="Asking" faceSrc={NEUTRAL_FACE_SRC} after="…" />;
+    return <AgentMessageCard before={t("Asking")} faceSrc={NEUTRAL_FACE_SRC} after="…" />;
   }
   if (call.tool === ASK_AGENT_TOOL_NAME) {
     return (
       <AgentMessageCard
-        before={asking ? "Asking" : "Messaged"}
+        before={asking ? t("Asking") : t("Messaged")}
         name={agent.name}
         faceSrc={agent.faceSrc}
         after={asking ? "…" : undefined}

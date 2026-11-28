@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   projectRowActions,
   type AgentProjectRowActionsProps,
@@ -33,7 +34,10 @@ export function AgentProjectRowMenu({
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild>
-        <RowActionButton label={`More actions for ${project.name}`} ref={trackRowBody}>
+        <RowActionButton
+          label={t("More actions for {name}", { name: project.name })}
+          ref={trackRowBody}
+        >
           <MoreHorizontal className="tw-size-4" />
         </RowActionButton>
       </DropdownMenuTrigger>
@@ -43,20 +47,20 @@ export function AgentProjectRowMenu({
         <DropdownMenuContent align="end" container={rowBody}>
           <DropdownMenuItem onSelect={reveal}>
             <FolderSearch />
-            Reveal in vault
+            {t("Reveal in vault")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={edit}>
             <Pencil />
-            Edit project
+            {t("Edit project")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void archive()}>
             <Archive />
-            Archive project
+            {t("Archive project")}
           </DropdownMenuItem>
           <DropdownMenuItem className="tw-text-error focus:tw-text-error" onSelect={remove}>
             <Trash2 />
-            Delete project
+            {t("Delete project")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       )}

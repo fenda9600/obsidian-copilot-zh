@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { FaceImage } from "@/agents/customAgentFiles";
 import { AgentFace } from "@/agents/ui/AgentFace";
 import type { PresetFacesState } from "@/agents/ui/usePresetFaces";
@@ -62,7 +63,7 @@ export function AgentFacePicker({
     // A file that is not a readable image, such as a renamed document, keeps the current face instead of a broken one.
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/939
     if (!(await decodes(file))) {
-      new Notice("Couldn't read that image. Choose a PNG, JPEG or WebP file.");
+      new Notice(t("Couldn't read that image. Choose a PNG, JPEG or WebP file."));
       return;
     }
     onPick({ image: { kind: "upload", image: file }, src: await readAsDataUrl(file) });
@@ -71,13 +72,17 @@ export function AgentFacePicker({
   return (
     <div className="tw-flex tw-w-72 tw-flex-col tw-gap-2">
       <div className="tw-text-ui-smaller tw-uppercase tw-tracking-wide tw-text-faint">
-        Pick a face
+        {t("Pick a face")}
       </div>
       {presets.status !== "failed" && (
-        <div className="tw-grid tw-grid-cols-6 tw-gap-2" role="group" aria-label="Preset faces">
+        <div
+          className="tw-grid tw-grid-cols-6 tw-gap-2"
+          role="group"
+          aria-label={t("Preset faces")}
+        >
           {presets.status === "loading" ? (
             <>
-              <span className="tw-sr-only">Loading faces</span>
+              <span className="tw-sr-only">{t("Loading faces")}</span>
               {Array.from({ length: PLACEHOLDER_FACE_COUNT }, (_, index) => (
                 <span key={index} aria-hidden="true" className={PLACEHOLDER_FACE_CLASS} />
               ))}
@@ -109,12 +114,12 @@ export function AgentFacePicker({
       )}
       {fadedIds.length > 0 && (
         <div className="tw-text-ui-smaller tw-text-faint">
-          Faded faces are already on your team.
+          {t("Faded faces are already on your team.")}
         </div>
       )}
       {presets.status === "failed" && (
         <div className="tw-text-ui-smaller tw-text-muted">
-          Couldn&apos;t load the preset faces. You can upload an image.
+          {t("Couldn't load the preset faces. You can upload an image.")}
         </div>
       )}
       <div className="tw-border-0 tw-border-t tw-border-solid tw-border-border tw-pt-2">
@@ -125,13 +130,13 @@ export function AgentFacePicker({
           onClick={() => fileInput.current?.click()}
         >
           <ImageIcon className="tw-size-3.5" />
-          Upload image
+          {t("Upload image")}
         </Button>
         <input
           ref={fileInput}
           type="file"
           accept={UPLOAD_TYPES}
-          aria-label="Upload image"
+          aria-label={t("Upload image")}
           className="tw-hidden"
           onChange={(event) => {
             void pickUpload(event.target.files?.[0]);

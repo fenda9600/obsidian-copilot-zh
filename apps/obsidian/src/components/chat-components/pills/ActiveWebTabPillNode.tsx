@@ -14,6 +14,7 @@ import { BasePillNode, getEditorDocument, SerializedBasePillNode } from "./BaseP
 import { TruncatedPillText } from "./TruncatedPillText";
 import { PillBadge } from "./PillBadge";
 import { useActiveWebTabState } from "@/components/chat-components/hooks/useActiveWebTabState";
+import { t } from "@/lib/i18n";
 
 export type SerializedActiveWebTabPillNode = SerializedBasePillNode;
 
@@ -98,7 +99,9 @@ function ActiveWebTabPillComponent(): JSX.Element {
             content="activeWebTab"
             openBracket="{"
             closeBracket="}"
-            tooltipContent={<div className="tw-text-left">Web Viewer not supported on mobile</div>}
+            tooltipContent={
+              <div className="tw-text-left">{t("Web Viewer not supported on mobile")}</div>
+            }
           />
         </div>
       </PillBadge>
@@ -116,7 +119,7 @@ function ActiveWebTabPillComponent(): JSX.Element {
             closeBracket="}"
             tooltipContent={
               <div className="tw-text-left">
-                Will use the active web tab at the time the message is sent
+                {t("Will use the active web tab at the time the message is sent")}
               </div>
             }
           />
@@ -130,9 +133,9 @@ function ActiveWebTabPillComponent(): JSX.Element {
       <div className="tw-flex tw-items-center tw-gap-1">
         <Globe className="tw-size-3" />
         <span className="tw-max-w-40 tw-truncate" title={activeWebTabForMentions.url}>
-          {activeWebTabForMentions.title ?? "Untitled"}
+          {activeWebTabForMentions.title ?? t("Untitled")}
         </span>
-        <span className="tw-text-xs tw-text-faint">Current</span>
+        <span className="tw-text-xs tw-text-faint">{t("Current")}</span>
       </div>
     </PillBadge>
   );

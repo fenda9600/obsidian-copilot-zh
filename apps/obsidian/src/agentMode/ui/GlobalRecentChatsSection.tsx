@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { chatBackendIcon } from "@/agentMode/ui/chatBackendIcon";
 import { AgentHomePreviewList } from "@/agentMode/ui/AgentHomeSection";
 import { RecentChatProjectBadge, RecentChatTitle } from "@/agentMode/ui/RecentChatTitle";
@@ -170,7 +171,7 @@ const RecentChatRow = memo(function RecentChatRow({
               "tw-size-3.5 tw-shrink-0 tw-animate-spin tw-text-accent",
               menuOpen ? "tw-hidden" : "group-focus-within:tw-hidden group-hover:tw-hidden"
             )}
-            aria-label="Responding"
+            aria-label={t("Responding")}
           />
         ) : (
           <span
@@ -192,21 +193,21 @@ const RecentChatRow = memo(function RecentChatRow({
           )}
         >
           <RowActionButton
-            label={pinned ? "Unpin chat" : "Pin chat"}
+            label={pinned ? t("Unpin chat") : t("Pin chat")}
             onClick={() => safeAsyncHandler(onSetChatPinned)(item.id, !pinned)}
           >
             {pinned ? <PinOff className="tw-size-3.5" /> : <Pin className="tw-size-3.5" />}
           </RowActionButton>
           {isSessionOpen && onCloseSession && (
             <RowActionButton
-              label="Shut down"
+              label={t("Shut down")}
               onClick={() => safeAsyncHandler(onCloseSession)(item.id)}
             >
               <Power className="tw-size-3" />
             </RowActionButton>
           )}
           {isNoteBacked && (
-            <RowActionButton label="Open chat note" onClick={() => onOpenSourceFile(item.id)}>
+            <RowActionButton label={t("Open chat note")} onClick={() => onOpenSourceFile(item.id)}>
               <FileText className="tw-size-3.5" />
             </RowActionButton>
           )}
@@ -249,7 +250,7 @@ export const GlobalRecentChatsSection = memo(function GlobalRecentChatsSection({
   projectNamesById,
   sortStrategy = "recent",
   getIcon,
-  searchPlaceholder = "Search chats...",
+  searchPlaceholder,
   emptyState,
   className,
 }: GlobalRecentChatsSectionProps): React.ReactElement {
@@ -350,7 +351,7 @@ export const GlobalRecentChatsSection = memo(function GlobalRecentChatsSection({
           <SearchBar
             value={query}
             onChange={handleQueryChange}
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t("Search chats...")}
             inputClassName="!tw-h-7"
           />
         </div>
@@ -358,9 +359,9 @@ export const GlobalRecentChatsSection = memo(function GlobalRecentChatsSection({
       {filteredItems.length === 0 ? (
         <div className="tw-flex tw-flex-1 tw-items-center tw-justify-center tw-px-2 tw-py-1.5 tw-text-xs tw-text-muted">
           {items.length > 0
-            ? "No matching chats"
+            ? t("No matching chats")
             : (emptyState ??
-              (variant === "project" ? "No chats in this project yet" : "No recent chats"))}
+              (variant === "project" ? t("No chats in this project yet") : t("No recent chats")))}
         </div>
       ) : (
         <AgentHomePreviewList>
@@ -389,7 +390,7 @@ export const GlobalRecentChatsSection = memo(function GlobalRecentChatsSection({
           onClick={onViewArchived}
         >
           <Archive className="tw-size-3" aria-hidden="true" />
-          View archived
+          {t("View archived")}
         </Button>
       )}
     </div>

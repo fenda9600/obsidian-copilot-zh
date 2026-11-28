@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { BackendAuthStatus, InstallState } from "@/agentMode/session/types";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Check } from "lucide-react";
@@ -50,10 +51,10 @@ const CONFIG_STATUS_BADGES: Record<InstallState["kind"], InstallBadgeSpec> = {
 };
 
 const StatusBadge: React.FC<{ spec: InstallBadgeSpec }> = ({ spec }) => (
-  <Badge variant={spec.variant} className="tw-gap-1" title={spec.title}>
+  <Badge variant={spec.variant} className="tw-gap-1" title={spec.title && t(spec.title)}>
     {spec.showCheck && <Check aria-hidden className="tw-size-icon-xs" />}
     {spec.showAlert && <AlertTriangle aria-hidden className="tw-size-icon-xs" />}
-    {spec.label}
+    {t(spec.label)}
   </Badge>
 );
 

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { resolveEffort, sortEffortOptions } from "@/lib/model-effort";
 import { Notice } from "obsidian";
 import { logError } from "@/logger";
@@ -31,11 +32,15 @@ export const MISSING_KEY_LABEL = "Add API key";
 
 export function handlePickerSwitchError(err: unknown, action: "model" | "effort" | "mode"): void {
   if (err instanceof MethodUnsupportedError) {
-    new Notice(`This agent doesn't support switching ${action} switching.`);
+    new Notice(
+      t("This agent doesn't support switching {action} switching.", { action: t(action) })
+    );
     return;
   }
   logError(`[AgentMode] ${action} apply failed`, err);
-  new Notice(`Failed to switch ${action}. Check the Copilot log for details.`);
+  new Notice(
+    t("Failed to switch {action}. Check the Copilot log for details.", { action: t(action) })
+  );
 }
 
 const AGENT_PROVIDER = "agent";
@@ -123,19 +128,19 @@ function credentialDisabledReason(
   state: EnabledModelCredentialState,
   reported: boolean
 ): string | undefined {
-  if (state === "missing_key") return MISSING_KEY_LABEL;
-  if (!reported) return "Not offered by agent";
+  if (state === "missing_key") return t(MISSING_KEY_LABEL);
+  if (!reported) return t("Not offered by agent");
   return undefined;
 }
 
 export function backendReadinessReason(state: InstallState): string | undefined {
   switch (state.kind) {
     case "absent":
-      return "Not set up";
+      return t("Not set up");
     case "incompatible":
-      return "Update required";
+      return t("Update required");
     case "error":
-      return "Setup error";
+      return t("Setup error");
     case "checking":
     case "ready":
       return undefined;
@@ -171,10 +176,10 @@ function synthesizePreloadPlaceholder(
   return {
     ...synthesizeAgentEntry(
       `__preload_${status}__`,
-      pending ? "Loading models…" : "Failed to load",
+      pending ? t("Loading models…") : t("Failed to load"),
       descriptor
     ),
-    _disabledReason: pending ? "Loading…" : "Unavailable",
+    _disabledReason: pending ? t("Loading…") : t("Unavailable"),
   };
 }
 
@@ -350,7 +355,9 @@ function runCrossBackendPick(
     } catch (err) {
       logError("[AgentMode] cross-backend pick failed", err);
       new Notice(
-        `Failed to start ${targetDescriptor.displayName}. Check the Copilot log for details.`
+        t("Failed to start {name}. Check the Copilot log for details.", {
+          name: targetDescriptor.displayName,
+        })
       );
     }
   })();
@@ -377,7 +384,7 @@ export function buildModelOnChange(
     }
     const baseModelId = resolveBaseModelId(entry);
     if (!baseModelId) {
-      new Notice("Couldn't find that model. Pick another one.");
+      new Notice(t("Couldn't find that model. Pick another one."));
       return;
     }
 
@@ -395,7 +402,7 @@ export function buildModelOnChange(
     }
     manager.setDefaultBackend(targetBackendId);
     if (activeChatUIState?.canSwitchModel() === false) {
-      new Notice("This agent doesn't support switching models mid-chat.");
+      new Notice(t("This agent doesn't support switching models mid-chat."));
       return;
     }
     manager.applySelection({ baseModelId }).catch((err) => {
@@ -465,7 +472,7 @@ function buildCommitSelection(
       return;
     }
     if (activeChatUIState?.canSwitchModel() === false) {
-      new Notice("This agent doesn't support switching models mid-chat.");
+      new Notice(t("This agent doesn't support switching models mid-chat."));
       return;
     }
     manager.applySelection({ baseModelId, effort }).catch((err) => {

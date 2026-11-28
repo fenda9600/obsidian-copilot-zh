@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   COPILOT_COMMAND_CONTEXT_MENU_ENABLED,
   COPILOT_COMMAND_CONTEXT_MENU_ORDER,
@@ -44,11 +45,11 @@ export function validateCommandName(
   const trimmedName = name.trim();
 
   if (!trimmedName) {
-    return "Command name cannot be empty";
+    return t("Command name cannot be empty");
   }
 
   if (name !== trimmedName) {
-    return "Command name cannot have leading or trailing spaces";
+    return t("Command name cannot have leading or trailing spaces");
   }
 
   if (currentCommandName && name === currentCommandName) {
@@ -58,11 +59,11 @@ export function validateCommandName(
   // eslint-disable-next-line no-control-regex -- command paths must reject embedded control bytes
   const invalidChars = /[#<>:"/\\|?*[\]^\x00-\x1F]/g;
   if (invalidChars.test(trimmedName)) {
-    return 'Command name contains invalid characters. Avoid using: < > : " / \\ | ? * [ ] ^';
+    return t('Command name contains invalid characters. Avoid using: < > : " / \\ | ? * [ ] ^');
   }
 
   if (commands.some((cmd) => cmd.title.toLowerCase() === trimmedName.toLowerCase())) {
-    return "A command with this name already exists";
+    return t("A command with this name already exists");
   }
 
   return null;
@@ -243,7 +244,7 @@ async function extractVariablesFromPrompt(
           variableResult.files.push(activeNote);
         }
       } else {
-        new Notice("No active note found.");
+        new Notice(t("No active note found."));
       }
     } else if (variableNameLower === "activewebtab") {
       continue;

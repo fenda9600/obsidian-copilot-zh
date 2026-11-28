@@ -2,6 +2,7 @@ import * as React from "react";
 import { Platform } from "obsidian";
 import { ArrowBigUp, Command, CornerDownLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 type ActionState = "idle" | "loading" | "result";
 
@@ -54,13 +55,18 @@ export function ActionButtons({
     <div className="tw-flex tw-items-center tw-gap-2">
       {state === "loading" && (
         <Button variant="secondary" size="sm" onClick={onStop}>
-          Stop
+          {t("Stop")}
         </Button>
       )}
 
       {state !== "loading" && onRunAgain && (
-        <Button size="sm" variant="secondary" onClick={onRunAgain} title="Run the prompt again">
-          Run again
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={onRunAgain}
+          title={t("Run the prompt again")}
+        >
+          {t("Run again")}
         </Button>
       )}
 
@@ -70,17 +76,21 @@ export function ActionButtons({
             size="sm"
             variant="secondary"
             onClick={onInsert}
-            title={`Insert below selection (${Platform.isMacOS ? "⌘" : "Ctrl"}+Shift+Enter)`}
+            title={t("Insert below selection ({shortcut})", {
+              shortcut: `${Platform.isMacOS ? "⌘" : "Ctrl"}+Shift+Enter`,
+            })}
           >
-            Insert
+            {t("Insert")}
             <InsertShortcutHint />
           </Button>
           <Button
             size="sm"
             onClick={onReplace}
-            title={`Replace selection (${Platform.isMacOS ? "⌘" : "Ctrl"}+Enter)`}
+            title={t("Replace selection ({shortcut})", {
+              shortcut: `${Platform.isMacOS ? "⌘" : "Ctrl"}+Enter`,
+            })}
           >
-            Replace
+            {t("Replace")}
             <ReplaceShortcutHint />
           </Button>
         </>

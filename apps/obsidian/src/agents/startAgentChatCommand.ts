@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentUnavailableError } from "@/agents/agentUnavailableError";
 import type { CustomAgent, CustomAgentStore } from "@/agents/CustomAgentStore";
 import { getCustomAgentsGate, subscribeToCustomAgentsGate } from "@/agents/customAgentsGate";
@@ -23,7 +24,7 @@ export function registerStartAgentChatCommand(
       new Notice(
         error instanceof AgentUnavailableError
           ? error.message
-          : "Could not start the chat. Check the Copilot log."
+          : t("Could not start the chat. Check the Copilot log.")
       );
     });
   };
@@ -37,7 +38,7 @@ export function registerStartAgentChatCommand(
     }
     plugin.addCommand({
       id: START_AGENT_CHAT_COMMAND_ID,
-      name: "Start a chat with a teammate",
+      name: t("Start a chat with a teammate"),
       callback: () => new AgentPickerModal(plugin.app, store.getAgents(), start).open(),
     });
   };

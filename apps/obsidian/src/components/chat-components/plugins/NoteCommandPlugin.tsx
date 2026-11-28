@@ -8,6 +8,7 @@ import {
   useTypeaheadPlugin,
   TypeaheadState,
 } from "@/components/chat-components/hooks/useTypeaheadPlugin";
+import { t } from "@/lib/i18n";
 import {
   $replaceTriggeredTextWithPill,
   PillData,
@@ -39,7 +40,7 @@ export function NoteCommandPlugin({
         });
         return content;
       } catch {
-        const errorMsg = "Failed to load content";
+        const errorMsg = t("Failed to load content");
         setPreviewContent((prev) => {
           const newMap = new Map(prev);
           newMap.set(file.path, errorMsg);

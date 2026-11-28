@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   ManagedBinaryConfigView,
   type ManagedBinaryConfigProps,
@@ -16,14 +17,18 @@ export type OpencodeConfigViewProps = ManagedBinaryConfigProps;
 export const OpencodeConfigView: React.FC<OpencodeConfigViewProps> = (props) => (
   <ManagedBinaryConfigView
     {...props}
-    title="Configure OpenCode"
+    title={t("Configure OpenCode")}
     binaryName="opencode"
-    managedDescription="Let Copilot download and update OpenCode for you."
-    customDescription="Use an OpenCode installation you already have on this computer."
+    managedDescription={t("Let Copilot download and update OpenCode for you.")}
+    customDescription={t("Use an OpenCode installation you already have on this computer.")}
     customPathPlaceholder="/absolute/path/to/opencode"
-    customPathNotFoundHint="OpenCode wasn't found. Install it, or paste the path to an existing installation."
+    customPathNotFoundHint={t(
+      "OpenCode wasn't found. Install it, or paste the path to an existing installation."
+    )}
     upgradeLabel={
-      props.activeSource === "custom" ? "Update OpenCode" : `Update to v${props.managed.version}`
+      props.activeSource === "custom"
+        ? t("Update OpenCode")
+        : t("Update to v{version}", { version: props.managed.version })
     }
   />
 );

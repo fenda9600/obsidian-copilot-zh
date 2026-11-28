@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { TurnFileChange } from "@/agentMode/session/types";
 import { FilesChangedCard } from "@/agentMode/ui/FilesChangedCard";
 import type { AgentMention } from "@/agents/agentMentions";
@@ -31,11 +32,12 @@ export const AgentReplyMessage: React.FC<AgentReplyMessageProps> = ({
   children,
 }) => {
   const agent = useChatAgents().find(({ slug }) => slug === marker.agent);
-  const ended = reply || !run ? undefined : ENDED_WITHOUT_WORDS[run.status];
+  const endedStatus = reply || !run ? undefined : ENDED_WITHOUT_WORDS[run.status];
+  const ended = endedStatus && t(endedStatus);
   return (
     <div className="tw-flex tw-flex-col tw-gap-1 tw-px-3 tw-pt-2">
       <AgentMessageCard
-        before={ended ? undefined : "Message from"}
+        before={ended ? undefined : t("Message from")}
         name={marker.name}
         faceSrc={agent?.faceSrc}
         after={ended}

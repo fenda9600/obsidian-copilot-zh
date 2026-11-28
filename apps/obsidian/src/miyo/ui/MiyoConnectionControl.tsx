@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { TriangleAlert } from "lucide-react";
 import React from "react";
@@ -30,8 +31,8 @@ export const MiyoAvailabilityNotice: React.FC<MiyoAvailabilityNoticeProps> = ({
       <TriangleAlert className="tw-size-4 tw-shrink-0 tw-text-warning" />
       <span className="tw-min-w-0 tw-flex-1">
         {enabled
-          ? "Miyo is unavailable. Check your server, then retry the connection above."
-          : "Connect to Miyo to configure these capabilities."}
+          ? t("Miyo is unavailable. Check your server, then retry the connection above.")
+          : t("Connect to Miyo to configure these capabilities.")}
       </span>
     </div>
   );
@@ -50,7 +51,7 @@ export const MiyoConnectionControl: React.FC<MiyoConnectionControlProps> = ({
       onClick={onRetry}
       disabled={checking}
     >
-      Check connection
+      {t("Check connection")}
     </Button>
     <Button
       variant="secondary"
@@ -59,7 +60,7 @@ export const MiyoConnectionControl: React.FC<MiyoConnectionControlProps> = ({
       onClick={onDisconnect}
       disabled={checking}
     >
-      Disconnect
+      {t("Disconnect")}
     </Button>
   </div>
 );

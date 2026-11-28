@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { BinaryPathSetting } from "@/agentMode/backends/shared/BinaryPathSetting";
 import {
   ConfigDialogShell,
@@ -7,7 +8,7 @@ import {
 import type { BackendAuthStatus, InstallState } from "@/agentMode/session/types";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, Info } from "lucide-react";
 import React from "react";
@@ -63,7 +64,7 @@ export interface ManagedBinaryConfigViewProps extends ManagedBinaryConfigProps {
   children?: React.ReactNode;
 }
 
-const SOURCE_OPTIONS: SegmentedControlOption<ManagedBinarySource>[] = [
+const SOURCE_OPTIONS: ReadonlyArray<{ label: string; value: ManagedBinarySource }> = [
   { label: "Managed by Copilot", value: "managed" },
   { label: "My own installation", value: "custom" },
 ];
@@ -84,14 +85,14 @@ const ManagedBinaryInstall: React.FC<ManagedBinaryInstallProps> = ({
   if (run.kind === "running") {
     return (
       <div className="tw-flex tw-flex-col tw-gap-2">
-        <p className="tw-my-0 tw-text-sm">{run.label}</p>
+        <p className="tw-my-0 tw-text-sm">{t(run.label)}</p>
         <Progress value={run.percent} />
         {/* Configuration operations hold the lock but cannot safely be interrupted.
             https://github.com/Brevilabs/obsidian-copilot-private/issues/379 */}
         {managed.canCancel !== false && (
           <div className="tw-flex tw-justify-end">
             <Button variant="ghost" size="default" onClick={actions.cancelInstall}>
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         )}
@@ -102,11 +103,11 @@ const ManagedBinaryInstall: React.FC<ManagedBinaryInstallProps> = ({
   return (
     <div className="tw-flex tw-flex-col tw-gap-2">
       <dl className="tw-my-0 tw-grid tw-grid-cols-[max-content_1fr] tw-gap-x-4 tw-gap-y-1 tw-text-sm [&>dd]:tw-ml-0">
-        <dt className="tw-text-muted">Platform</dt>
+        <dt className="tw-text-muted">{t("Platform")}</dt>
         <dd className="tw-font-mono">{managed.platform}</dd>
-        <dt className="tw-text-muted">Version</dt>
-        <dd className="tw-font-mono">v{managed.version} (pinned)</dd>
-        <dt className="tw-text-muted">Location</dt>
+        <dt className="tw-text-muted">{t("Version")}</dt>
+        <dd className="tw-font-mono">{t("v{version} (pinned)", { version: managed.version })}</dd>
+        <dt className="tw-text-muted">{t("Location")}</dt>
         <dd className="tw-break-all tw-font-mono">{managed.destination}</dd>
       </dl>
       {run.kind === "error" && (
@@ -121,14 +122,14 @@ const ManagedBinaryInstall: React.FC<ManagedBinaryInstallProps> = ({
           onClick={actions.install}
         >
           {installed
-            ? "Reinstall"
+            ? t("Reinstall")
             : managed.hasDownloads
-              ? "Reinstall & use managed"
-              : "Download & install"}
+              ? t("Reinstall & use managed")
+              : t("Download & install")}
         </Button>
         {(managed.hasDownloads ?? installed) && (
           <Button variant="destructive" size="default" onClick={actions.uninstall}>
-            Uninstall
+            {t("Uninstall")}
           </Button>
         )}
       </div>
@@ -167,7 +168,7 @@ export const ManagedBinaryConfigView: React.FC<ManagedBinaryConfigViewProps> = (
         action={
           upgradeRun.kind === "running" ? (
             <>
-              <p className="tw-my-0 tw-text-xs">{upgradeRun.label}</p>
+              <p className="tw-my-0 tw-text-xs">{t(upgradeRun.label)}</p>
               <Progress value={upgradeRun.percent} />
             </>
           ) : (
@@ -187,9 +188,9 @@ export const ManagedBinaryConfigView: React.FC<ManagedBinaryConfigViewProps> = (
   >
     <ConfigSection>
       <SegmentedControl
-        aria-label={`${binaryName} installation source`}
+        aria-label={t("{name} installation source", { name: binaryName })}
         className={cn("tw-self-start")}
-        options={SOURCE_OPTIONS}
+        options={SOURCE_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
         value={source}
         onChange={onSourceChange}
         disabled={managed.run.kind === "running"}
@@ -203,9 +204,15 @@ export const ManagedBinaryConfigView: React.FC<ManagedBinaryConfigViewProps> = (
           <p className="tw-my-0 tw-text-normal">
             {activeSource === "custom"
               ? managed.hasDownloads
-                ? "Your own binary is currently in use. Copilot's managed downloads are still on this computer. Reinstall to switch to Managed by Copilot, or uninstall to free up space."
-                : "Your own binary is currently in use. Download and install the managed copy to switch to Managed by Copilot."
-              : "The Copilot-managed binary is currently in use. Apply your own binary path below to switch to it."}
+                ? t(
+                    "Your own binary is currently in use. Copilot's managed downloads are still on this computer. Reinstall to switch to Managed by Copilot, or uninstall to free up space."
+                  )
+                : t(
+                    "Your own binary is currently in use. Download and install the managed copy to switch to Managed by Copilot."
+                  )
+              : t(
+                  "The Copilot-managed binary is currently in use. Apply your own binary path below to switch to it."
+                )}
           </p>
         </div>
       ) : (
@@ -220,8 +227,9 @@ export const ManagedBinaryConfigView: React.FC<ManagedBinaryConfigViewProps> = (
         >
           <AlertTriangle aria-hidden className="tw-mt-0.5 tw-size-4 tw-shrink-0 tw-text-warning" />
           <p className="tw-my-0 tw-text-normal">
-            Copilot is tested with the version managed by Copilot. Other versions may not work
-            correctly. We recommend Managed by Copilot.
+            {t(
+              "Copilot is tested with the version managed by Copilot. Other versions may not work correctly. We recommend Managed by Copilot."
+            )}
           </p>
         </div>
       )}

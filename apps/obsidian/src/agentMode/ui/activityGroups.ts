@@ -1,10 +1,10 @@
+import { t } from "@/lib/i18n";
 import type React from "react";
 import type { App } from "obsidian";
 import type { RenderNode, ThoughtPart, ToolCallPart } from "@/agentMode/ui/agentTrail";
 import type { AgentTasksContextValue } from "@/agentMode/ui/AgentTasksContext";
 import type { MemorySaveTrail } from "@/agents/agentMode/memorySaveCards";
 import { TOOL_CARD_KINDS } from "@/agentMode/ui/toolCardKinds";
-import { pluralize } from "@/agentMode/ui/toolSummaries";
 import { formatDuration } from "@/lib/duration";
 
 export type ActivityMember =
@@ -143,9 +143,9 @@ function fileFamilyFor(part: ToolCallPart): FileActivityFamily | null {
 function filePhraseFor(family: FileActivityFamily, n: number): string {
   switch (family) {
     case "read":
-      return `read ${pluralize(n, "file")}`;
+      return n === 1 ? t("read 1 file") : t("read {count} files", { count: n });
     case "edit":
-      return `edited ${pluralize(n, "file")}`;
+      return n === 1 ? t("edited 1 file") : t("edited {count} files", { count: n });
   }
 }
 
@@ -216,7 +216,10 @@ export function summarizeActivity(
     else for (const path of paths) count.paths.add(path);
   }
 
-  const parts = commands > 0 ? [`ran ${pluralize(commands, "command")}`] : [];
+  const parts =
+    commands > 0
+      ? [commands === 1 ? t("ran 1 command") : t("ran {count} commands", { count: commands })]
+      : [];
   for (const family of fileOrder) {
     const count = fileCounts.get(family)!;
     parts.push(filePhraseFor(family, count.paths.size + count.withoutPath));
@@ -224,13 +227,14 @@ export function summarizeActivity(
 
   const thinkingMs = completedThinkingMs + (options.thinkingMs ?? 0);
   if (thoughts > 0) {
-    if (thinkingMs >= 1000) parts.push(`thought for ${formatDuration(thinkingMs)}`);
-    else if (parts.length === 0) parts.push("thought");
+    if (thinkingMs >= 1000)
+      parts.push(t("thought for {duration}", { duration: formatDuration(thinkingMs) }));
+    else if (parts.length === 0) parts.push(t("thought"));
   }
 
-  const line = parts.join(", ");
+  const line = parts.join(t(", "));
   return {
-    line: line.length > 0 ? line.charAt(0).toUpperCase() + line.slice(1) : "Worked",
+    line: line.length > 0 ? line.charAt(0).toUpperCase() + line.slice(1) : t("Worked"),
     failed,
   };
 }

@@ -15,6 +15,7 @@ import {
   TypeaheadState,
 } from "@/components/chat-components/hooks/useTypeaheadPlugin";
 import type { BackendId, Skill } from "@/agentMode";
+import { t } from "@/lib/i18n";
 
 import {
   $slashStartsPrompt,
@@ -120,7 +121,7 @@ export function SlashCommandPlugin({ isAgentMode = false }: SlashCommandPluginPr
     return items.map((item) => ({
       key: item.key,
       title: item.name,
-      subtitle: item.description || undefined,
+      subtitle: (item.kind === "builtin" ? t(item.description) : item.description) || undefined,
       content: item.body,
       item,
     }));

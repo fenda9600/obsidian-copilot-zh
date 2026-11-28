@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ReactModal } from "@/components/modals/ReactModal";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -55,7 +56,7 @@ export function CustomConnectorForm({
     >
       <p className="tw-m-0 tw-text-sm tw-text-muted">{helper}</p>
       <Textarea
-        aria-label="Connector config"
+        aria-label={t("Connector config")}
         aria-invalid={parsed?.ok === false}
         value={text}
         autoFocus
@@ -93,7 +94,7 @@ export function CustomConnectorForm({
       )}
       <div className="tw-flex tw-justify-end tw-gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" disabled={!parsed?.ok}>
           {submitLabel}
@@ -114,19 +115,21 @@ function ServerSummary({ config, missing }: ServerSummaryProps): React.ReactElem
     <>
       <span className="tw-block tw-break-all tw-font-mono">
         {"command" in config
-          ? `Local · ${[config.command, ...config.args].join(" ")}`
-          : `Remote · ${config.url}`}
+          ? t("Local · {command}", { command: [config.command, ...config.args].join(" ") })
+          : t("Remote · {url}", { url: config.url })}
       </span>
       {values > 0 && (
         <span className="tw-block">
-          {values === 1 ? "1 value stays" : `${values} values stay`} in this device&apos;s keychain
+          {values === 1
+            ? t("1 value stays in this device's keychain")
+            : t("{count} values stay in this device's keychain", { count: values })}
         </span>
       )}
       {/* Saving with a value still blank kept "Add API key on this device" without saying which value was missing.
         https://github.com/Brevilabs/obsidian-copilot-private/issues/862 */}
       {missing.length > 0 && (
         <span className="tw-block tw-break-words tw-text-error">
-          No value on this device: {missing.join(", ")}
+          {t("No value on this device: {names}", { names: missing.join(", ") })}
         </span>
       )}
     </>

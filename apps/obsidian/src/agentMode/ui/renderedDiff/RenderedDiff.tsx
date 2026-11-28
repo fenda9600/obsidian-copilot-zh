@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   applySentinels,
   type Change,
@@ -110,9 +111,9 @@ function RunFrame({ run, children }: RunFrameProps): React.ReactElement {
   const current = context?.revoke.current;
   const blocked = React.useMemo(() => {
     if (run === undefined || after === undefined || current === undefined) return null;
-    if (current === null) return "This note no longer exists.";
+    if (current === null) return t("This note no longer exists.");
     return locateRun(after, current, run) === null
-      ? "This text changed in the note after the turn."
+      ? t("This text changed in the note after the turn.")
       : null;
   }, [after, current, run]);
   if (run === undefined) return <>{children}</>;
@@ -134,7 +135,7 @@ function RunFrame({ run, children }: RunFrameProps): React.ReactElement {
       {children}
       {context !== null && (
         <RevokeButton
-          label="Revoke"
+          label={t("Revoke")}
           blocked={blocked}
           tooltipSide="left"
           className={cn(

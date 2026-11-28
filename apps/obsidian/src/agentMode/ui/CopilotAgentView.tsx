@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentModeChat } from "@/agentMode/ui/AgentModeChat";
 import type { HiddenAgentChats } from "@/agents/agentMode/hiddenAgentChats";
 import type { CustomAgentStore } from "@/agents/CustomAgentStore";
@@ -38,11 +39,11 @@ export default class CopilotAgentView extends ItemView {
   }
 
   getTitle(): string {
-    return "Copilot Chat";
+    return t("Copilot Chat");
   }
 
   getDisplayText(): string {
-    return "Copilot Chat";
+    return t("Copilot Chat");
   }
 
   async onOpen(): Promise<void> {

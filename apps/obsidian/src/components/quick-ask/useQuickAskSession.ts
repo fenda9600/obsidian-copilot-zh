@@ -15,6 +15,7 @@ import { useApp } from "@/context";
 import { useResolvedChatBackendModel } from "@/hooks/useResolvedChatBackendModel";
 import { logError } from "@/logger";
 import type { QuickAskMessage } from "./types";
+import { t } from "@/lib/i18n";
 
 interface UseQuickAskSessionParams {
   selectedText: string;
@@ -60,11 +61,11 @@ export function useQuickAskSession(params: UseQuickAskSessionParams): QuickAskSe
     excludeThinking: true,
     onNoModel: () => {
       logError("No active model is configured. Please configure a model in Copilot settings.");
-      new Notice("No active model configured. Please configure a model in Copilot settings.");
+      new Notice(t("No active model configured. Please configure a model in Copilot settings."));
     },
     onNonAbortError: (error) => {
       logError("Error generating response:", error);
-      new Notice("Error generating response. Please try again.");
+      new Notice(t("Error generating response. Please try again."));
     },
   });
 

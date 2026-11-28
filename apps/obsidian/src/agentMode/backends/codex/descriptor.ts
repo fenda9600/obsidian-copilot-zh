@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { prefetchConfigEfforts } from "@/agentMode/backends/shared/prefetchConfigEfforts";
 import { Notice } from "obsidian";
 import { resolveEffort } from "@/lib/model-effort";
@@ -120,14 +121,14 @@ export const CodexBackendDescriptor: BackendDescriptor = {
   dataDestination(settings: CopilotSettings): Destination {
     const overrides = settings.agentMode?.backends?.codex?.envOverrides;
     const baseUrl = overrides?.OPENAI_BASE_URL || process.env.OPENAI_BASE_URL;
-    if (baseUrl) return urlDestination(baseUrl, "The server set in OPENAI_BASE_URL");
+    if (baseUrl) return urlDestination(baseUrl, t("The server set in OPENAI_BASE_URL"));
     return { kind: "cloud", label: "OpenAI" };
   },
 
   presentPermissionOption(option: PermissionOption, metadata: unknown): PermissionOption {
     const decision = codexPermissionDecision(metadata);
     if (decision === "acceptForSession" || CODEX_SESSION_OPTION_IDS.has(option.optionId)) {
-      return { ...option, description: CODEX_SESSION_SCOPE };
+      return { ...option, description: t(CODEX_SESSION_SCOPE) };
     }
     const isExecpolicyAmendment =
       decision === "acceptWithExecpolicyAmendment" && option.kind === "allow_always";
@@ -136,14 +137,14 @@ export const CodexBackendDescriptor: BackendDescriptor = {
       (option.kind === "allow_always" || option.kind === "reject_always");
     if (!isExecpolicyAmendment && !isNetworkPolicyAmendment) {
       return isCodexRulesOptionId(option.optionId)
-        ? { ...option, description: CODEX_RULES_SCOPE }
+        ? { ...option, description: t(CODEX_RULES_SCOPE) }
         : option;
     }
 
     return {
       ...option,
-      name: option.kind === "reject_always" ? "Block Always" : "Allow Always",
-      description: `${option.name}\n${CODEX_RULES_SCOPE}`,
+      name: option.kind === "reject_always" ? t("Block Always") : t("Allow Always"),
+      description: `${option.name}\n${t(CODEX_RULES_SCOPE)}`,
     };
   },
 

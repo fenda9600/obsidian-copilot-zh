@@ -43,6 +43,7 @@ import { useActiveWebTabState } from "@/components/chat-components/hooks/useActi
 import { safeAsyncHandler } from "@/utils/safeAsyncHandler";
 import type { ChatSelectionHighlightController } from "@/editor/chatSelectionHighlightController";
 import type { UserMemoryManager } from "@/memory/UserMemoryManager";
+import { t } from "@/lib/i18n";
 
 export interface QuickChatServices {
   readonly app: App;
@@ -189,7 +190,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
     const hasUrlsInContext = urls && urls.length > 0;
 
     if (hasUrlsInContext && !isPlusChain(currentChain)) {
-      new Notice(RESTRICTION_MESSAGES.URL_PROCESSING_RESTRICTED);
+      new Notice(t(RESTRICTION_MESSAGES.URL_PROCESSING_RESTRICTED));
     }
 
     if (selectedImages.length > 0) {
@@ -199,7 +200,9 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
       if (Array.isArray(activeModel?.capabilities) && !modelSupportsVision(activeModel)) {
         const modelLabel = activeModel.displayName || activeModel.name;
         new Notice(
-          `${modelLabel} doesn't support images. Switch to a vision-capable model to send images.`
+          t("{model} doesn't support images. Switch to a vision-capable model to send images.", {
+            model: modelLabel,
+          })
         );
         return;
       }
@@ -290,7 +293,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
       }
     } catch (error) {
       logError("Error sending message:", error);
-      new Notice("Failed to send message. Please try again.");
+      new Notice(t("Failed to send message. Please try again."));
     } finally {
       safeSet.setLoading(false);
       safeSet.setLoadingMessage(LOADING_MESSAGES.DEFAULT);
@@ -308,7 +311,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
       await chatUIState.saveChat(currentModelKey);
     } catch (error) {
       logError("Error saving chat as note:", err2String(error));
-      new Notice("Failed to save chat as note. Check the Copilot log for details.");
+      new Notice(t("Failed to save chat as note. Check the Copilot log for details."));
     }
   }, [app, chatUIState, currentModelKey]);
 
@@ -347,13 +350,13 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
   const handleRegenerate = useCallback(
     async (messageIndex: number) => {
       if (messageIndex <= 0) {
-        new Notice("Cannot regenerate the first message.");
+        new Notice(t("Cannot regenerate the first message."));
         return;
       }
 
       const messageToRegenerate = chatHistory[messageIndex];
       if (!messageToRegenerate) {
-        new Notice("Message not found.");
+        new Notice(t("Message not found."));
         return;
       }
 
@@ -368,7 +371,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         );
 
         if (!success) {
-          new Notice("Failed to regenerate message. Please try again.");
+          new Notice(t("Failed to regenerate message. Please try again."));
         } else if (settings.debug) {
           logInfo("Message regenerated successfully");
         }
@@ -378,7 +381,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         }
       } catch (error) {
         logError("Error regenerating message:", error);
-        new Notice("Failed to regenerate message. Please try again.");
+        new Notice(t("Failed to regenerate message. Please try again."));
       } finally {
         safeSet.setLoading(false);
         streamingMessageIdRef.current = null;
@@ -413,7 +416,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         );
 
         if (!success) {
-          new Notice("Failed to edit message. Please try again.");
+          new Notice(t("Failed to edit message. Please try again."));
           return;
         }
 
@@ -439,7 +442,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
               }
             } catch (error) {
               logError("Error regenerating AI response:", error);
-              new Notice("Failed to regenerate AI response. Please try again.");
+              new Notice(t("Failed to regenerate AI response. Please try again."));
             } finally {
               safeSet.setLoading(false);
               streamingMessageIdRef.current = null;
@@ -452,7 +455,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         }
       } catch (error) {
         logError("Error editing message:", error);
-        new Notice("Failed to edit message. Please try again.");
+        new Notice(t("Failed to edit message. Please try again."));
       }
     },
     [
@@ -505,18 +508,18 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
     async (messageIndex: number) => {
       const messageToDelete = chatHistory[messageIndex];
       if (!messageToDelete) {
-        new Notice("Message not found.");
+        new Notice(t("Message not found."));
         return;
       }
 
       try {
         const success = await chatUIState.deleteMessage(messageToDelete.id!);
         if (!success) {
-          new Notice("Failed to delete message. Please try again.");
+          new Notice(t("Failed to delete message. Please try again."));
         }
       } catch (error) {
         logError("Error deleting message:", error);
-        new Notice("Failed to delete message. Please try again.");
+        new Notice(t("Failed to delete message. Please try again."));
       }
     },
     [chatHistory, chatUIState]
@@ -567,7 +570,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
       setChatHistoryItems(historyItems);
     } catch (error) {
       logError("Error loading chat history:", error);
-      new Notice("Failed to load chat history.");
+      new Notice(t("Failed to load chat history."));
     }
   }, [services]);
 
@@ -578,7 +581,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         await handleLoadChatHistory();
       } catch (error) {
         logError("Error updating chat title:", error);
-        new Notice("Failed to update chat title.");
+        new Notice(t("Failed to update chat title."));
         throw error;
       }
     },
@@ -592,7 +595,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         await handleLoadChatHistory();
       } catch (error) {
         logError("Error deleting chat:", error);
-        new Notice("Failed to delete chat.");
+        new Notice(t("Failed to delete chat."));
         throw error;
       }
     },
@@ -606,7 +609,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         resetSessionSystemPromptSettings();
       } catch (error) {
         logError("Error loading chat:", error);
-        new Notice("Failed to load chat.");
+        new Notice(t("Failed to load chat."));
       }
     },
     [services]
@@ -618,7 +621,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         await services.openChatSourceFile(id);
       } catch (error) {
         logError("Error opening source file:", error);
-        new Notice("Failed to open source file.");
+        new Notice(t("Failed to open source file."));
       }
     },
     [services]
@@ -716,7 +719,7 @@ const ChatInternal: React.FC<ChatProps & { chatInput: ReturnType<typeof useChatI
         <div className="tw-relative tw-flex tw-h-full tw-flex-col">
           {isDragActive && (
             <div className="tw-absolute tw-inset-0 tw-z-modal tw-flex tw-items-center tw-justify-center tw-rounded-md tw-border tw-border-dashed tw-bg-primary tw-opacity-80">
-              <span>Drop files here...</span>
+              <span>{t("Drop files here...")}</span>
             </div>
           )}
           {renderChatComponents()}

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type {
   CustomConnectorState,
   CustomConnectorStatus,
@@ -45,25 +46,25 @@ export function CustomConnectorRow({
   if (status.kind === "needs-login") {
     action = (
       <Button size="sm" onClick={() => onLogIn(config.id)}>
-        Log in
+        {t("Log in")}
       </Button>
     );
   } else if (status.kind === "login-failed") {
     action = (
       <Button size="sm" variant="secondary" onClick={() => onLogIn(config.id)}>
-        Try again
+        {t("Try again")}
       </Button>
     );
   } else if (status.kind === "needs-key" || status.kind === "key-not-accepted") {
     action = (
       <Button size="sm" onClick={() => onEdit(config.id)}>
-        Add API key
+        {t("Add API key")}
       </Button>
     );
   } else if (status.kind === "couldnt-start" || status.kind === "unreachable") {
     action = (
       <Button size="sm" variant="secondary" onClick={onTryAgain}>
-        Try again
+        {t("Try again")}
       </Button>
     );
   }
@@ -72,7 +73,7 @@ export function CustomConnectorRow({
   return (
     <ConnectorRow
       service={config}
-      tag="Custom"
+      tag={t("Custom")}
       detail={
         status.kind === "connected" ? (
           <ConnectedStatus
@@ -96,18 +97,18 @@ export function CustomConnectorRow({
             name={config.name}
             items={[
               {
-                label: "Edit",
+                label: t("Edit"),
                 icon: <Pencil />,
                 onSelect: () => onEdit(config.id),
                 opensDialog: true,
               },
               {
-                label: off ? "Turn on on this device" : "Turn off on this device",
+                label: off ? t("Turn on on this device") : t("Turn off on this device"),
                 icon: off ? <Power /> : <PowerOff />,
                 onSelect: () => onSetTurnedOff(config.id, !off),
               },
               {
-                label: "Remove",
+                label: t("Remove"),
                 icon: <Trash2 />,
                 onSelect: () => onRemove(config.id),
                 opensDialog: true,
@@ -129,25 +130,27 @@ function statusText(
     case "connected":
       return [
         "ok",
-        `Connected · ${status.tools.length} ${status.tools.length === 1 ? "tool" : "tools"}`,
+        status.tools.length === 1
+          ? t("Connected · 1 tool")
+          : t("Connected · {count} tools", { count: status.tools.length }),
       ];
     case "starting":
-      return ["idle", "Starting…"];
+      return ["idle", t("Starting…")];
     case "idle":
-      return ["idle", "Starts in your next chat"];
+      return ["idle", t("Starts in your next chat")];
     case "couldnt-start":
-      return ["attention", `Couldn't start · ${status.reason}`];
+      return ["attention", t("Couldn't start · {reason}", { reason: status.reason })];
     case "unreachable":
-      return ["idle", `Couldn't reach · ${status.reason}`];
+      return ["idle", t("Couldn't reach · {reason}", { reason: status.reason })];
     case "key-not-accepted":
-      return ["attention", "Key not accepted"];
+      return ["attention", t("Key not accepted")];
     case "needs-key":
-      return ["attention", "Add API key on this device"];
+      return ["attention", t("Add API key on this device")];
     case "needs-login":
-      return ["attention", "Needs login"];
+      return ["attention", t("Needs login")];
     case "login-failed":
       return ["attention", loginFailureMessage(status.reason, name)];
     case "off":
-      return ["idle", "Off on this device"];
+      return ["idle", t("Off on this device")];
   }
 }

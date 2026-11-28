@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 interface DeleteTextDescriptor {
   displayName: string;
   agentProductName?: string;
@@ -9,22 +11,27 @@ function agentName(descriptor: DeleteTextDescriptor): string {
 
 export function describeChatDelete(descriptor: DeleteTextDescriptor | undefined): string {
   return descriptor
-    ? `Delete this chat from Copilot? ${agentName(descriptor)} may keep its own copy of this conversation on this computer.`
-    : "Delete this chat from Copilot?";
+    ? t(
+        "Delete this chat from Copilot? {agent} may keep its own copy of this conversation on this computer.",
+        { agent: agentName(descriptor) }
+      )
+    : t("Delete this chat from Copilot?");
 }
 
 export function formatChatDeleteNotice(descriptor: DeleteTextDescriptor | undefined): string {
   return descriptor
-    ? `Chat deleted from Copilot. ${agentName(descriptor)} may keep its own copy.`
-    : "Chat deleted from Copilot.";
+    ? t("Chat deleted from Copilot. {agent} may keep its own copy.", {
+        agent: agentName(descriptor),
+      })
+    : t("Chat deleted from Copilot.");
 }
 
 export function describeChatsDelete(
   descriptors: readonly (DeleteTextDescriptor | undefined)[]
 ): string {
-  const question = `Delete ${descriptors.length} chats from Copilot?`;
+  const question = t("Delete {count} chats from Copilot?", { count: descriptors.length });
   return descriptors.some(Boolean)
-    ? `${question} Their agents may keep their own copies of these conversations on this computer.`
+    ? `${question} ${t("Their agents may keep their own copies of these conversations on this computer.")}`
     : question;
 }
 
@@ -34,7 +41,7 @@ const CHATS_RESULT_TEXT = {
 } as const;
 
 function countChats(count: number): string {
-  return `${count} ${count === 1 ? "chat" : "chats"}`;
+  return count === 1 ? t("1 chat") : t("{count} chats", { count });
 }
 
 export function formatChatsResultNotice(
@@ -44,8 +51,8 @@ export function formatChatsResultNotice(
 ): string {
   const text = CHATS_RESULT_TEXT[action];
   return [
-    done > 0 && `${countChats(done)} ${text.done}.`,
-    failed > 0 && `${countChats(failed)} ${text.failed}.`,
+    done > 0 && t("{chats} {result}.", { chats: countChats(done), result: t(text.done) }),
+    failed > 0 && t("{chats} {result}.", { chats: countChats(failed), result: t(text.failed) }),
   ]
     .filter(Boolean)
     .join(" ");

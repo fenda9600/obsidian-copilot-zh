@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ModelSelection } from "@/agentMode";
 import type { CustomAgent, NewCustomAgent } from "@/agents/CustomAgentStore";
 import {
@@ -115,7 +116,6 @@ export function CreateAgentForm({
   // The name shows elsewhere in the dialog only once its field is left, so typing changes just the field.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/939
   const shownName = leftName.trim();
-  const who = shownName || "it";
   // Closing a prefilled dialog the user has not touched loses nothing, so only their own edits are guarded.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/963
   const hasInput = [name, title, instruction].some(
@@ -124,11 +124,11 @@ export function CreateAgentForm({
   const nameTaken = trimmedName && findAgentNameConflict(agents, folderNames, trimmedName);
   const missingInstruction = instruction.trim() === "";
   const blocker = !trimmedName
-    ? "Give it a name first"
+    ? t("Give it a name first")
     : nameTaken
       ? nameTaken
       : missingInstruction
-        ? `Write what ${trimmedName} handles first`
+        ? t("Write what {name} handles first", { name: trimmedName })
         : null;
   const shownSlug =
     shownName &&
@@ -146,9 +146,17 @@ export function CreateAgentForm({
     text.trim() === start[index].trim() ? "" : text.trim();
   const askCopilot = () => {
     const typedName = typed(name, 0);
-    const naming = typedName ? `named ${typedName} for me` : "for me and suggest a name for it";
+    const described = typed(instruction, 2);
     onAskCopilot?.(
-      `Create a new teammate ${naming}. Here's what it should do: ${typed(instruction, 2)}`
+      typedName
+        ? t("Create a new teammate named {name} for me. Here's what it should do: {instruction}", {
+            name: typedName,
+            instruction: described,
+          })
+        : t(
+            "Create a new teammate for me and suggest a name for it. Here's what it should do: {instruction}",
+            { instruction: described }
+          )
     );
   };
 
@@ -170,7 +178,7 @@ export function CreateAgentForm({
     } catch (error) {
       logError("[Custom agents] Creating an agent failed", error);
       const reason = error instanceof Error ? error.message : String(error);
-      setCreateError(`Couldn't create ${trimmedName}. ${reason}`);
+      setCreateError(t("Couldn't create {name}. {reason}", { name: trimmedName, reason }));
       setCreating(false);
     }
   };
@@ -187,19 +195,23 @@ export function CreateAgentForm({
       {draftedBy && (
         <DialogNote icon={<AgentFace src={draftedBy.faceSrc} size="s" />}>
           <span>
-            <span className="tw-font-semibold tw-text-normal">Drafted by {draftedBy.name}.</span>{" "}
-            Check it, pick a face and a model, then create.
+            <span className="tw-font-semibold tw-text-normal">
+              {t("Drafted by {name}.", { name: draftedBy.name })}
+            </span>{" "}
+            {t("Check it, pick a face and a model, then create.")}
           </span>
         </DialogNote>
       )}
       {onAskCopilot && (
         <DialogNote icon={<Lightbulb className="tw-size-4 tw-shrink-0" />}>
           <span className="tw-flex-1">
-            <span className="tw-font-semibold tw-text-normal">Tip:</span> you can also just ask.
-            Tell Copilot what you need and it drafts the teammate for you.
+            <span className="tw-font-semibold tw-text-normal">{t("Tip:")}</span>{" "}
+            {t(
+              "you can also just ask. Tell Copilot what you need and it drafts the teammate for you."
+            )}
           </span>
           <Button type="button" variant="secondary" size="sm" onClick={askCopilot}>
-            Ask Copilot
+            {t("Ask Copilot")}
           </Button>
         </DialogNote>
       )}
@@ -208,7 +220,7 @@ export function CreateAgentForm({
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label="Change face"
+              aria-label={t("Change face")}
               className="clickable-icon tw-relative tw-h-auto tw-shrink-0 tw-rounded-full tw-bg-transparent tw-p-0 tw-shadow-none"
             >
               <AgentFace src={face?.src ?? NEUTRAL_FACE_SRC} size="xl" />
@@ -229,12 +241,12 @@ export function CreateAgentForm({
           </PopoverContent>
         </Popover>
         <div className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-gap-2.5">
-          <Field id={ids.name} label="Name">
+          <Field id={ids.name} label={t("Name")}>
             <Input
               id={ids.name}
               value={name}
               autoFocus
-              placeholder="e.g. Leo"
+              placeholder={t("e.g. Leo")}
               aria-invalid={!!nameTaken}
               className={cn(nameTaken && "!tw-border-[color:var(--text-error)]")}
               onChange={(event) => setName(event.target.value)}
@@ -247,7 +259,7 @@ export function CreateAgentForm({
               // https://github.com/Brevilabs/obsidian-copilot-private/issues/939
               [...trimmedName].length > LONG_NAME_LENGTH && (
                 <div className="tw-text-ui-smaller tw-text-muted">
-                  Long names get cut off in tabs.
+                  {t("Long names get cut off in tabs.")}
                 </div>
               )
             )}
@@ -256,27 +268,33 @@ export function CreateAgentForm({
             id={ids.title}
             label={
               <>
-                Title <span className="tw-ml-1 tw-font-normal tw-text-faint">optional</span>
+                {t("Title")}{" "}
+                <span className="tw-ml-1 tw-font-normal tw-text-faint">{t("optional")}</span>
               </>
             }
           >
             <Input
               id={ids.title}
               value={title}
-              placeholder="One line under the name, e.g. Writes the newsletter"
+              placeholder={t("One line under the name, e.g. Writes the newsletter")}
               onChange={(event) => setTitle(event.target.value)}
             />
           </Field>
         </div>
       </div>
 
-      <Field id={ids.instruction} label={`What ${who} handles`}>
+      <Field
+        id={ids.instruction}
+        label={shownName ? t("What {name} handles", { name: shownName }) : t("What it handles")}
+      >
         <Textarea
           id={ids.instruction}
           value={instruction}
           rows={5}
           aria-invalid={instructionLeftEmpty && missingInstruction}
-          placeholder="e.g. You keep the books for my company. Receipts are in Finance/Receipts and the bank is Mercury. Be direct, flag anything over $500, and show me the change before you edit a ledger note."
+          placeholder={t(
+            "e.g. You keep the books for my company. Receipts are in Finance/Receipts and the bank is Mercury. Be direct, flag anything over $500, and show me the change before you edit a ledger note."
+          )}
           className={cn(
             "tw-min-h-28 tw-resize-none tw-border-border",
             instructionLeftEmpty && missingInstruction && "tw-border-[color:var(--text-error)]"
@@ -286,14 +304,21 @@ export function CreateAgentForm({
         />
         {instructionLeftEmpty && missingInstruction ? (
           <FieldError>
-            Write at least one sentence. Without it, {shownName || "this teammate"} is just Copilot
-            with a face.
+            {shownName
+              ? t("Write at least one sentence. Without it, {name} is just Copilot with a face.", {
+                  name: shownName,
+                })
+              : t(
+                  "Write at least one sentence. Without it, this teammate is just Copilot with a face."
+                )}
           </FieldError>
         ) : (
           <div className="tw-flex tw-items-start tw-gap-3 tw-text-ui-smaller tw-text-muted">
             <span className="tw-flex-1">
-              In your own words: what it handles, where things live, how it should talk.{" "}
-              {shownName || "It"} reads this at the start of every chat.
+              {t("In your own words: what it handles, where things live, how it should talk.")}{" "}
+              {shownName
+                ? t("{name} reads this at the start of every chat.", { name: shownName })
+                : t("It reads this at the start of every chat.")}
             </span>
             {instruction && (
               // Past the soft limit the count turns orange without blocking Create.
@@ -313,7 +338,7 @@ export function CreateAgentForm({
       </Field>
 
       <div className="tw-flex tw-flex-col tw-gap-1.5">
-        <div className="tw-text-ui-small tw-font-semibold tw-text-normal">Model</div>
+        <div className="tw-text-ui-small tw-font-semibold tw-text-normal">{t("Model")}</div>
         <AgentModelField models={models} value={model} onChange={setModel} container={rootEl} />
       </div>
 
@@ -323,17 +348,17 @@ export function CreateAgentForm({
         <span className="tw-mr-auto tw-inline-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-text-ui-smaller tw-text-faint">
           <Folder className="tw-size-3 tw-shrink-0" />
           <span className="tw-truncate">
-            Saved in {agentsFolder}/{shownSlug && `${shownSlug}/`}
+            {t("Saved in {path}", { path: `${agentsFolder}/${shownSlug ? `${shownSlug}/` : ""}` })}
           </span>
         </span>
         <Button type="button" variant="secondary" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Tooltip>
           <TooltipTrigger asChild>
             <span tabIndex={blocker ? 0 : -1}>
               <Button type="submit" disabled={!!blocker || creating}>
-                Create
+                {t("Create")}
               </Button>
             </span>
           </TooltipTrigger>

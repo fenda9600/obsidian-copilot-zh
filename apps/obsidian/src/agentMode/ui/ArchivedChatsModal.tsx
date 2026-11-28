@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { chatBackendIcon } from "@/agentMode/ui/chatBackendIcon";
 import type { AgentSessionManager } from "@/agentMode/session/AgentSessionManager";
 import { RowActionButton } from "@/agentMode/ui/RecentChatMenu";
@@ -30,7 +31,7 @@ export function createProjectArchiveActions(
         await ProjectFileManager.getInstance(app).setProjectArchived(id, false);
       } catch (e) {
         logError("[AgentMode] unarchive project failed", e);
-        new Notice("Failed to unarchive project.");
+        new Notice(t("Failed to unarchive project."));
         throw e;
       }
     },
@@ -100,7 +101,7 @@ function ArchivedRow({
           })}
         </span>
         <div className="tw-shrink-0 tw-opacity-0 focus-within:tw-opacity-100 group-hover:tw-opacity-100">
-          <RowActionButton label="Unarchive" onClick={onUnarchive}>
+          <RowActionButton label={t("Unarchive")} onClick={onUnarchive}>
             <ArchiveRestore className="tw-size-3.5" />
           </RowActionButton>
         </div>
@@ -152,7 +153,7 @@ export function ArchivedChatsList({
   if (visibleRows.length === 0) {
     return (
       <div className="tw-px-2 tw-py-6 tw-text-center tw-text-ui-small tw-text-muted">
-        Nothing archived
+        {t("Nothing archived")}
       </div>
     );
   }
@@ -180,7 +181,7 @@ export class ArchivedChatsModal extends ReactModal {
     private readonly projects: ProjectConfig[],
     private readonly actions: ArchivedActions
   ) {
-    super(app, "Archived");
+    super(app, t("Archived"));
   }
 
   protected renderContent(close: () => void): React.ReactElement {

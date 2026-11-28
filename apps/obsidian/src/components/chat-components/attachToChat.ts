@@ -3,6 +3,7 @@ import { logError } from "@/logger";
 import { copyIntoProjectSources } from "@/projects/projectLinks";
 import type { VaultSplit } from "@/utils/splitByVault";
 import { App, Notice, TFile, TFolder } from "obsidian";
+import { t } from "@/lib/i18n";
 
 export interface AttachToChatOptions {
   contextNotes: readonly TFile[];
@@ -52,7 +53,11 @@ function announceCopies(copies: readonly TFile[]): void {
     namesByFolder.set(folder, [...(namesByFolder.get(folder) ?? []), copy.name]);
   }
   for (const [folder, names] of namesByFolder) {
-    new Notice(`Copied ${names.join(", ")} into ${folder || "the root of your vault"}`);
+    new Notice(
+      folder
+        ? t("Copied {names} into {folder}", { names: names.join(", "), folder })
+        : t("Copied {names} into the root of your vault", { names: names.join(", ") })
+    );
   }
 }
 
@@ -65,7 +70,7 @@ async function attachFile(
   const extension = file instanceof TFile ? file.extension : getExtension(file.name);
   if (CHAT_IMAGE_EXTENSIONS.includes(extension)) {
     if (options.selectedImages.some((image) => image.name === file.name)) {
-      new Notice("This image is already in the context");
+      new Notice(t("This image is already in the context"));
       return;
     }
     options.onAddImage([file instanceof TFile ? await readVaultImage(app, file) : file]);
@@ -75,7 +80,10 @@ async function attachFile(
   // https://github.com/logancyang/obsidian-copilot/issues/4043
   if (!options.acceptAnyFileType && !ALLOWED_NOTE_CONTEXT_EXTENSIONS.includes(extension)) {
     new Notice(
-      `Can't attach ${file.name}: chat accepts images and ${ALLOWED_NOTE_CONTEXT_EXTENSIONS.join(", ")} files.`
+      t("Can't attach {name}: chat accepts images and {extensions} files.", {
+        name: file.name,
+        extensions: ALLOWED_NOTE_CONTEXT_EXTENSIONS.join(", "),
+      })
     );
     return;
   }
@@ -85,7 +93,7 @@ async function attachFile(
     file instanceof TFile ? file : await copyIntoVault(app, file, options.projectFolderPath);
   if (note !== file) copies.push(note);
   if (options.contextNotes.some((existing) => existing.path === note.path)) {
-    new Notice("This note is already in the context");
+    new Notice(t("This note is already in the context"));
     return;
   }
   options.setContextNotes((prev) =>
@@ -110,7 +118,11 @@ export async function attachToChat(
     ...incoming.outsideFolderNames,
   ];
   if (refusedFolderNames.length > 0) {
-    new Notice(`Folders can't be attached to a message: ${refusedFolderNames.join(", ")}`);
+    new Notice(
+      t("Folders can't be attached to a message: {names}", {
+        names: refusedFolderNames.join(", "),
+      })
+    );
   }
   const files = [
     ...incoming.vaultItems.filter((item): item is TFile => item instanceof TFile),
@@ -122,7 +134,7 @@ export async function attachToChat(
       await attachFile(app, file, options, copies);
     } catch (error) {
       logError(`[Chat] could not add ${file.name} to the vault`, error);
-      new Notice(`Could not add ${file.name} to the vault.`);
+      new Notice(t("Could not add {name} to the vault.", { name: file.name }));
     }
   }
   // Every file Copilot saves into the vault is announced with its name and folder, once per drop or pick, so nothing lands there unseen.

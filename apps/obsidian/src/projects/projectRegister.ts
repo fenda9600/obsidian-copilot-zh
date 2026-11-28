@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { logError, logInfo, logWarn } from "@/logger";
 import { ProjectFileManager } from "@/projects/ProjectFileManager";
 import {
@@ -98,7 +99,7 @@ export class ProjectRegister {
       updateCachedProjectRecords(nextRecords);
 
       logInfo(`[Projects] Folder changed -> reloaded: ${nextFolder}`);
-      new Notice(`Projects folder updated: ${nextFolder}`);
+      new Notice(t("Projects folder updated: {folder}", { folder: nextFolder }));
     } catch (error) {
       if (currentRequestId !== this.folderChangeRequestId) return;
 
@@ -109,7 +110,10 @@ export class ProjectRegister {
 
       logError(`[Projects] Failed to reload after folder change: ${nextFolder}`, error);
       new Notice(
-        `Failed to reload projects from "${nextFolder}". Projects cleared — reopen settings to retry.`
+        t(
+          'Failed to reload projects from "{folder}". Projects cleared — reopen settings to retry.',
+          { folder: nextFolder }
+        )
       );
     }
   }

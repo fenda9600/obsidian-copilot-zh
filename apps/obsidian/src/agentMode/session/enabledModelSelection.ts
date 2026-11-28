@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { findModelEntry } from "@/agentMode/session/translateBackendState";
 import type { BackendState, EnabledModelEntry, ModelSelection } from "@/agentMode/session/types";
 
@@ -29,6 +30,9 @@ export function pickEnabledModel(
 
 export function noEnabledModelError(displayName: string): Error {
   return new Error(
-    `None of the models enabled for ${displayName} are available. Check them in Copilot's model settings.`
+    t(
+      "None of the models enabled for {agent} are available. Check them in Copilot's model settings.",
+      { agent: displayName }
+    )
   );
 }

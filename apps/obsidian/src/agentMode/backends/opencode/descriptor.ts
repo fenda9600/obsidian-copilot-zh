@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Notice, type App, type PluginManifest } from "obsidian";
 import { OPENCODE_PINNED_VERSION, OPENCODE_MIN_VERSION } from "./ui/opencodeVersion";
 import { resolveEffort } from "@/lib/model-effort";
@@ -111,8 +112,9 @@ export const OpencodeBackendDescriptor: BackendDescriptor = {
     if (option.kind !== "allow_always") return option;
     return {
       ...option,
-      description:
-        "Saves a rule that opencode uses in later chats in this folder: the vault folder, or the project note's folder for a project chat.",
+      description: t(
+        "Saves a rule that opencode uses in later chats in this folder: the vault folder, or the project note's folder for a project chat."
+      ),
     };
   },
 

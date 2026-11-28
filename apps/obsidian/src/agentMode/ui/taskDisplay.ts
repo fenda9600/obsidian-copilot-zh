@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentTask } from "@/agentMode/session/AgentSession";
 import type { AgentToolStatus, PermissionPrompt } from "@/agentMode/session/types";
 
@@ -20,7 +21,7 @@ const BADGE_STATUS: Record<TaskDisplayStatus, AgentToolStatus> = {
 };
 
 export function taskTitle(task: AgentTask): string {
-  return task.description || task.subagentType || task.command || "Task";
+  return task.description || task.subagentType || task.command || t("Task");
 }
 
 // A subagent is listed from its launch, before its description has streamed in. https://github.com/Brevilabs/obsidian-copilot-private/issues/749
@@ -30,12 +31,12 @@ export function taskLabel(task: AgentTask): string {
 }
 
 export function taskKindLabel(task: AgentTask): string {
-  if (task.kind === "command") return "Command";
-  return task.subagentType ?? "Subagent";
+  if (task.kind === "command") return t("Command");
+  return task.subagentType ?? t("Subagent");
 }
 
 export function taskStatusLabel(status: TaskDisplayStatus): string {
-  return STATUS_LABELS[status];
+  return t(STATUS_LABELS[status]);
 }
 
 export function taskBadgeStatus(status: TaskDisplayStatus): AgentToolStatus {
@@ -66,6 +67,6 @@ export function permissionRequesterName(
 ): string | undefined {
   const requester = request.requester;
   if (typeof requester !== "object" || !("taskId" in requester)) return undefined;
-  const task = tasks.find((t) => t.taskId === requester.taskId);
+  const task = tasks.find((candidate) => candidate.taskId === requester.taskId);
   return task ? `${taskKindLabel(task)} "${taskTitle(task)}"` : undefined;
 }

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { compareSemver } from "@/utils/semver";
 import { requireNodeModule } from "@/utils/desktopRuntime";
 
@@ -63,14 +64,20 @@ export async function probeClaudeVersion(
     }));
   } catch {
     throw new Error(
-      `Could not verify the installed Claude Code version. Copilot requires Claude Code ${CLAUDE_MIN_VERSION} or newer.`
+      t(
+        "Could not verify the installed Claude Code version. Copilot requires Claude Code {minVersion} or newer.",
+        { minVersion: CLAUDE_MIN_VERSION }
+      )
     );
   }
 
   const version = parseClaudeVersionOutput(stdout);
   if (!version) {
     throw new Error(
-      `Could not read the installed Claude Code version. Copilot requires Claude Code ${CLAUDE_MIN_VERSION} or newer.`
+      t(
+        "Could not read the installed Claude Code version. Copilot requires Claude Code {minVersion} or newer.",
+        { minVersion: CLAUDE_MIN_VERSION }
+      )
     );
   }
   if (compareSemver(version, CLAUDE_MIN_VERSION) < 0) {
@@ -78,7 +85,10 @@ export async function probeClaudeVersion(
       kind: "incompatible",
       currentVersion: version,
       minVersion: CLAUDE_MIN_VERSION,
-      message: `Claude Code ${version} is not supported. Copilot requires Claude Code ${CLAUDE_MIN_VERSION} or newer.`,
+      message: t(
+        "Claude Code {version} is not supported. Copilot requires Claude Code {minVersion} or newer.",
+        { version, minVersion: CLAUDE_MIN_VERSION }
+      ),
     };
   }
   return { kind: "supported", version };

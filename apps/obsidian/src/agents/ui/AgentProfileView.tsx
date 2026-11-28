@@ -1,3 +1,4 @@
+import { getActiveLocale, t } from "@/lib/i18n";
 import type { ModelSelection } from "@/agentMode";
 import { agentTitle } from "@/agents/agentTitle";
 import { findAgentNamed, type FaceImage } from "@/agents/customAgentFiles";
@@ -94,7 +95,7 @@ const ROW_CLASS =
   "tw-flex tw-w-full tw-items-center tw-gap-2.5 tw-whitespace-normal tw-rounded-md tw-border tw-border-solid tw-border-border tw-bg-primary tw-px-3 tw-py-2.5 tw-text-left";
 
 export function countOf(count: number, noun: string): string {
-  return `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
+  return t(`{count} ${noun}${count === 1 ? "" : "s"}`, { count: count.toLocaleString("en-US") });
 }
 
 function sameDay(a: Date, b: Date): boolean {
@@ -104,7 +105,7 @@ function sameDay(a: Date, b: Date): boolean {
 function formatDay(at: number, now: number): string {
   const date = new Date(at);
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(getActiveLocale() === "zh" ? "zh-CN" : "en-US", {
     month: "short",
     day: "numeric",
     year: sameYear ? undefined : "numeric",
@@ -112,13 +113,14 @@ function formatDay(at: number, now: number): string {
 }
 
 function formatDayOrToday(at: number, now: number): string {
-  return sameDay(new Date(at), new Date(now)) ? "today" : formatDay(at, now);
+  return sameDay(new Date(at), new Date(now)) ? t("today") : formatDay(at, now);
 }
 
 function formatWritten(createdAt: number | null, editedAt: number, now: number): string {
-  const verb =
-    createdAt !== null && sameDay(new Date(createdAt), new Date(editedAt)) ? "written" : "edited";
-  return `${verb} ${formatDayOrToday(editedAt, now)}`;
+  const day = formatDayOrToday(editedAt, now);
+  return createdAt !== null && sameDay(new Date(createdAt), new Date(editedAt))
+    ? t("written {day}", { day })
+    : t("edited {day}", { day });
 }
 
 function formatChange(at: number, now: number): string {
@@ -128,7 +130,7 @@ function formatChange(at: number, now: number): string {
     minute: "2-digit",
     hourCycle: "h23",
   });
-  return `today ${time}`;
+  return t("today {time}", { time });
 }
 
 export function AgentProfileView({
@@ -160,12 +162,15 @@ export function AgentProfileView({
   const instructionTooLong = length > INSTRUCTION_SOFT_LIMIT;
   const meta = [
     facts.chatCount !== null && countOf(facts.chatCount, "chat"),
-    facts.createdAt !== null && `since ${formatDayOrToday(facts.createdAt, today)}`,
+    facts.createdAt !== null && t("since {day}", { day: formatDayOrToday(facts.createdAt, today) }),
   ].filter(Boolean);
   const instructionLine = instructionTooLong
-    ? `Instruction · ${countOf(length, "character")} · longer than ${name} follows well`
+    ? t("Instruction · {characters} · longer than {name} follows well", {
+        characters: countOf(length, "character"),
+        name,
+      })
     : [
-        "Instruction · you write this",
+        t("Instruction · you write this"),
         facts.editedAt !== null && formatWritten(facts.createdAt, facts.editedAt, today),
       ]
         .filter(Boolean)
@@ -179,7 +184,9 @@ export function AgentProfileView({
       // A hand-broken instructions.md refuses property writes; the raw YAML error means nothing to the user.
       // https://github.com/Brevilabs/obsidian-copilot-private/issues/940
       logError("[Custom agents] Saving the profile failed", error);
-      return `Couldn't save. Fix the properties at the top of ${name}'s instructions.md first.`;
+      return t("Couldn't save. Fix the properties at the top of {name}'s instructions.md first.", {
+        name,
+      });
     }
   };
   const rename = async (next: string): Promise<string | null> => {
@@ -187,7 +194,7 @@ export function AgentProfileView({
     if (!trimmed || trimmed === name) return null;
     const others = otherAgents.filter((other) => other.slug !== agent.slug);
     const taken = findAgentNamed(others, trimmed);
-    if (taken) return `${taken.name} is already on your team. Pick another name.`;
+    if (taken) return t("{name} is already on your team. Pick another name.", { name: taken.name });
     return save(() => onRename(trimmed));
   };
   const retitle = async (next: string): Promise<string | null> => {
@@ -216,7 +223,7 @@ export function AgentProfileView({
           className="clickable-icon tw-h-auto tw-gap-1 tw-bg-transparent tw-px-1.5 tw-py-0.5 tw-text-ui-small tw-text-normal tw-shadow-none"
         >
           <ArrowLeft className="tw-size-3.5" />
-          Back to chat
+          {t("Back to chat")}
         </button>
         {/* A locked agent's files can't change, and the pin is written to its instructions.md.
             https://github.com/Brevilabs/obsidian-copilot-private/issues/1041 */}
@@ -229,12 +236,12 @@ export function AgentProfileView({
             {agent.pinnedAt === null ? (
               <>
                 <Pin className="tw-size-3.5" />
-                Pin
+                {t("Pin")}
               </>
             ) : (
               <>
                 <PinOff className="tw-size-3.5" />
-                Unpin
+                {t("Unpin")}
               </>
             )}
           </button>
@@ -254,7 +261,7 @@ export function AgentProfileView({
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  aria-label={`Change ${name}'s face`}
+                  aria-label={t("Change {name}'s face", { name })}
                   className={cn(
                     "clickable-icon tw-relative tw-mb-1.5 tw-h-auto tw-rounded-full tw-bg-transparent tw-p-0 tw-shadow-none",
                     NO_OBSIDIAN_TOOLTIP
@@ -281,7 +288,7 @@ export function AgentProfileView({
           )}
           <div role="heading" aria-level={2} className="tw-flex tw-w-full tw-justify-center">
             <InlineEdit
-              label={`Rename ${name}`}
+              label={t("Rename {name}", { name })}
               text={name}
               value={name}
               onSave={rename}
@@ -290,10 +297,10 @@ export function AgentProfileView({
             />
           </div>
           <InlineEdit
-            label={`Change ${name}'s title`}
+            label={t("Change {name}'s title", { name })}
             text={agentTitle(agent)}
             value={agent.title}
-            placeholder="One line under the name"
+            placeholder={t("One line under the name")}
             onSave={retitle}
             locked={readOnly}
             textClassName="tw-text-ui-small tw-text-muted"
@@ -319,7 +326,7 @@ export function AgentProfileView({
                 )}
               >
                 <MessageSquarePlus className="tw-size-4 tw-shrink-0" />
-                <span className="tw-truncate">New chat with {name}</span>
+                <span className="tw-truncate">{t("New chat with {name}", { name })}</span>
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="tw-max-w-64 tw-text-center">
@@ -327,11 +334,11 @@ export function AgentProfileView({
             </TooltipContent>
           </Tooltip>
         )}
-        <SectionLabel>What {name} knows</SectionLabel>
+        <SectionLabel>{t("What {name} knows", { name })}</SectionLabel>
         <div className="tw-flex tw-flex-col tw-gap-2">
           <FileRow
             icon={FileText}
-            title={`What ${name} handles`}
+            title={t("What {name} handles", { name })}
             onOpen={() => onOpenFile(agent.instructionsPath)}
           >
             {/* Past the soft limit the row says the instruction is too long to follow well, without blocking anything.
@@ -342,15 +349,22 @@ export function AgentProfileView({
               https://github.com/Brevilabs/obsidian-copilot-private/issues/940 */}
           <FileRow
             icon={Brain}
-            title={`Rules ${name} remembers`}
+            title={t("Rules {name} remembers", { name })}
             onOpen={facts.memory ? () => onOpenFile(agent.memoryPath) : undefined}
           >
             {facts.memory
-              ? `Memory · ${name} adds to this · ${countOf(facts.memory.rules, "rule")} · ${formatChange(facts.memory.changedAt, today)}`
-              : `Nothing yet. ${name} adds a rule when you correct it or ask it to remember something.`}
+              ? t("Memory · {name} adds to this · {rules} · {changedAt}", {
+                  name,
+                  rules: countOf(facts.memory.rules, "rule"),
+                  changedAt: formatChange(facts.memory.changedAt, today),
+                })
+              : t(
+                  "Nothing yet. {name} adds a rule when you correct it or ask it to remember something.",
+                  { name }
+                )}
           </FileRow>
         </div>
-        <SectionLabel>Model</SectionLabel>
+        <SectionLabel>{t("Model")}</SectionLabel>
         <div
           className={cn(
             ROW_CLASS,
@@ -359,11 +373,11 @@ export function AgentProfileView({
           )}
         >
           <span className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
-            <span className="tw-text-sm tw-font-semibold tw-text-normal">Model</span>
+            <span className="tw-text-sm tw-font-semibold tw-text-normal">{t("Model")}</span>
             <span className="tw-text-ui-smaller tw-text-muted">
               {locked
-                ? "Locked until you enter a valid Supporter license key"
-                : "New chats and @-mentions"}
+                ? t("Locked until you enter a valid Supporter license key")
+                : t("New chats and @-mentions")}
             </span>
           </span>
           <AgentModelField
@@ -379,7 +393,7 @@ export function AgentProfileView({
             https://github.com/Brevilabs/obsidian-copilot-private/issues/962 */}
         {!readOnly && setupLocked && (
           <div className="-tw-mt-2">
-            <FieldError>Pick a model that runs on this device.</FieldError>
+            <FieldError>{t("Pick a model that runs on this device.")}</FieldError>
           </div>
         )}
         <div className="tw-flex-1" />
@@ -392,7 +406,7 @@ export function AgentProfileView({
           )}
         >
           <Trash2 className="tw-size-4 tw-shrink-0" />
-          <span className="tw-truncate">Delete {name}…</span>
+          <span className="tw-truncate">{t("Delete {name}…", { name })}</span>
         </button>
       </div>
     </div>
@@ -439,7 +453,7 @@ function FileRow({ icon: Icon, title, onOpen, children }: FileRowProps) {
       )}
     >
       {body}
-      <span className="tw-shrink-0 tw-text-ui-smaller tw-text-muted">Open</span>
+      <span className="tw-shrink-0 tw-text-ui-smaller tw-text-muted">{t("Open")}</span>
       <ChevronRight className="tw-size-3.5 tw-shrink-0 tw-text-muted" />
     </button>
   );
@@ -555,7 +569,7 @@ function InlineEdit({
       {error ? (
         <FieldError>{error}</FieldError>
       ) : (
-        <div className="tw-text-ui-smaller tw-text-faint">Enter to save · Esc to cancel</div>
+        <div className="tw-text-ui-smaller tw-text-faint">{t("Enter to save · Esc to cancel")}</div>
       )}
     </div>
   );

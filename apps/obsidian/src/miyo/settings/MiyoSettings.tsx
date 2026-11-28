@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SettingSection } from "@/components/ui/setting-section";
@@ -59,24 +60,24 @@ const RelayTag: React.FC = () => (
 function connectorStatusText(status: CapabilityStatus): string {
   switch (status) {
     case "available":
-      return "Connected — tunnel & sign-in active";
+      return t("Connected — tunnel & sign-in active");
     case "unavailable":
-      return "Not set up — finish tunnel & sign-in in Miyo";
+      return t("Not set up — finish tunnel & sign-in in Miyo");
     default:
-      return "Checking…";
+      return t("Checking…");
   }
 }
 
 function chatSyncStatusText(status: CapabilityStatus): string {
   switch (status) {
     case "available":
-      return "Ready · chats indexed";
+      return t("Ready · chats indexed");
     case "syncing":
-      return "Syncing chats…";
+      return t("Syncing chats…");
     case "unavailable":
-      return "Not set up — add chat sources in Miyo";
+      return t("Not set up — add chat sources in Miyo");
     default:
-      return "Checking…";
+      return t("Checking…");
   }
 }
 
@@ -323,7 +324,7 @@ export const MiyoSettings: React.FC = () => {
       return "error";
     }
     if (outcome === "error" && mountedRef.current) {
-      new Notice("Couldn't confirm this vault with Miyo. Please try again.");
+      new Notice(t("Couldn't confirm this vault with Miyo. Please try again."));
     }
     return outcome;
   }, [attemptConnection]);
@@ -469,7 +470,9 @@ export const MiyoSettings: React.FC = () => {
         onAddressChange={(address) => changeConnection(mode, address)}
         downloadUrl={createProductUrl(PRODUCT_URLS.MIYO, "miyo_settings")}
         error={
-          connectionError?.endpoint === `${mode}:${urlDraft}` ? connectionError.message : undefined
+          connectionError?.endpoint === `${mode}:${urlDraft}`
+            ? t(connectionError.message)
+            : undefined
         }
       >
         {!settings.enableMiyo || hasPendingConnection ? (
@@ -479,7 +482,7 @@ export const MiyoSettings: React.FC = () => {
             onClick={() => void saveAndConnect()}
             disabled={refreshing}
           >
-            {refreshing && !settings.enableMiyo ? "Connecting…" : "Connect"}
+            {refreshing && !settings.enableMiyo ? t("Connecting…") : t("Connect")}
           </Button>
         ) : (
           <MiyoConnectionControl
@@ -491,7 +494,7 @@ export const MiyoSettings: React.FC = () => {
       </MiyoConnectionPanel>
 
       <div className="tw-space-y-2">
-        <div className="tw-text-xs tw-font-semibold tw-text-muted">Powered by Miyo</div>
+        <div className="tw-text-xs tw-font-semibold tw-text-muted">{t("Powered by Miyo")}</div>
 
         <MiyoAvailabilityNotice
           enabled={settings.enableMiyo}
@@ -511,14 +514,16 @@ export const MiyoSettings: React.FC = () => {
                 aria-disabled={!searchToggleUsable}
               >
                 <CapabilityRow
-                  title="Semantic search for agents"
-                  description="Gives Copilot agents a Miyo search tool to find notes by meaning, not just keywords."
+                  title={t("Semantic search for agents")}
+                  description={t(
+                    "Gives Copilot agents a Miyo search tool to find notes by meaning, not just keywords."
+                  )}
                   control={
                     <SettingSwitch
                       checked={settings.enableMiyoSearchSkill}
                       onCheckedChange={(next) => updateSetting("enableMiyoSearchSkill", next)}
                       disabled={!searchToggleUsable}
-                      aria-label="Enable Miyo semantic search for agents"
+                      aria-label={t("Enable Miyo semantic search for agents")}
                     />
                   }
                 />
@@ -535,14 +540,14 @@ export const MiyoSettings: React.FC = () => {
               {searchActive && (
                 <div>
                   <CapabilityRow
-                    title="Search scope"
-                    description="Only the current vault, or everything Miyo has indexed."
+                    title={t("Search scope")}
+                    description={t("Only the current vault, or everything Miyo has indexed.")}
                     control={
                       <SegmentedControl
-                        aria-label="Search scope"
+                        aria-label={t("Search scope")}
                         options={[
-                          { label: "Current vault", value: "current" },
-                          { label: "Unrestricted", value: "unrestricted" },
+                          { label: t("Current vault"), value: "current" },
+                          { label: t("Unrestricted"), value: "unrestricted" },
                         ]}
                         value={settings.miyoSearchAll ? "unrestricted" : "current"}
                         onChange={(value) =>
@@ -557,7 +562,7 @@ export const MiyoSettings: React.FC = () => {
                       folders={shownSearchFolders?.folders ?? undefined}
                       error={
                         shownSearchFolders?.folders === null
-                          ? "Couldn't load your Miyo folders."
+                          ? t("Couldn't load your Miyo folders.")
                           : undefined
                       }
                       selected={settings.miyoExtraSearchFolders}
@@ -571,8 +576,10 @@ export const MiyoSettings: React.FC = () => {
 
               {searchActive && (
                 <CapabilityRow
-                  title="Maximum results"
-                  description="The most notes one search returns to the agent. Fewer uses less context."
+                  title={t("Maximum results")}
+                  description={t(
+                    "The most notes one search returns to the agent. Fewer uses less context."
+                  )}
                   control={
                     <SettingSlider
                       value={settings.miyoSearchMaxResults}
@@ -589,8 +596,8 @@ export const MiyoSettings: React.FC = () => {
 
               {searchActive && (
                 <CapabilityRow
-                  title="Search variants"
-                  description="How many rephrasings of the question one search can add."
+                  title={t("Search variants")}
+                  description={t("How many rephrasings of the question one search can add.")}
                   control={
                     <SettingSlider
                       value={settings.miyoSearchMaxVariants}
@@ -606,13 +613,13 @@ export const MiyoSettings: React.FC = () => {
               )}
 
               <MiyoStatusRow
-                title="Search chat"
-                description="Search your ChatGPT / Claude chats indexed by Miyo."
+                title={t("Search chat")}
+                description={t("Search your ChatGPT / Claude chats indexed by Miyo.")}
                 status={status.chatSync}
                 statusText={chatSyncStatusText(status.chatSync)}
-                actionLabel="Manage in Miyo"
+                actionLabel={t("Manage in Miyo")}
                 remoteInstruction={
-                  connectedRemote ? "Manage chat sources on the Miyo host." : undefined
+                  connectedRemote ? t("Manage chat sources on the Miyo host.") : undefined
                 }
                 onAction={() => window.open(MIYO_CHATS_DEEPLINK_URL, "_blank")}
                 disabled={!capabilitiesEnabled}
@@ -629,18 +636,20 @@ export const MiyoSettings: React.FC = () => {
           </div>
         </div>
       </div>
-      <SettingSection label="External apps">
+      <SettingSection label={t("External apps")}>
         <MiyoStatusRow
           title={
             <>
-              Connector <RelayTag />
+              {t("Connector")} <RelayTag />
             </>
           }
-          description="Let ChatGPT / Claude access files through Miyo. Separate from Copilot’s connection above."
+          description={t(
+            "Let ChatGPT / Claude access files through Miyo. Separate from Copilot’s connection above."
+          )}
           status={status.connector}
           statusText={connectorStatusText(status.connector)}
-          actionLabel="Set up in Miyo"
-          remoteInstruction={connectedRemote ? "Set up Relay on the Miyo host." : undefined}
+          actionLabel={t("Set up in Miyo")}
+          remoteInstruction={connectedRemote ? t("Set up Relay on the Miyo host.") : undefined}
           onAction={() => window.open(MIYO_CONNECT_DEEPLINK_URL, "_blank")}
         />
       </SettingSection>

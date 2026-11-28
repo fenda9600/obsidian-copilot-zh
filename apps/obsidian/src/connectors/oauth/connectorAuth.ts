@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   COPILOT_AGENT_ICON_SVG,
   COPILOT_OAUTH_CLIENT_METADATA_URL,
@@ -84,13 +85,13 @@ const UNREACHABLE: AccessTokenResult = Object.freeze({ status: "unreachable" });
 export function loginFailureMessage(reason: LoginFailureReason, serviceName: string): string {
   switch (reason) {
     case "cancelled-on-service":
-      return `Login was cancelled on ${serviceName}'s page.`;
+      return t("Login was cancelled on {name}'s page.", { name: serviceName });
     case "timed-out":
-      return "The login timed out. Try again when you're ready.";
+      return t("The login timed out. Try again when you're ready.");
     case "rejected":
-      return `${serviceName} didn't accept Copilot's login.`;
+      return t("{name} didn't accept Copilot's login.", { name: serviceName });
     case "unreachable":
-      return `Couldn't reach ${serviceName}. Check your connection.`;
+      return t("Couldn't reach {name}. Check your connection.", { name: serviceName });
   }
 }
 
@@ -422,11 +423,11 @@ function resultPage(target: ConnectorLoginTarget, result: LoginOutcome): string 
   const { serviceName } = target;
   const connected = result.status !== "failed";
   const heading = connected
-    ? `${serviceName} is connected to Copilot`
-    : `${serviceName} login didn't finish`;
+    ? t("{name} is connected to Copilot", { name: serviceName })
+    : t("{name} login didn't finish", { name: serviceName });
   const body = connected
-    ? "You can close this tab and go back to Obsidian."
-    : `${loginFailureMessage(result.reason, serviceName)} Go back to Obsidian and click Try again.`;
+    ? t("You can close this tab and go back to Obsidian.")
+    : `${loginFailureMessage(result.reason, serviceName)} ${t("Go back to Obsidian and click Try again.")}`;
   const badges = connected ? connectedBadges(target) : "";
   return `<!doctype html>
 <html lang="en">

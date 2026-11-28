@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   type CustomAgentProfile,
   deriveAgentSlug,
@@ -134,7 +135,7 @@ export class CustomAgentStore {
   ): Promise<void> {
     assertNotLocked();
     const file = this.app.vault.getAbstractFileByPath(this.pathsFor(slug).instructionsPath);
-    if (!(file instanceof TFile)) throw new Error(`No agent at ${slug}.`);
+    if (!(file instanceof TFile)) throw new Error(t("No agent at {slug}.", { slug }));
     await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
       Object.assign(frontmatter, text);
       if (model !== undefined) frontmatter.model = serializeModel(model);
@@ -156,7 +157,7 @@ export class CustomAgentStore {
 
   async deleteAgent(slug: string): Promise<void> {
     const folder = this.app.vault.getAbstractFileByPath(this.pathsFor(slug).folderPath);
-    if (!folder) throw new Error(`No agent at ${slug}.`);
+    if (!folder) throw new Error(t("No agent at {slug}.", { slug }));
     await trashFile(this.app, folder);
     logInfo(`[Custom agents] Moved ${folder.path} to the trash`);
     await this.refresh();
@@ -231,7 +232,7 @@ export class CustomAgentStore {
   private agentsFolder(): string {
     // A surface left open when the license loses custom agents must not read or write the folder.
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/936
-    if (!this.eventRefs) throw new Error("Copilot Teammates is not available.");
+    if (!this.eventRefs) throw new Error(t("Copilot Teammates is not available."));
     return customAgentsFolderPath();
   }
 
@@ -244,7 +245,7 @@ export class CustomAgentStore {
     // An empty or multi-segment slug from a caller would make delete trash the whole agents folder or another path.
     // https://github.com/Brevilabs/obsidian-copilot-private/issues/936
     if (!slug || slug === "." || slug === ".." || /[\\/]/.test(slug)) {
-      throw new Error(`No agent at ${slug}.`);
+      throw new Error(t("No agent at {slug}.", { slug }));
     }
     const folderPath = normalizePath(`${this.agentsFolder()}/${slug}`);
     return {
@@ -270,7 +271,7 @@ function rosterOrder(a: CustomAgent, b: CustomAgent): number {
 // A vault whose license isn't valid for custom agents shows its agents, and only Delete may change their files.
 // https://github.com/Brevilabs/obsidian-copilot-private/issues/950
 function assertNotLocked(): void {
-  if (getCustomAgentsGate() === "locked") throw new Error("Copilot Teammates is locked.");
+  if (getCustomAgentsGate() === "locked") throw new Error(t("Copilot Teammates is locked."));
 }
 
 export function customAgentsFolderPath(): string {

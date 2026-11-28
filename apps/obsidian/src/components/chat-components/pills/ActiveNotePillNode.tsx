@@ -11,6 +11,7 @@ import { BasePillNode, getEditorDocument, SerializedBasePillNode } from "./BaseP
 import { TruncatedPillText } from "./TruncatedPillText";
 import { PillBadge } from "./PillBadge";
 import { useActiveFile } from "@/components/chat-components/context/ActiveFileContext";
+import { t } from "@/lib/i18n";
 
 export type SerializedActiveNotePillNode = SerializedBasePillNode;
 
@@ -96,7 +97,7 @@ function ActiveNotePillComponent(): JSX.Element {
             closeBracket="}"
             tooltipContent={
               <div className="tw-text-left">
-                Will use the active note at the time the message is sent
+                {t("Will use the active note at the time the message is sent")}
               </div>
             }
           />
@@ -118,7 +119,7 @@ function ActiveNotePillComponent(): JSX.Element {
           closeBracket="]]"
           tooltipContent={<div className="tw-text-left">{notePath}</div>}
         />
-        <span className="tw-text-xs tw-text-faint">Current</span>
+        <span className="tw-text-xs tw-text-faint">{t("Current")}</span>
         {isPdf && <span className="tw-text-xs tw-text-faint">pdf</span>}
       </div>
     </PillBadge>

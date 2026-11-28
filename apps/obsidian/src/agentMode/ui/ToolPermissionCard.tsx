@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { extractDiffContents, formatAgentInput, renderDiff } from "@/agentMode/ui/diffRender";
@@ -43,8 +44,9 @@ export const ToolPermissionCard: React.FC<ToolPermissionCardProps> = ({
   request,
   onResolve,
   toolName,
-  requester = "The agent",
+  requester: requesterProp,
 }) => {
+  const requester = requesterProp ?? t("The agent");
   const { toolCall, options } = request;
   const [busy, setBusy] = useState(false);
   const orderedOptions = useMemo(() => sortOptions(options), [options]);
@@ -55,7 +57,7 @@ export const ToolPermissionCard: React.FC<ToolPermissionCardProps> = ({
   );
   const diffContents = useMemo(() => extractDiffContents(toolCall.content), [toolCall.content]);
   const inputJson = useMemo(() => formatAgentInput(toolCall.rawInput), [toolCall.rawInput]);
-  const title = toolCall.title ?? "Tool call";
+  const title = toolCall.title ?? t("Tool call");
   const namedTool =
     toolName && !title.toLowerCase().includes(toolName.toLowerCase()) ? toolName : undefined;
 
@@ -69,24 +71,26 @@ export const ToolPermissionCard: React.FC<ToolPermissionCardProps> = ({
     <div className="tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-border tw-bg-secondary">
       <div className="copilot-divider-b tw-flex tw-items-center tw-gap-2 tw-px-3 tw-py-2">
         <ShieldQuestion className="tw-size-4 tw-shrink-0 tw-text-accent" />
-        <div className="tw-truncate tw-text-sm tw-font-medium">Permission required</div>
+        <div className="tw-truncate tw-text-sm tw-font-medium">{t("Permission required")}</div>
       </div>
 
       <div className="tw-flex tw-flex-col tw-gap-2 tw-px-3 tw-py-2">
         <p className="tw-m-0 tw-text-sm">
           {namedTool ? (
             <>
-              {requester} wants to use <strong>{namedTool}</strong>: {title}.
+              {requester} {t("wants to use")} <strong>{namedTool}</strong>
+              {t(": {title}.", { title })}
             </>
           ) : (
             <>
-              {requester} wants to run <strong>{title}</strong>.
+              {requester} {t("wants to run")} <strong>{title}</strong>
+              {t(".")}
             </>
           )}
         </p>
         {toolCall.kind ? (
           <p className="tw-m-0 tw-text-xs tw-text-muted">
-            Type: <code>{toolCall.kind}</code>
+            {t("Type:")} <code>{toolCall.kind}</code>
           </p>
         ) : null}
 
@@ -107,7 +111,9 @@ export const ToolPermissionCard: React.FC<ToolPermissionCardProps> = ({
           </div>
         ) : inputJson ? (
           <details>
-            <summary className="tw-cursor-pointer tw-text-xs tw-text-muted">Show details</summary>
+            <summary className="tw-cursor-pointer tw-text-xs tw-text-muted">
+              {t("Show details")}
+            </summary>
             <pre className="tw-mt-1 tw-max-h-48 tw-overflow-auto tw-whitespace-pre-wrap tw-rounded tw-bg-primary tw-p-2 tw-text-xs [overflow-wrap:anywhere]">
               {inputJson}
             </pre>
@@ -176,9 +182,9 @@ function sortOptions(options: PermissionOption[]): PermissionOption[] {
 
 function optionLabel(option: PermissionOption): OptionLabel {
   const description =
-    option.description ?? (option.kind === "allow_always" ? UNKNOWN_ALWAYS_SCOPE : undefined);
+    option.description ?? (option.kind === "allow_always" ? t(UNKNOWN_ALWAYS_SCOPE) : undefined);
   const match = QUOTED_CODE.exec(option.name);
-  if (!match) return { text: option.name, description };
+  if (!match) return { text: t(option.name), description };
   return { text: option.name.replace(match[0], "…").trim(), code: match[1], description };
 }
 

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useIsNavigatorEnabled } from "@/agentMode/navigator/navigatorEntitlement";
 import { openNavigatorWhenUnlocked } from "@/agentMode/navigator/openSessionsSidebar";
 import { NavigatorBlockedNotice } from "@/agentMode/navigator/ui/NavigatorUpsell";
@@ -43,7 +44,7 @@ export default class SessionsSidebarView extends ItemView {
   }
 
   getDisplayText(): string {
-    return "Copilot Navigator";
+    return t("Copilot Navigator");
   }
 
   async onOpen(): Promise<void> {

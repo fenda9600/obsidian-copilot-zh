@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,11 +70,11 @@ export function ModelSelector({
         >
           <div className="tw-min-w-0 tw-flex-1 tw-truncate">
             {modelError ? (
-              <span className="tw-truncate tw-text-error">Model failed to load</span>
+              <span className="tw-truncate tw-text-error">{t("Model failed to load")}</span>
             ) : currentModel ? (
               <ModelDisplay model={currentModel} iconSize={8} />
             ) : (
-              <span className="tw-truncate">Select model</span>
+              <span className="tw-truncate">{t("Select model")}</span>
             )}
           </div>
           {currentModel?._needsSelfHostWarning && (
@@ -103,7 +104,7 @@ export function ModelSelector({
               )}
               <DropdownMenuItem
                 disabled={itemDisabled && !model._needsLicense}
-                title={disabledReason ?? undefined}
+                title={disabledReason ? t(disabledReason) : undefined}
                 onSelect={(event) => {
                   if (model._needsLicense) {
                     (event.currentTarget as HTMLElement).win.open(
@@ -122,7 +123,7 @@ export function ModelSelector({
                     setModelError(null);
                     onChange(getModelKeyFromModel(model));
                   } catch (error) {
-                    const msg = `Model switch failed: ` + err2String(error);
+                    const msg = t("Model switch failed: {error}", { error: err2String(error) });
                     setModelError(msg);
                     const lastValidModel = models.find(
                       (m) => m.enabled !== false && getModelKeyFromModel(m) === value
@@ -148,7 +149,7 @@ export function ModelSelector({
                   )}
                 </div>
                 {rightLabel && (
-                  <span className="tw-ml-auto tw-text-smallest tw-text-faint">{rightLabel}</span>
+                  <span className="tw-ml-auto tw-text-smallest tw-text-faint">{t(rightLabel)}</span>
                 )}
               </DropdownMenuItem>
             </React.Fragment>

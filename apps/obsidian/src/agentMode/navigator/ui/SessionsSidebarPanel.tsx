@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { CreateProjectPanel } from "@/projects/ui/CreateProjectPanel";
 import { useChatSelection } from "@/agentMode/ui/hooks/useChatSelection";
 import type { RecentChatActions } from "@/agentMode/ui/RecentChatMenu";
@@ -161,16 +162,21 @@ interface SortableListProps {
 function dragAnnouncements(ids: string[], labels: string[]): Announcements {
   const name = (id: UniqueIdentifier) => labels[ids.indexOf(String(id))];
   const position = (id: UniqueIdentifier) =>
-    `position ${ids.indexOf(String(id)) + 1} of ${ids.length}`;
+    t("position {index} of {total}", { index: ids.indexOf(String(id)) + 1, total: ids.length });
   return {
-    onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
+    onDragStart: ({ active }) => t("Picked up {name}.", { name: name(active.id) }),
     onDragOver: ({ active, over }) =>
-      over ? `${name(active.id)} is over ${position(over.id)}.` : undefined,
+      over
+        ? t("{name} is over {position}.", { name: name(active.id), position: position(over.id) })
+        : undefined,
     onDragEnd: ({ active, over }) =>
       over
-        ? `${name(active.id)} was dropped at ${position(over.id)}.`
-        : `${name(active.id)} was dropped.`,
-    onDragCancel: ({ active }) => `Moving ${name(active.id)} was cancelled.`,
+        ? t("{name} was dropped at {position}.", {
+            name: name(active.id),
+            position: position(over.id),
+          })
+        : t("{name} was dropped.", { name: name(active.id) }),
+    onDragCancel: ({ active }) => t("Moving {name} was cancelled.", { name: name(active.id) }),
   };
 }
 
@@ -237,7 +243,7 @@ const ShowMoreButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     className="tw-h-7 tw-justify-start tw-px-2 tw-text-muted"
     onClick={onClick}
   >
-    Show more
+    {t("Show more")}
   </Button>
 );
 
@@ -406,9 +412,9 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
           variant="ghost2"
           size="icon"
           ref={searchButtonRef}
-          aria-label="Search chats"
+          aria-label={t("Search chats")}
           aria-pressed={searchOpen}
-          title="Search chats"
+          title={t("Search chats")}
           className="tw-size-8 tw-shrink-0"
           onClick={toggleSearch}
         >
@@ -419,8 +425,8 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
             <Button
               variant="ghost2"
               size="icon"
-              aria-label="Sidebar options"
-              title="Sidebar options"
+              aria-label={t("Sidebar options")}
+              title={t("Sidebar options")}
               className="tw-size-8 tw-shrink-0"
             >
               <MoreHorizontal className="tw-size-4" />
@@ -429,7 +435,7 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={onViewArchived}>
               <Archive />
-              View archived
+              {t("View archived")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -439,7 +445,7 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
           <SearchBar
             value={query}
             onChange={changeQuery}
-            placeholder="Search chats..."
+            placeholder={t("Search chats...")}
             autoFocus
             inputClassName="!tw-h-7"
           />
@@ -469,7 +475,7 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
             )}
             {groups.pinned.length > 0 && (
               <Group
-                title="Pinned"
+                title={t("Pinned")}
                 collapsed={collapsedGroups.has("pinned")}
                 onToggle={() => onToggleGroup("pinned")}
               >
@@ -493,13 +499,13 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
               </Group>
             )}
             <Group
-              title="Projects"
+              title={t("Projects")}
               collapsed={collapsedGroups.has("projects")}
               onToggle={() => onToggleGroup("projects")}
               actionPinned={createAnchor !== null}
               action={
                 <RowActionButton
-                  label="New project"
+                  label={t("New project")}
                   onClick={(event) => setCreateAnchor(event.currentTarget)}
                 >
                   <Plus className="tw-size-4" />
@@ -564,7 +570,7 @@ export const SessionsSidebarPanel: React.FC<SessionsSidebarPanelProps> = ({
             </Group>
             {groups.recents.length > 0 && (
               <Group
-                title="Recents"
+                title={t("Recents")}
                 collapsed={collapsedGroups.has("recents")}
                 onToggle={() => onToggleGroup("recents")}
               >

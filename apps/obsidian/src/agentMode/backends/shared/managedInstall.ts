@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ManagedInstallProgress } from "@/agentMode/backends/shared/installProgress";
 import { renameWithRetry } from "@/agentMode/skills/renameWithRetry";
 import { logError, logWarn } from "@/logger";
@@ -12,7 +13,7 @@ export type ManagedInstallRuntimeState =
 
 export class ManagedInstallOperationInFlightError extends Error {
   constructor(displayName: string) {
-    super(`A ${displayName} setup operation is already running.`);
+    super(t("A {name} setup operation is already running.", { name: t(displayName) }));
     this.name = "ManagedInstallOperationInFlightError";
   }
 }

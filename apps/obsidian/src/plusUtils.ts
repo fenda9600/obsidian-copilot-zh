@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { setModelKey } from "@/aiParams";
 import { CopilotPlusExpiredModal } from "@/components/modals/CopilotPlusExpiredModal";
 import { ChatModelProviders, ChatModels } from "@/constants";
@@ -252,7 +253,9 @@ export async function applyLicenseSettings(): Promise<void> {
       `applyLicenseSettings: ${DEFAULT_COPILOT_PLUS_CHAT_MODEL} was never configured, nothing to apply`
     );
     new Notice(
-      "Copilot could not set a default model. Pick one under Settings → Basic → Agents once your license is active."
+      t(
+        "Copilot could not set a default model. Pick one under Settings → Basic → Agents once your license is active."
+      )
     );
     return;
   }

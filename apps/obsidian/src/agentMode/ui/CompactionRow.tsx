@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { CompactionPart } from "@/agentMode/ui/agentTrail";
 import { AgentTurnDurationIndicator } from "@/agentMode/ui/AgentTurnDurationIndicator";
 import { cn } from "@/lib/utils";
@@ -20,9 +21,14 @@ function formatTokens(count: number): string {
 // Not every backend reports both token counts, and an automatic compaction says so because the user didn't ask for it.
 // https://github.com/Brevilabs/obsidian-copilot-private/issues/633
 function completedText(part: CompactionPart): string {
-  const label = part.trigger === "auto" ? "Context compacted automatically" : "Context compacted";
+  const label =
+    part.trigger === "auto" ? t("Context compacted automatically") : t("Context compacted");
   return part.preTokens !== undefined && part.postTokens !== undefined
-    ? `${label} · ${formatTokens(part.preTokens)} → ${formatTokens(part.postTokens)} tokens`
+    ? t("{label} · {before} → {after} tokens", {
+        label,
+        before: formatTokens(part.preTokens),
+        after: formatTokens(part.postTokens),
+      })
     : label;
 }
 
@@ -48,7 +54,7 @@ export const CompactionRow: React.FC<CompactionRowProps> = ({ part }) => {
         <AgentTurnDurationIndicator
           status="running"
           startedAtMs={part.startedAtMs}
-          label={RUNNING_LABEL[part.trigger]}
+          label={t(RUNNING_LABEL[part.trigger])}
           icon={<CompactionIcon />}
           inline
         />
@@ -71,12 +77,16 @@ export const CompactionRow: React.FC<CompactionRowProps> = ({ part }) => {
           className="tw-flex tw-items-center tw-gap-1.5 tw-py-1 tw-pl-1 tw-text-ui-small tw-text-muted"
         >
           <CompactionIcon className="tw-text-warning" />
-          <span>{part.error ? `Couldn't compact: ${part.error}` : "Couldn't compact"}</span>
+          <span>
+            {part.error
+              ? t("Couldn't compact: {error}", { error: part.error })
+              : t("Couldn't compact")}
+          </span>
         </div>
       );
     case "cancelled":
-      return <StatusLine>Compaction cancelled</StatusLine>;
+      return <StatusLine>{t("Compaction cancelled")}</StatusLine>;
     case "skipped":
-      return <StatusLine>Nothing to compact yet</StatusLine>;
+      return <StatusLine>{t("Nothing to compact yet")}</StatusLine>;
   }
 };

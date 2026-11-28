@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentChatBackend } from "@/agentMode/session/AgentChatBackend";
 import { withoutExpiredWindows } from "@/agentMode/session/planUsage";
 import type { PlanUsage, SessionUsage } from "@/agentMode/session/types";
@@ -63,15 +64,19 @@ function formatResetsIn(resetsAt: number | undefined, now: number): string | nul
   const ms = resetsAt - now;
   if (ms <= 0) return null;
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 60) return `resets in ${minutes}m`;
+  if (minutes < 60) return t("resets in {minutes}m", { minutes });
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
     const rest = minutes % 60;
-    return rest === 0 ? `resets in ${hours}h` : `resets in ${hours}h ${rest}m`;
+    return rest === 0
+      ? t("resets in {hours}h", { hours })
+      : t("resets in {hours}h {rest}m", { hours, rest });
   }
   const days = Math.floor(hours / 24);
   const restHours = hours % 24;
-  return restHours === 0 ? `resets in ${days}d` : `resets in ${days}d ${restHours}h`;
+  return restHours === 0
+    ? t("resets in {days}d", { days })
+    : t("resets in {days}d {restHours}h", { days, restHours });
 }
 
 function PlanUsageRows({ planUsage }: { planUsage: PlanUsage }) {
@@ -93,7 +98,7 @@ function PlanUsageRows({ planUsage }: { planUsage: PlanUsage }) {
           <div key={window.id} className="tw-flex tw-flex-col tw-gap-1">
             <div className="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-text-ui-smaller">
               <span className="tw-whitespace-nowrap tw-text-muted">
-                {window.label}
+                {t(window.label)}
                 {resetsIn && <span className="tw-text-faint"> · {resetsIn}</span>}
               </span>
               <span
@@ -134,7 +139,7 @@ export function UsageMeter({ usage, contextWindow, planUsage }: UsageMeterProps)
           variant="ghost2"
           size="icon"
           className={cn(isWarning ? "tw-text-warning" : "tw-text-accent")}
-          aria-label="Usage"
+          aria-label={t("Usage")}
         >
           {!hasUsage || hasContext ? <ContextRing fraction={fraction} /> : formatTokens(used)}
         </Button>
@@ -144,7 +149,7 @@ export function UsageMeter({ usage, contextWindow, planUsage }: UsageMeterProps)
           {hasUsage && (
             <>
               <div className="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-text-ui-smaller">
-                <span className="tw-whitespace-nowrap tw-text-muted">Context window</span>
+                <span className="tw-whitespace-nowrap tw-text-muted">{t("Context window")}</span>
                 <span
                   className={cn(
                     "tw-whitespace-nowrap tw-tabular-nums",

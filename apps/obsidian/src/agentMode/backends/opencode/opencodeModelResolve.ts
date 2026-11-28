@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { isOpencodeZenWireId } from "@/utils/opencodeModelId";
 import type { CopilotSettings } from "@/settings/model";
 import type { ConfiguredModel, Provider } from "@/modelManagement";
@@ -136,5 +137,5 @@ export function opencodeBlockedModels(
     baseModelIds.add(`${mapping.id}/${configuredModel.info.id}`);
   }
   if (baseModelIds.size === 0) return null;
-  return { baseModelIds, reason: OPENCODE_BLOCKED_REASON, hint: OPENCODE_BLOCKED_HINT };
+  return { baseModelIds, reason: t(OPENCODE_BLOCKED_REASON), hint: t(OPENCODE_BLOCKED_HINT) };
 }

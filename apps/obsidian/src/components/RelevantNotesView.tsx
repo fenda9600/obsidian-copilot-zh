@@ -6,6 +6,7 @@ import { registerActiveLeafChangeBridge } from "@/utils/registerActiveLeafChange
 import { ItemView, type TFile, WorkspaceLeaf } from "obsidian";
 import * as React from "react";
 import { Root } from "react-dom/client";
+import { t } from "@/lib/i18n";
 
 export default class RelevantNotesView extends ItemView {
   private root: Root | null = null;
@@ -28,11 +29,11 @@ export default class RelevantNotesView extends ItemView {
   }
 
   getTitle(): string {
-    return "Copilot Relevant Notes";
+    return t("Copilot Relevant Notes");
   }
 
   getDisplayText(): string {
-    return "Copilot Relevant Notes";
+    return t("Copilot Relevant Notes");
   }
 
   async onOpen(): Promise<void> {

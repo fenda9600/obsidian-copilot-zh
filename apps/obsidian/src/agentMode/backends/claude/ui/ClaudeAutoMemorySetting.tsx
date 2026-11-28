@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { SettingItem } from "@/components/ui/setting-item";
 import React from "react";
@@ -23,24 +24,26 @@ export const ClaudeAutoMemorySetting: React.FC<ClaudeAutoMemorySettingProps> = (
     <>
       <SettingItem
         type="select"
-        title="Auto memory"
-        description="Let Claude remember what it learns about you and this vault in later chats."
+        title={t("Auto memory")}
+        description={t(
+          "Let Claude remember what it learns about you and this vault in later chats."
+        )}
         value={choice}
         options={[
-          { label: "Default", value: "default" },
-          { label: "On", value: "on" },
-          { label: "Off", value: "off" },
+          { label: t("Default"), value: "default" },
+          { label: t("On"), value: "on" },
+          { label: t("Off"), value: "off" },
         ]}
         onChange={(next) => onChange(CHOICE_VALUES[next as Choice])}
       />
       {memoryFolder && (
         <SettingItem
           type="custom"
-          title="Memory files"
-          description="Manage what Claude remembers for this vault's chats."
+          title={t("Memory files")}
+          description={t("Manage what Claude remembers for this vault's chats.")}
         >
           <Button variant="secondary" size="sm" onClick={() => onOpen(memoryFolder)}>
-            Open
+            {t("Open")}
           </Button>
         </SettingItem>
       )}

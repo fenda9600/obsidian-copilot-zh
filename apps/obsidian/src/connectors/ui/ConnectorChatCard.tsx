@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { CONNECTOR_SERVICES, type ConnectorCatalogEntry } from "@/connectors/catalog";
 import type {
   ConnectionManager,
@@ -85,7 +86,9 @@ export function ConnectorChatCardView({
       ? (CONNECTOR_SERVICES.get(waitingLogin.serviceId)?.name ?? null)
       : null;
   const title =
-    connection?.status === "needs-login" ? `Your ${name} login expired` : `Connect ${name}`;
+    connection?.status === "needs-login"
+      ? t("Your {name} login expired", { name })
+      : t("Connect {name}", { name });
 
   // One card follows the login through every state (plans for non-Supporters, waiting, connected, didn't finish, expired), so the user connects without leaving the chat.
   // https://github.com/Brevilabs/obsidian-copilot-private/issues/860
@@ -94,11 +97,13 @@ export function ConnectorChatCardView({
       <Card
         service={service}
         tone="accent"
-        title={`Connect ${name} with Connectors`}
-        detail={<span className="tw-text-muted">Connectors is a preview for Supporters.</span>}
+        title={t("Connect {name} with Connectors", { name })}
+        detail={
+          <span className="tw-text-muted">{t("Connectors is a preview for Supporters.")}</span>
+        }
         actions={
           <Button size="sm" onClick={onSeePlans}>
-            See plans
+            {t("See plans")}
           </Button>
         }
       />
@@ -113,7 +118,7 @@ export function ConnectorChatCardView({
         detail={<WaitingStatus />}
         actions={
           <Button size="sm" variant="secondary" onClick={() => waiting.cancel()}>
-            Cancel
+            {t("Cancel")}
           </Button>
         }
         footer={<CopyLoginLinkButton waitingLogin={waiting} />}
@@ -129,7 +134,9 @@ export function ConnectorChatCardView({
         )}
       >
         <Check aria-hidden="true" className="tw-size-4 tw-shrink-0" />
-        <span className="tw-flex-1">{name} connected. Every agent can use it now.</span>
+        <span className="tw-flex-1">
+          {t("{name} connected. Every agent can use it now.", { name })}
+        </span>
       </div>
     );
   }
@@ -145,7 +152,7 @@ export function ConnectorChatCardView({
             variant="secondary"
             onClick={() => onLogIn(connection?.id)}
           >
-            Try again
+            {t("Try again")}
           </LoginButton>
         }
       />
@@ -157,8 +164,10 @@ export function ConnectorChatCardView({
     return (
       <Card
         service={service}
-        title={`Couldn't reach ${name}`}
-        detail={<span className="tw-text-muted">Copilot tries again in your next chat.</span>}
+        title={t("Couldn't reach {name}", { name })}
+        detail={
+          <span className="tw-text-muted">{t("Copilot tries again in your next chat.")}</span>
+        }
         actions={null}
       />
     );
@@ -169,10 +178,12 @@ export function ConnectorChatCardView({
         service={service}
         tone="error"
         title={title}
-        detail={<span className="tw-text-muted">Reconnect, then ask the agent to try again.</span>}
+        detail={
+          <span className="tw-text-muted">{t("Reconnect, then ask the agent to try again.")}</span>
+        }
         actions={
           <LoginButton blockedBy={blockedBy} onClick={() => onLogIn(connection.id)}>
-            Reconnect
+            {t("Reconnect")}
           </LoginButton>
         }
       />
@@ -184,16 +195,16 @@ export function ConnectorChatCardView({
       title={title}
       detail={
         <span className="tw-text-muted">
-          Log in once and every agent can use your {name} account.
+          {t("Log in once and every agent can use your {name} account.", { name })}
         </span>
       }
       actions={
         <>
           <Button size="sm" variant="ghost2" onClick={onDismiss}>
-            Not now
+            {t("Not now")}
           </Button>
           <LoginButton blockedBy={blockedBy} onClick={() => onLogIn(undefined)}>
-            Connect
+            {t("Connect")}
           </LoginButton>
         </>
       }
@@ -243,7 +254,7 @@ function WaitingStatus(): React.ReactElement {
       className="tw-flex tw-items-center tw-gap-1.5 tw-text-ui-smaller tw-text-accent"
     >
       <Loader2 aria-hidden="true" className="tw-size-3 tw-shrink-0 tw-animate-spin" />
-      Finish logging in in your browser…
+      {t("Finish logging in in your browser…")}
     </div>
   );
 }
@@ -259,7 +270,7 @@ function CopyLoginLinkButton({ waitingLogin }: { waitingLogin: WaitingLogin }): 
       }}
     >
       <Copy aria-hidden="true" className="tw-size-3" />
-      {isCopied ? "Copied" : "No browser window? Copy the login link"}
+      {isCopied ? t("Copied") : t("No browser window? Copy the login link")}
     </TextButton>
   );
 }

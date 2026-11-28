@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   mapProviderToOpencodeId,
   ModelEnableList,
@@ -89,13 +90,15 @@ export const ConfiguredModelEnableList: React.FC<ConfiguredModelEnableListProps>
   const emptyState =
     descriptor.id === "opencode" ? (
       <span>
-        No models yet. Add a provider on the <span className="tw-font-medium">BYOK</span> tab, or
-        sign in to an OpenCode subscription, to choose models here.
+        {t("No models yet. Add a provider on the")} <span className="tw-font-medium">BYOK</span>{" "}
+        {t("tab, or sign in to an OpenCode subscription, to choose models here.")}
       </span>
     ) : (
       <span>
-        No models yet. Install and sign in to {descriptor.displayName}, or start a chat with it, to
-        see its models.
+        {t(
+          "No models yet. Install and sign in to {agent}, or start a chat with it, to see its models.",
+          { agent: descriptor.displayName }
+        )}
       </span>
     );
 
@@ -105,7 +108,7 @@ export const ConfiguredModelEnableList: React.FC<ConfiguredModelEnableListProps>
       onToggle={handleToggle}
       query={query}
       onQueryChange={setQuery}
-      searchPlaceholder={`Search ${descriptor.displayName} models…`}
+      searchPlaceholder={t("Search {agent} models…", { agent: descriptor.displayName })}
       emptyState={emptyState}
       defaultOpenGroupKey={groups[0]?.key}
     />

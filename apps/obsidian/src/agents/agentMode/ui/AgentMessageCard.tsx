@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AgentFace } from "@/agents/ui/AgentFace";
 import { ChatAgentsContext, ChatRunsContext, type RunRef } from "@/agents/ui/chatAgents";
 import { AgentActivityCard } from "@/components/chat-components/AgentActivityCard";
@@ -37,7 +38,9 @@ export const AgentMessageCard: React.FC<AgentMessageCardProps> = ({
         </>
       }
       onOpen={open}
-      ariaLabel={open ? `Open ${from}'s conversation with ${name}` : undefined}
+      ariaLabel={
+        open ? t("Open {from}'s conversation with {name}", { from, name: name ?? "" }) : undefined
+      }
     />
   );
 };

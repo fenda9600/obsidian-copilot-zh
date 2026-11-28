@@ -10,6 +10,7 @@ import type { ModelSelectorEntry } from "@/components/ui/ModelSelector";
 import { lockedCopilotEntries, shouldPreviewCopilotModels } from "@/lib/lockedCopilotEntries";
 import { useAtomValue } from "jotai";
 import React from "react";
+import { t } from "@/lib/i18n";
 
 export interface ChatModelPickerOverride {
   models: ModelSelectorEntry[];
@@ -21,12 +22,15 @@ const NOOP = () => {};
 
 const EMPTY_LOCKED_ROWS: readonly ModelSelectorEntry[] = Object.freeze([]);
 
+const NO_MODELS_LABEL = "No models — enable in Basic → Agents → Quick Chat";
+const ADD_MODEL_REASON = "Add a model";
+
 const EMPTY_ENTRY: ModelSelectorEntry = {
   name: "__chat_no_models__",
   provider: "",
-  displayName: "No models — enable in Basic → Agents → Quick Chat",
+  displayName: NO_MODELS_LABEL,
   enabled: true,
-  _disabledReason: "Add a model",
+  _disabledReason: ADD_MODEL_REASON,
 };
 const EMPTY_ENTRY_KEY = getModelKeyFromModel(EMPTY_ENTRY);
 
@@ -62,7 +66,7 @@ export function useChatModelPicker(params: {
         displayName: configuredModel.info.displayName || configuredModel.info.id,
         enabled: true,
         capabilities,
-        _disabledReason: needsKey ? "Add API key" : undefined,
+        _disabledReason: needsKey ? t("Add API key") : undefined,
         _needsSelfHostWarning: entry.needsSelfHostWarning,
       };
       const modelKey = getModelKeyFromModel(modelEntry);
@@ -95,7 +99,12 @@ export function useChatModelPicker(params: {
   );
 
   if (displayModels.length === 0) {
-    return { models: [...lockedRows, EMPTY_ENTRY], value: EMPTY_ENTRY_KEY, onChange: NOOP };
+    const emptyEntry: ModelSelectorEntry = {
+      ...EMPTY_ENTRY,
+      displayName: t(NO_MODELS_LABEL),
+      _disabledReason: t(ADD_MODEL_REASON),
+    };
+    return { models: [...lockedRows, emptyEntry], value: EMPTY_ENTRY_KEY, onChange: NOOP };
   }
 
   return {

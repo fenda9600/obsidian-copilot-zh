@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   OpencodeConfigView,
   type OpencodeBinarySource,
@@ -71,7 +72,7 @@ export const OpencodeConfigContainer: React.FC<{
       .install()
       .then(({ version }) => {
         forgetUpgradeOutcome();
-        new Notice(`OpenCode v${version} installed.`);
+        new Notice(t("OpenCode v{version} installed.", { version }));
       })
       .catch((err: unknown) => {
         if (err instanceof AbortError || (err as Error)?.name === "AbortError") return;
@@ -93,16 +94,30 @@ export const OpencodeConfigContainer: React.FC<{
         try {
           await manager.uninstall();
           forgetUpgradeOutcome();
-          new Notice(`OpenCode uninstalled${bytes > 0 ? ` (freed ${formatBytes(bytes)})` : ""}.`);
+          new Notice(
+            bytes > 0
+              ? t("OpenCode uninstalled (freed {size}).", { size: formatBytes(bytes) })
+              : t("OpenCode uninstalled.")
+          );
         } catch (e) {
           logError("[AgentMode] uninstall failed", e);
-          new Notice(`Uninstall failed: ${e instanceof Error ? e.message : String(e)}`);
+          new Notice(
+            t("Uninstall failed: {message}", {
+              message: e instanceof Error ? e.message : String(e),
+            })
+          );
         }
       },
-      `Remove all downloaded opencode binaries${bytes > 0 ? ` (${formatBytes(bytes)})` : ""}, ` +
-        "including any old copy inside your vault? Your custom binary path and BYOK keys are kept.",
-      "Uninstall opencode",
-      "Uninstall"
+      bytes > 0
+        ? t(
+            "Remove all downloaded opencode binaries ({size}), including any old copy inside your vault? Your custom binary path and BYOK keys are kept.",
+            { size: formatBytes(bytes) }
+          )
+        : t(
+            "Remove all downloaded opencode binaries, including any old copy inside your vault? Your custom binary path and BYOK keys are kept."
+          ),
+      t("Uninstall opencode"),
+      t("Uninstall")
     ).open();
   }, [app, manager, forgetUpgradeOutcome]);
 
@@ -117,7 +132,7 @@ export const OpencodeConfigContainer: React.FC<{
     action
       .then(({ version }) => {
         setUpgradeRun({ kind: "idle" });
-        new Notice(`OpenCode updated to v${version}.`);
+        new Notice(t("OpenCode updated to v{version}.", { version }));
       })
       .catch((err: unknown) => {
         if (err instanceof AbortError || (err as Error)?.name === "AbortError") {
@@ -142,7 +157,7 @@ export const OpencodeConfigContainer: React.FC<{
         return e instanceof Error ? e.message : String(e);
       }
       forgetUpgradeOutcome();
-      new Notice("Custom OpenCode path saved.");
+      new Notice(t("Custom OpenCode path saved."));
       return null;
     },
     [manager, forgetUpgradeOutcome]
@@ -152,11 +167,15 @@ export const OpencodeConfigContainer: React.FC<{
     try {
       await manager.setCustomBinaryPath(null);
     } catch (e) {
-      new Notice(`Couldn't clear the custom path: ${e instanceof Error ? e.message : String(e)}`);
+      new Notice(
+        t("Couldn't clear the custom path: {message}", {
+          message: e instanceof Error ? e.message : String(e),
+        })
+      );
       return;
     }
     forgetUpgradeOutcome();
-    new Notice("Custom OpenCode path cleared.");
+    new Notice(t("Custom OpenCode path cleared."));
   }, [manager, forgetUpgradeOutcome]);
 
   return (

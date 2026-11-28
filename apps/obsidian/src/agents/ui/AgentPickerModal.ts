@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import { type App, FuzzySuggestModal } from "obsidian";
 
@@ -8,8 +9,8 @@ export class AgentPickerModal extends FuzzySuggestModal<CustomAgent> {
     private readonly onChoose: (agent: CustomAgent) => void
   ) {
     super(app);
-    this.setPlaceholder("Choose a teammate to chat with");
-    this.emptyStateText = "No teammates yet.";
+    this.setPlaceholder(t("Choose a teammate to chat with"));
+    this.emptyStateText = t("No teammates yet.");
   }
 
   getItems(): CustomAgent[] {

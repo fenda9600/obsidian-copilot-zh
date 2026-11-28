@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { resolveEffort } from "@/lib/model-effort";
 import type { ModelSelectionSession } from "@/agentMode/session/types";
 import { logWarn } from "@/logger";
@@ -176,7 +177,9 @@ async function writeClaudeSettings(
       await handle.close();
     }
     if (fs.readFileSync(target, "utf8") !== before) {
-      throw new Error(`${file} changed while saving. Reload approved rules and try again.`);
+      throw new Error(
+        t("{file} changed while saving. Reload approved rules and try again.", { file })
+      );
     }
     fs.renameSync(copy, target);
   } finally {
@@ -229,7 +232,10 @@ const claudeApprovedRules: ApprovedRuleStore = {
         const allow = latest.settings?.permissions?.allow;
         if (!Array.isArray(allow)) {
           throw new Error(
-            `${file} no longer has a permissions.allow list. Reload approved rules before restoring.`
+            t(
+              "{file} no longer has a permissions.allow list. Reload approved rules before restoring.",
+              { file }
+            )
           );
         }
         if (allow.includes(rule.allows)) return;
@@ -368,7 +374,7 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
     if (isEnabledFlag(env.CLAUDE_CODE_USE_VERTEX))
       return { kind: "cloud", label: "Google Vertex AI" };
     const baseUrl = typeof env.ANTHROPIC_BASE_URL === "string" ? env.ANTHROPIC_BASE_URL : "";
-    if (baseUrl) return urlDestination(baseUrl, "The server set in your Claude Code settings");
+    if (baseUrl) return urlDestination(baseUrl, t("The server set in your Claude Code settings"));
     return { kind: "cloud", label: "Anthropic" };
   },
 
@@ -477,8 +483,10 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
     const claudePath = resolveClaudeCliPath(getSettings());
     if (!claudePath) {
       throw new Error(
-        `Claude CLI not found. Install with: ${CLAUDE_INSTALL_COMMAND}, ` +
-          `or set agentMode.claudeCli.path in settings.`
+        t(
+          "Claude CLI not found. Install with: {command}, or set agentMode.claudeCli.path in settings.",
+          { command: CLAUDE_INSTALL_COMMAND }
+        )
       );
     }
     return new ClaudeSdkBackendProcess({

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { HiddenAgentChats } from "@/agents/agentMode/hiddenAgentChats";
 import { AgentUnavailableError } from "@/agents/agentUnavailableError";
 import type { CustomAgent, CustomAgentStore } from "@/agents/CustomAgentStore";
@@ -52,9 +53,15 @@ export function agentSetupProblem(
 
 export function agentSetupReason(name: string, problem: AgentSetupProblem): string {
   if (problem.kind === "coding_agent") {
-    return `${name} runs on ${backendRegistry[problem.backendId].displayName}, which isn't set up on this device.`;
+    return t("{name} runs on {agent}, which isn't set up on this device.", {
+      name,
+      agent: backendRegistry[problem.backendId].displayName,
+    });
   }
-  return `${name}'s model, ${problem.modelName}, isn't available on this device.`;
+  return t("{name}'s model, {model}, isn't available on this device.", {
+    name,
+    model: problem.modelName,
+  });
 }
 
 // A saved chat reopens on the coding agent it ran on, so an agent's chat whose coding agent isn't set up here opens the agent's profile, which says why, instead of failing to load.

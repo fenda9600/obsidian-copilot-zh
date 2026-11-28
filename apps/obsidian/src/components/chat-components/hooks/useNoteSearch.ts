@@ -4,6 +4,7 @@ import { FileText, FileClock } from "lucide-react";
 import fuzzysort from "fuzzysort";
 import { useAllNotes } from "./useAllNotes";
 import { TypeaheadOption } from "@/components/chat-components/TypeaheadMenuContent";
+import { t } from "@/lib/i18n";
 
 export interface NoteSearchOption extends TypeaheadOption {
   file: TFile;
@@ -45,7 +46,7 @@ export function useNoteSearch(
       if (currentActiveFile) {
         const activeNoteOption: NoteSearchOption = {
           key: `active-note-${currentActiveFile.path}`,
-          title: "Active Note",
+          title: t("Active Note"),
           subtitle: currentActiveFile.path,
           content: "",
           category: "activeNote",
@@ -67,7 +68,7 @@ export function useNoteSearch(
       activeNoteMatches && currentActiveFile
         ? {
             key: `active-note-${currentActiveFile.path}`,
-            title: "Active Note",
+            title: t("Active Note"),
             subtitle: currentActiveFile.path,
             content: "",
             category: "activeNote",

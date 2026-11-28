@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { SettingItem } from "@/components/ui/setting-item";
 import React from "react";
 
@@ -15,12 +16,12 @@ export function QuickCommandModelSetting({
   return (
     <SettingItem
       type="select"
-      title="Default quick command model"
-      description="Used by Quick Ask, Quick Command, and saved commands set to Default model."
+      title={t("Default quick command model")}
+      description={t("Used by Quick Ask, Quick Command, and saved commands set to Default model.")}
       value={value ?? ""}
       onChange={onChange}
       options={options}
-      placeholder="Select model"
+      placeholder={t("Select model")}
     />
   );
 }

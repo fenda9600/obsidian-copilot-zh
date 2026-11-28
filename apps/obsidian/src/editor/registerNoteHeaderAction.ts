@@ -1,5 +1,6 @@
 import { COPILOT_AGENT_ICON_ID } from "@/constants";
 import { MarkdownView, type App, type Component, type TFile } from "obsidian";
+import { t } from "@/lib/i18n";
 
 export function registerNoteHeaderAction(
   app: App,
@@ -18,7 +19,7 @@ export function registerNoteHeaderAction(
       if (actions.has(view)) continue;
       const action = view.addAction(
         COPILOT_AGENT_ICON_ID,
-        "Open Copilot Chat with this note",
+        t("Open Copilot Chat with this note"),
         () => {
           // Revealing Agent Chat can move focus, so use the note under this button.
           // https://github.com/Brevilabs/obsidian-copilot-private/issues/579

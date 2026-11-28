@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { AgentSessionManager } from "@/agentMode/session/AgentSessionManager";
 import { ProjectConfig } from "@/aiParams";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export function AgentProjectCreateForm({
       type="text"
       value={name}
       onChange={(e) => setName(e.target.value)}
-      placeholder="Project name"
+      placeholder={t("Project name")}
       autoFocus
       onKeyDown={(e) => {
         if (e.key === "Enter") {
@@ -67,17 +68,17 @@ export function AgentProjectCreateForm({
       {title ? (
         nameInput
       ) : (
-        <FormField label="Name" required>
+        <FormField label={t("Name")} required>
           {nameInput}
         </FormField>
       )}
 
       <div className="tw-flex tw-justify-end tw-gap-2">
         <Button variant="secondary" onClick={onCancel} disabled={isSaving}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button variant="default" onClick={() => void handleSave()} disabled={!canSave}>
-          {isSaving ? "Saving..." : "Create"}
+          {isSaving ? t("Saving...") : t("Create")}
         </Button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { DEFAULT_BUILTIN_PREFERENCES } from "@/builtinSkills/builtinSkills";
 import { type CopilotSettings } from "@/settings/model";
 import { v4 as uuidv4 } from "uuid";
@@ -444,7 +445,9 @@ export const RESTRICTION_MESSAGES = {
   URL_PROCESSING_RESTRICTED:
     "URL processing is only available in Copilot Plus mode. URLs will not be processed for context.",
   UNSUPPORTED_FILE_TYPE: (extension: string) =>
-    `${extension.toUpperCase()} files are not supported in the current mode.`,
+    t("{extension} files are not supported in the current mode.", {
+      extension: extension.toUpperCase(),
+    }),
 } as const;
 
 export const DEFAULT_SETTINGS: CopilotSettings = {
@@ -500,6 +503,7 @@ export const DEFAULT_SETTINGS: CopilotSettings = {
   projectList: [],
   lastDismissedVersion: null,
   lastShownStartupVersion: null,
+  uiLanguage: "auto",
   passMarkdownImages: true,
   enableAutonomousAgent: true,
   enableCustomPromptTemplating: true,

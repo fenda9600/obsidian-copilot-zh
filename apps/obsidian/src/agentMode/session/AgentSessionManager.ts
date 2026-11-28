@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { isCompactCommand } from "@/commands/compactCommand";
 import { withoutAgentChats } from "@/agents/agentMentions";
 import { toolsUsedLines } from "@/agentMode/session/conversationHistory";
@@ -776,7 +777,9 @@ export class AgentSessionManager {
     const descriptor = this.resolveDescriptor(resolvedId);
     const resolvedSeed = seedSelection ?? this.getSeedSelection(resolvedId) ?? undefined;
     if (!resolvedSeed && descriptor.routesCopilotModels) {
-      const message = `Enable a model for ${descriptor.displayName} in Copilot's model settings to start a chat.`;
+      const message = t("Enable a model for {agent} in Copilot's model settings to start a chat.", {
+        agent: descriptor.displayName,
+      });
       this.setLastError(message);
       this.notify();
       throw new Error(message);
@@ -1019,7 +1022,7 @@ export class AgentSessionManager {
   private resolveSessionCwd(projectId: ProjectScopeId): string {
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter)) {
-      throw new Error("Copilot Chat requires Obsidian on desktop.");
+      throw new Error(t("Copilot Chat requires Obsidian on desktop."));
     }
     return resolveScopeCwd(adapter.getBasePath(), projectId);
   }
@@ -1051,7 +1054,7 @@ export class AgentSessionManager {
   async enterProject(projectId: ProjectScopeId): Promise<void> {
     if (this.disposed) return;
     if (projectId !== GLOBAL_SCOPE && !getCachedProjectRecordById(projectId)) {
-      new Notice("This project no longer exists. Restore it to open its chats.");
+      new Notice(t("This project no longer exists. Restore it to open its chats."));
       return;
     }
     const current = this.getActiveSession();
@@ -1315,8 +1318,12 @@ export class AgentSessionManager {
     logInfo(`[AgentMode] ${backendId} cannot start a chat on ${baseModelId}`);
     new Notice(
       replacementName
-        ? `${agent} couldn't use ${model}. Using ${replacementName} instead.`
-        : `${agent} couldn't use ${model}. Enable a model ${agent} can run.`
+        ? t("{agent} couldn't use {model}. Using {replacement} instead.", {
+            agent,
+            model,
+            replacement: replacementName,
+          })
+        : t("{agent} couldn't use {model}. Enable a model {agent} can run.", { agent, model })
     );
   }
 
@@ -2050,7 +2057,7 @@ export class AgentSessionManager {
     const loaded = await this.opts.persistenceManager.loadFile(file);
     const projectId = loaded.projectId;
     if (projectId !== GLOBAL_SCOPE && !getCachedProjectRecordById(projectId)) {
-      new Notice("This chat belongs to a project that no longer exists.");
+      new Notice(t("This chat belongs to a project that no longer exists."));
       throw new OrphanedProjectError(projectId);
     }
     const previousActiveProjectId = this.activeProjectId;
@@ -2217,7 +2224,7 @@ export class AgentSessionManager {
     const entry = index ? await index.getEntry(backendId, sessionId) : null;
     const projectId: ProjectScopeId = entry?.projectId ?? GLOBAL_SCOPE;
     if (projectId !== GLOBAL_SCOPE && !getCachedProjectRecordById(projectId)) {
-      new Notice("This chat belongs to a project that no longer exists.");
+      new Notice(t("This chat belongs to a project that no longer exists."));
       throw new OrphanedProjectError(projectId);
     }
     return { entry, projectId };
@@ -2882,7 +2889,7 @@ export class AgentSessionManager {
           this.scopeSeq++;
         }
       }
-      this.setLastError(`${descriptor.displayName} stopped unexpectedly.`);
+      this.setLastError(t("{agent} stopped unexpectedly.", { agent: descriptor.displayName }));
       this.notify();
     });
   }
@@ -3056,7 +3063,7 @@ export class AgentSessionManager {
         this.backends.delete(backendId);
       }
       this.preloader.clearCached(backendId);
-      new Notice(`${this.resolveDescriptor(backendId).displayName} refreshed.`);
+      new Notice(t("{name} refreshed.", { name: this.resolveDescriptor(backendId).displayName }));
       if (!this.disposed && this.isBackendInstalled(backendId)) {
         const probe = this.preloader.preload(backendId);
         this.registerPreload(backendId, probe);

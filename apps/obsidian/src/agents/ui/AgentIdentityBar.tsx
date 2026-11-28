@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { agentTitle } from "@/agents/agentTitle";
 import type { CustomAgent } from "@/agents/CustomAgentStore";
 import { AgentFace } from "@/agents/ui/AgentFace";
@@ -31,7 +32,7 @@ export function AgentIdentityBar({ agent, onOpenProfile }: AgentIdentityBarProps
   return (
     <button
       type="button"
-      aria-label={`Open ${agent.name}'s profile`}
+      aria-label={t("Open {name}'s profile", { name: agent.name })}
       onClick={() => onOpenProfile(agent.slug)}
       className={cn(
         BAR_CLASS,

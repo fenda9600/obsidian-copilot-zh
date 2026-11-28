@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React, { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { App } from "obsidian";
@@ -57,7 +58,7 @@ export const SubAgentCard: React.FC<SubAgentCardProps> = ({
             onClick={() => setPromptOpen((v) => !v)}
             role="button"
           >
-            <span className="tw-flex-1 tw-truncate">Prompt</span>
+            <span className="tw-flex-1 tw-truncate">{t("Prompt")}</span>
             {promptOpen ? (
               <ChevronDown className="tw-size-3" />
             ) : (
@@ -73,7 +74,7 @@ export const SubAgentCard: React.FC<SubAgentCardProps> = ({
       ) : null}
       {truncated ? (
         <div className="tw-text-xs tw-text-muted">
-          This subagent's steps are nested too deep to show here.
+          {t("This subagent's steps are nested too deep to show here.")}
         </div>
       ) : (
         childNodes.map((c, i) => renderNode(c, i))
@@ -110,9 +111,9 @@ function countChildren(nodes: GroupedTrailNode[]): ChildCounts {
 }
 
 function describeCounts(c: ChildCounts, truncated?: boolean): string {
-  if (truncated) return "Nested";
+  if (truncated) return t("Nested");
   const bits: string[] = [];
-  if (c.tools > 0) bits.push(`${c.tools} ${c.tools === 1 ? "tool" : "tools"}`);
-  if (c.reasoning > 0) bits.push(`${c.reasoning} reasoning`);
-  return bits.length > 0 ? bits.join(" · ") : "No activity";
+  if (c.tools > 0) bits.push(c.tools === 1 ? t("1 tool") : t("{count} tools", { count: c.tools }));
+  if (c.reasoning > 0) bits.push(t("{count} reasoning", { count: c.reasoning }));
+  return bits.length > 0 ? bits.join(" · ") : t("No activity");
 }

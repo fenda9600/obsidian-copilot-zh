@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import React from "react";
 import { App, Modal } from "obsidian";
 import { Root } from "react-dom/client";
@@ -20,23 +21,26 @@ export function CopilotPlusWelcomeModalContent({
     <div className="tw-flex tw-flex-col tw-gap-4">
       <div>
         <p>
-          Thanks for purchasing! Your license includes Copilot exclusive models, cross-agent skills,
-          access to the{" "}
+          {t(
+            "Thanks for purchasing! Your license includes Copilot exclusive models, cross-agent skills, access to the"
+          )}{" "}
           <a href={createProductUrl(PRODUCT_URLS.OPENARTIFACTS, "welcome_modal")}>OpenArtifacts</a>{" "}
-          doc sharing service, and much more!
+          {t("doc sharing service, and much more!")}
         </p>
         <p>
-          Would you like to make <b className="tw-text-accent">{DEFAULT_COPILOT_PLUS_CHAT_MODEL}</b>{" "}
-          the default model for chat and your agents now? You can always change this later in
-          Settings.
+          {t("Would you like to make")}{" "}
+          <b className="tw-text-accent">{DEFAULT_COPILOT_PLUS_CHAT_MODEL}</b>{" "}
+          {t(
+            "the default model for chat and your agents now? You can always change this later in Settings."
+          )}
         </p>
       </div>
       <div className="tw-flex tw-w-full tw-justify-end tw-gap-2">
         <Button variant="ghost" onClick={onCancel}>
-          Apply later
+          {t("Apply later")}
         </Button>
         <Button variant="default" onClick={onConfirm}>
-          Apply now
+          {t("Apply now")}
         </Button>
       </div>
     </div>
@@ -49,7 +53,7 @@ export class CopilotPlusWelcomeModal extends Modal {
   constructor(app: App) {
     super(app);
     // @ts-ignore
-    this.setTitle("Welcome to Copilot 🚀");
+    this.setTitle(t("Welcome to Copilot 🚀"));
   }
 
   onOpen() {

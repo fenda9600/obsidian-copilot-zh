@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -231,7 +232,11 @@ function TabOverflowMenu<Id extends string>({
           variant="ghost2"
           size="icon"
           className="tw-relative tw-size-8"
-          aria-label={`Show ${tabs.length} more tab${tabs.length === 1 ? "" : "s"}`}
+          aria-label={
+            tabs.length === 1
+              ? t("Show 1 more tab")
+              : t("Show {count} more tabs", { count: tabs.length })
+          }
         >
           <MoreHorizontal className="tw-size-4" />
           {flaggedTab && (
